@@ -39,6 +39,18 @@ namespace PCMAXX.Tests
         }
 
         [Test(Machine = true)]
+        public static async Task Default_apps_can_be_read()
+        {
+            Stopwatch time = Stopwatch.StartNew();
+            List<DefaultType> types = await Task.Run(() => new SystemTools().ReadDefaults());
+            foreach (DefaultType type in types)
+                Print(type.Id + ": " + type.CurrentName + " / " + string.Join(", ", type.Choices.Select(c => (c.IsCurrent ? "*" : "") + c.Name + (c.Icon == Icons.Get("apps") ? " (simgesiz)" : ""))));
+            foreach (string link in types.SelectMany(t => t.Choices).Select(c => c.Link).Distinct()) Print(link);
+            Print(time.ElapsedMilliseconds + " ms");
+            Check.That(types.Any(t => t.Current != null) && types.Any(t => t.Choices.Any(c => c.IsCurrent)), "varsayılanlar okunamadı");
+        }
+
+        [Test(Machine = true)]
         public static async Task Performance_and_battery_can_be_read()
         {
             PerformanceInfo info = await Task.Run(() => new SystemTools().ReadPerformance());

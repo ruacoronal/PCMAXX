@@ -34,3 +34,9 @@ SOFTWARE.
 `src/PCMAXX/Assets/Clips` içindeki animasyonlar Pablo Stanley'nin
 [Puffy 3D Icons](https://3d-icons.pablostanley.com/) setindeki modellerden hazırlandı. Set CC0 ile kamuya
 bırakılmıştır, atıf zorunlu değildir.
+
+## Zen Dots
+
+PCMAXX yazısında kullanılan `src/PCMAXX/Assets/Fonts/ZenDots-Regular.ttf`,
+[Zen Dots](https://github.com/googlefonts/zen-dots) yazı tipidir. Copyright 2021 The Dots Project Authors.
+SIL Open Font License 1.1 ile dağıtılır: [OFL.txt](src/PCMAXX/Assets/Fonts/OFL.txt).

@@ -106,7 +106,7 @@ namespace PCMAXX
                 settings.Skipped.Add(new SkippedUpdate { Key = Text(item, "Anahtar"), Name = Text(item, "Ad"), Version = Text(item, "Surum") });
             foreach (XElement item in root.Elements("Islem"))
             {
-                DateTime? date = Date((string)item.Attribute(Lang.T("Tarih")));
+                DateTime? date = Date((string)item.Attribute("Tarih"));
                 string icon = Text(item, "Ikon");
                 if (date == null || !Icons.Exists(icon)) continue;
                 settings.History.Add(new HistoryEntry

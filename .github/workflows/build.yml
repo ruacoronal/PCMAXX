@@ -23,5 +23,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: PCMAXX
-          path: PCMAXX.exe
+          path: |
+            PCMAXX.exe
+            PCMAXX-Setup.exe
           if-no-files-found: error

@@ -36,6 +36,20 @@ namespace PCMAXX.Tests
         }
 
         [Test]
+        public static void History_is_kept_in_english()
+        {
+            using (TestFolder folder = new TestFolder())
+            {
+                Settings settings = Settings.Load(folder.At("ayarlar.xml"));
+                settings.Log("broom", "Cleaned", "2 GB", false);
+                settings.Save();
+                Lang.Use(LanguageChoice.English);
+                try { Check.Equal(1, Settings.Load(folder.At("ayarlar.xml")).History.Count); }
+                finally { Lang.Use(LanguageChoice.Turkish); }
+            }
+        }
+
+        [Test]
         public static void A_broken_file_falls_back_to_defaults()
         {
             using (TestFolder folder = new TestFolder())

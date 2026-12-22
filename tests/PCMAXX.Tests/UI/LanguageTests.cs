@@ -85,6 +85,7 @@ namespace PCMAXX.Tests
                     foreach (string page in new[] { "Home", "Updates", "Problems", "Drivers", "Backup", "Cleaner", "Apps", "Disk", "Performance", "History", "Settings" })
                     {
                         window.Select("Nav" + page);
+                        if (page == "Apps") window.Select("TabDefaults");
                         await window.Idle();
                         window.Window.UpdateLayout();
                         foreach (string text in TestWindow.Descendants(window.Window).SelectMany(Texts).Where(IsTurkish)) left.Add(page + ": " + text);

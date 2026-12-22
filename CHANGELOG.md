@@ -2,6 +2,16 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [6.2.0] - 2026-12-22
+
+### Eklendi
+- Kurulum: `PCMAXX-Setup.exe` ya da Ayarlar > Kurulum. Program Files'a kurar, Başlat menüsüne ve Windows'un program listesine ekler, oradan kaldırılabilir.
+- Uygulamalar sayfasında varsayılan uygulamalar: tarayıcı, e-posta ve sekiz dosya türü.
+- PCMAXX yazısı için Zen Dots yazı tipi.
+
+### Düzeltildi
+- İngilizce arayüzde işlem geçmişi okunmuyor ve sonraki kayıtta siliniyordu.
+
 ## [6.1.0] - 2026-12-22
 
 ### Eklendi

@@ -24,7 +24,8 @@ namespace PCMAXX
             LicenseButton.Click += async delegate
             {
                 await Ask("protect", Lang.T("İkon ve animasyon lisansları"), Lang.T("3D animasyonlar: Puffy 3D icons, Pablo Stanley, CC0. Modeller bu program için cam malzemeyle yeniden görüntülendi.")
-                    + "\n\n" + Lang.T("İkonlar: Microsoft Fluent UI System Icons") + "\n\n" + Icons.License(), Lang.T("Kapat"), false);
+                    + "\n\n" + Lang.T("İkonlar: Microsoft Fluent UI System Icons") + "\n\n" + Icons.License()
+                    + "\n\n" + Lang.T("PCMAXX yazısı: Zen Dots") + "\n\n" + Icons.FontLicense(), Lang.T("Kapat"), false);
             };
             Choices("Theme", new[] { ThemeChoice.Light, ThemeChoice.Dark, ThemeChoice.Windows }, () => settings.Theme, v => { settings.Theme = v; ApplyTheme(true); });
             Choices("Language", new[] { LanguageChoice.Windows, LanguageChoice.Turkish, LanguageChoice.English }, () => settings.Language, SetLanguage);
@@ -143,7 +144,7 @@ namespace PCMAXX
             ScanSchedule before = settings.Schedule;
             settings.Schedule = value;
             string error = null;
-            try { await Task.Run(() => tools.SetSchedule(value, Program.Location)); }
+            try { await Task.Run(() => tools.SetSchedule(value, installed == null ? Program.Location : installed.Path)); }
             catch (Exception e) { error = e.Message; }
             if (error == null) return;
             settings.Schedule = before;

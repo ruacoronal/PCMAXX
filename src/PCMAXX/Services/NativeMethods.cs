@@ -103,6 +103,11 @@ namespace PCMAXX
         [DllImport("kernel32.dll", SetLastError = true)]
         public static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
 
+        [DllImport("shlwapi.dll", CharSet = CharSet.Unicode, EntryPoint = "AssocQueryStringW")]
+        public static extern int AssocQueryString(uint flags, int what, string association, string extra, StringBuilder text, ref uint length);
+        [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
+        public static extern int SHLoadIndirectString(string source, StringBuilder text, int size, IntPtr reserved);
+
         [DllImport("kernel32.dll")]
         public static extern int GetOEMCP();
         [DllImport("user32.dll")]

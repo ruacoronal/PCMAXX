@@ -65,6 +65,10 @@
     <EmbeddedResource Include="Languages\*.po">
       <LogicalName>languages.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="Assets\Fonts\OFL.txt">
+      <LogicalName>fonts.OFL.txt</LogicalName>
+    </EmbeddedResource>
+    <Resource Include="Assets\Fonts\*.ttf" />
     <None Include="app.manifest" />
     <None Include="Assets\app.ico" />
   </ItemGroup>

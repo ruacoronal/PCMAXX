@@ -22,7 +22,7 @@ namespace PCMAXX
         {
             NavApps.Checked += async delegate { if (apps == null) await ReadApps(); };
             AppSearch.TextChanged += delegate { FilterApps(); };
-            AppRefresh.Click += async delegate { await ReadApps(); };
+            AppRefresh.Click += async delegate { await (TabDefaults.IsChecked == true ? ReadDefaults() : ReadApps()); };
             StoreAppsButton.Click += delegate { Start("..\\explorer.exe", "ms-settings:appsfeatures"); };
             foreach (RadioButton sort in new[] { AppSort_Name, AppSort_Size, AppSort_Date })
             {
@@ -48,7 +48,7 @@ namespace PCMAXX
             }
             readingApps = false;
             FilterApps();
-            if (error != null) AppText.Text = error;
+            if (error != null && TabPrograms.IsChecked == true) AppText.Text = error;
             UpdateAppControls();
             EnterRows(AppList);
         }
@@ -64,6 +64,7 @@ namespace PCMAXX
                 : found.OrderBy(a => a.Name, names);
             List<InstalledApp> list = found.ToList();
             AppList.ItemsSource = list;
+            if (TabPrograms.IsChecked != true) return;
             AppText.Text = list.Count == 0 ? (apps.Count == 0 ? Lang.T("Kurulu program bulunamadı.") : Lang.T("Aramayla eşleşen program yok."))
                 : list.Any(a => a.Size > 0) ? Lang.T("{0} program, bildirdikleri toplam boyut {1}", list.Count, Format.Bytes(list.Sum(a => a.Size))) : Lang.T("{0} program", list.Count);
         }
@@ -71,6 +72,12 @@ namespace PCMAXX
         private async Task Uninstall(InstalledApp app)
         {
             if (busy || uninstalling) return;
+            if (SystemTools.IsSelf(app))
+            {
+                await RemoveProgram();
+                await ReadApps();
+                return;
+            }
             dialogClip = "clean";
             if (!await Confirm(Lang.T("{0} kaldırılsın mı?", app.Name), Lang.T("Programın kendi kaldırma penceresi açılır, gerisini orada tamamlarsınız. Önce programı kapatın."), Lang.T("Kaldır"))) return;
 

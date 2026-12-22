@@ -2004,3 +2004,189 @@ msgstr "Port"
 
 msgid "Eski paket"
 msgstr "Old package"
+
+msgid "Seçilmemiş"
+msgstr "Not chosen"
+
+msgid "PCMAXX kurulamadı."
+msgstr "PCMAXX could not be installed."
+
+msgid "PCMAXX kurulamadı"
+msgstr "PCMAXX could not be installed"
+
+msgid "PCMAXX kaldırılamadı."
+msgstr "PCMAXX could not be removed."
+
+msgid "PCMAXX kaldırılamadı"
+msgstr "PCMAXX could not be removed"
+
+msgid "Kurulu PCMAXX açık. Kapatıp yeniden deneyin."
+msgstr "The installed PCMAXX is open. Close it and try again."
+
+msgid "PCMAXX açık. Kapatıp yeniden deneyin."
+msgstr "PCMAXX is open. Close it and try again."
+
+msgid "Sürücü güncelleme, temizlik ve bakım"
+msgstr "Driver updates, cleanup and maintenance"
+
+msgid "Otomatik tarama yeni yere taşınamadı, Ayarlar'dan yeniden seçin."
+msgstr "The automatic scan could not be moved. Choose it again in Settings."
+
+msgid "Masaüstüne kısayol koy"
+msgstr "Add a desktop shortcut"
+
+msgid "PCMAXX kaldırılsın mı?"
+msgstr "Remove PCMAXX?"
+
+msgid "Program, kısayolları ve otomatik tarama görevi silinir. Ayarlarınız, geçmişiniz ve sürücü yedekleriniz kalır."
+msgstr "The program, its shortcuts and the automatic scan task are deleted. Your settings, history and driver backups stay."
+
+msgid "Sürüm {0} bu bilgisayara kurulacak."
+msgstr "Version {0} will be installed on this computer."
+
+msgid "Kurulu sürüm {0}. Üzerine {1} kurulacak, ayarlarınız kalır."
+msgstr "Version {0} is installed. {1} will replace it and your settings stay."
+
+msgid "Kur"
+msgstr "Install"
+
+msgid "Kurmadan aç"
+msgstr "Open without installing"
+
+msgid "PCMAXX kaldırıldı"
+msgstr "PCMAXX was removed"
+
+msgid "PCMAXX kuruldu"
+msgstr "PCMAXX is installed"
+
+msgid "Yeniden kurarsanız ayarlarınız yerinde olur."
+msgstr "Your settings will still be there if you install it again."
+
+msgid "Başlat menüsünden açabilirsiniz."
+msgstr "You can open it from the Start menu."
+
+msgid "Bundan sonra Başlat menüsünden açabilirsiniz."
+msgstr "You can now open it from the Start menu."
+
+msgid "PCMAXX'i aç"
+msgstr "Open PCMAXX"
+
+msgid "Kısayol değiştirilemedi"
+msgstr "The shortcut could not be changed"
+
+msgid "Bu bilgisayarda kurulu"
+msgstr "Installed on this computer"
+
+msgid "Kurulu sürüm {0}, bu kopya {1}"
+msgstr "Installed version {0}, this copy {1}"
+
+msgid "Kurulmadan çalışıyor"
+msgstr "Running without being installed"
+
+msgid "Kurarsanız Başlat menüsüne ve Windows'un program listesine eklenir."
+msgstr "Installing adds it to the Start menu and the Windows program list."
+
+msgid "Bilgisayara kur"
+msgstr "Install on this computer"
+
+msgid "Bu sürümü kur"
+msgstr "Install this version"
+
+msgid "PCMAXX bu bilgisayara kurulsun mu?"
+msgstr "Install PCMAXX on this computer?"
+
+msgid "Program Files klasörüne kopyalanır, Başlat menüsüne ve masaüstüne kısayolu eklenir. Bu dosyayı sonra silebilirsiniz."
+msgstr "It is copied to Program Files, with shortcuts in the Start menu and on the desktop. You can delete this file afterwards."
+
+msgid "PCMAXX kuruluyor"
+msgstr "Installing PCMAXX"
+
+msgid "Dosyalar kopyalanıyor."
+msgstr "Copying files."
+
+msgid "PCMAXX kaldırılıyor"
+msgstr "Removing PCMAXX"
+
+msgid "Kurulum"
+msgstr "Installation"
+
+msgid "Masaüstü kısayolu"
+msgstr "Desktop shortcut"
+
+msgid "PCMAXX yazısı: Zen Dots"
+msgstr "PCMAXX lettering: Zen Dots"
+
+msgid "PCMAXX kurulumu"
+msgstr "PCMAXX installation"
+
+msgid "setup kısayol masaüstü"
+msgstr "setup shortcut desktop"
+
+msgid "Web tarayıcısı"
+msgstr "Web browser"
+
+msgid "E-posta"
+msgstr "Email"
+
+msgid "PDF belgeleri"
+msgstr "PDF documents"
+
+msgid "Fotoğraflar"
+msgstr "Photos"
+
+msgid "Videolar"
+msgstr "Videos"
+
+msgid "Müzik"
+msgstr "Music"
+
+msgid "Metin dosyaları"
+msgstr "Text files"
+
+msgid "Word belgeleri"
+msgstr "Word documents"
+
+msgid "Excel tabloları"
+msgstr "Excel spreadsheets"
+
+msgid "Sıkıştırılmış dosyalar"
+msgstr "Compressed files"
+
+msgid "Windows Ayarları açılamadı."
+msgstr "Windows Settings could not be opened."
+
+msgid "Varsayılan uygulamalar okunuyor."
+msgstr "Reading default apps."
+
+msgid "Dosyalarınızı ve bağlantılarınızı hangi uygulamanın açtığı."
+msgstr "Which app opens your files and links."
+
+msgid "Varsayılan uygulama değişti."
+msgstr "The default app has changed."
+
+msgid "Son adım Windows Ayarları'nda"
+msgstr "The last step is in Windows Settings"
+
+msgid "Açılan sayfada {0} satırına basıp {1} uygulamasını seçin."
+msgstr "On the page that opened, select the {0} row and choose {1}."
+
+msgid "Açılan sayfada {0} uygulamasını varsayılan yapın."
+msgstr "Make {0} the default on the page that opened."
+
+msgid "Windows Ayarları'nda aç"
+msgstr "Open in Windows Settings"
+
+msgid "Kurulu programlar"
+msgstr "Installed programs"
+
+msgid "Varsayılan uygulamalar"
+msgstr "Default apps"
+
+msgid "Bu türü açabilen başka uygulama yok."
+msgstr "No other app can open this type."
+
+msgid "Varsayılan uygulamaları göster"
+msgstr "Show default apps"
+
+msgid "tarayıcı pdf aç dosya türü"
+msgstr "browser pdf open file type"

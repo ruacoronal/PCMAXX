@@ -208,6 +208,57 @@ namespace PCMAXX.Tests
             if (OnUninstall != null) OnUninstall(app); else Apps.Remove(app);
         }
 
+        // ------------------------------------ Varsayılan uygulamalar
+
+        public string PdfApp = "Google Chrome";    // Windows'ta seçili olan
+
+        public override List<DefaultType> ReadDefaults()
+        {
+            Work(1);
+            return new List<DefaultType>
+            {
+                Default("http", Lang.T("Web tarayıcısı"), "globe", "Google Chrome", "Google Chrome", "Firefox", "Microsoft Edge"),
+                Default(".pdf", Lang.T("PDF belgeleri"), "pdf", PdfApp, "Google Chrome", "Adobe Acrobat", "Firefox", "Microsoft Edge"),
+                Default(".mp4", Lang.T("Videolar"), "video", null, "VLC media player"),
+                Default(".txt", Lang.T("Metin dosyaları"), "document", "Notepad++", "Notepad++")
+            };
+        }
+
+        private static DefaultType Default(string id, string name, string icon, string current, params string[] apps)
+        {
+            List<AppChoice> choices = apps.Select(a => new AppChoice { Name = a, Icon = Icons.Get("apps"), IsCurrent = a == current }).ToList();
+            return new DefaultType { Id = id, Name = name, Icon = Icons.Get(icon), Choices = choices, Current = choices.FirstOrDefault(c => c.IsCurrent) };
+        }
+
+        public override void OpenDefaults(AppChoice choice) { Log("varsayılan " + (choice == null ? "" : choice.Name)); }
+
+        // ---------------------------------------------- PCMAXX kurulumu
+
+        public InstallState Installed;
+        public bool InstallFails;
+
+        public override InstallState ReadInstall() { return Installed; }
+
+        protected override void Install(bool desktop)
+        {
+            Work(2);
+            if (InstallFails) throw new UserException("Diskte yer yok.");
+            Log("kur " + desktop);
+            Installed = new InstallState { Path = Program.Location, Version = Program.Version, DesktopShortcut = desktop };
+        }
+
+        protected override void Remove()
+        {
+            Log("pcmaxx kaldır");
+            Installed = null;
+        }
+
+        public override void SetDesktopShortcut(bool wanted)
+        {
+            Log("masaüstü " + wanted);
+            Installed.DesktopShortcut = wanted;
+        }
+
         // -------------------------------------------------- Tek sürücü
 
         public override bool RollBack(DriverItem driver)

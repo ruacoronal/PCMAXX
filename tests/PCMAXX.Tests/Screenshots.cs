@@ -45,6 +45,16 @@ namespace PCMAXX.Tests
                     await Task.Delay(page == "Performance" ? 9000 : 1200);
                     Shot(window, prefix + page.ToLowerInvariant());
                 }
+                window.Find<FrameworkElement>("InstallPanel").BringIntoView();
+                await Task.Delay(300);
+                Shot(window, prefix + "ayarlar-kurulum");
+                window.Select("NavApps");
+                window.Select("TabDefaults");
+                await window.Until(() => window.Count("DefaultList") > 0, "varsayılanlar gelmedi");
+                TestWindow.Press(window.Row("DefaultList", 1, "ChangeButton"));
+                await Task.Delay(1000);
+                Shot(window, prefix + "varsayilanlar");
+                await SaveSetup(prefix, theme);
                 window.Select("NavCleaner");
                 window.Select("TabDuplicates");
                 window.Click("DuplicateStart");
@@ -81,6 +91,24 @@ namespace PCMAXX.Tests
             }
         }
 
+        private static async Task SaveSetup(string prefix, ThemeChoice theme)
+        {
+            SetupWindow setup = SetupTests.Open(new FakeTools { Pace = 300 }, false, new Settings(null) { Theme = theme });
+            await Task.Delay(600);
+            Shot(setup, prefix + "setup");
+            TestWindow.Press(setup.MainButton);
+            await Task.Delay(300);
+            Shot(setup, prefix + "setup-suruyor");
+            await SetupTests.Until(() => setup.SecondButton.IsEnabled, "kurulum bitmedi");
+            await Task.Delay(800);
+            Shot(setup, prefix + "setup-bitti");
+            setup.Close();
+            setup = SetupTests.Open(new FakeTools(), true, new Settings(null) { Theme = theme });
+            await Task.Delay(300);
+            Shot(setup, prefix + "setup-kaldir");
+            setup.Close();
+        }
+
         // Boyutları gerçekte yer kaplamayan (seyrek uzatılmış) dosyalar
         private static TestFolder MakeDisk()
         {
@@ -110,10 +138,12 @@ namespace PCMAXX.Tests
             return path;
         }
 
-        private static void Shot(TestWindow window, string name)
+        private static void Shot(TestWindow window, string name) { Shot(window.Window, name); }
+
+        private static void Shot(Window window, string name)
         {
-            window.Window.UpdateLayout();
-            FrameworkElement content = (FrameworkElement)window.Window.Content;
+            window.UpdateLayout();
+            FrameworkElement content = (FrameworkElement)window.Content;
             RenderTargetBitmap picture = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
             picture.Render(content);
             PngBitmapEncoder encoder = new PngBitmapEncoder();

@@ -39,10 +39,13 @@ namespace PCMAXX
             return Assembly.GetExecutingAssembly().GetManifestResourceInfo(Prefix + name + ".png") != null;
         }
 
-        public static string License()
+        public static string License() { return Paragraphs(Open("LICENSE.txt")); }
+        public static string FontLicense() { return Paragraphs(Assembly.GetExecutingAssembly().GetManifestResourceStream("fonts.OFL.txt")); }
+
+        private static string Paragraphs(Stream text)
         {
             // Dosyadaki satır sonları pencerenin genişliğine uymaz; yalnızca paragraflar korunur.
-            using (StreamReader reader = new StreamReader(Open("LICENSE.txt")))
+            using (StreamReader reader = new StreamReader(text))
                 return string.Join("\n\n", Regex.Split(reader.ReadToEnd().Trim(), @"\r?\n\s*\n").Select(p => Regex.Replace(p, @"\s+", " ").Trim()));
         }
 

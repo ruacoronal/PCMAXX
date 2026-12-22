@@ -79,10 +79,12 @@ namespace PCMAXX
             InitializeCleaner();
             InitializeDuplicates();
             InitializeApps();
+            InitializeDefaults();
             InitializeDisk();
             InitializePerformance();
             InitializeHistory();
             InitializeSettings();
+            InitializeSetup();
             InitializePalette();
 
             Loaded += async delegate
@@ -284,6 +286,7 @@ namespace PCMAXX
             UpdateDuplicateControls();
             UpdateDriverControls();
             UpdateAppControls();
+            UpdateSetupControls();
             UpdateDiskControls();
             UpdatePerformanceControls();
             UpdateHome();

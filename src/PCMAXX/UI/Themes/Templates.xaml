@@ -221,6 +221,50 @@
     </Border>
   </DataTemplate>
 
+  <!-- Varsayılan uygulama: "Değiştir" o türü açabilen uygulamaları gösterir -->
+  <DataTemplate x:Key="DefaultRow">
+    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="14,9" Margin="0,0,8,6">
+      <StackPanel>
+        <DockPanel>
+          <Border Style="{StaticResource IconTile}" Margin="0,0,14,0"><Image Source="{Binding Icon}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+          <Button x:Name="ChangeButton" DockPanel.Dock="Right" Content="{l:T 'Değiştir'}" IsEnabled="{Binding CanChange}" MinHeight="34" Padding="14,6" VerticalAlignment="Center" AutomationProperties.HelpText="{Binding Name}"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+              <Image x:Name="CurrentImage" Source="{Binding CurrentIcon}" Style="{StaticResource Img}" Width="16" Height="16" Margin="0,0,7,0"/>
+              <TextBlock Text="{Binding CurrentName}" Foreground="{DynamicResource Muted}" FontSize="12.5"/>
+            </StackPanel>
+          </StackPanel>
+        </DockPanel>
+        <ItemsControl x:Name="ChoiceList" ItemsSource="{Binding Choices}" Focusable="False" Margin="56,8,0,2" Visibility="Collapsed">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button x:Name="ChoiceButton" Padding="12,6" MinHeight="36" Margin="0,0,8,8" AutomationProperties.Name="{Binding Name}">
+                <StackPanel Orientation="Horizontal">
+                  <Image Source="{Binding Icon}" Style="{StaticResource Img}" Width="20" Height="20" Margin="0,0,8,0"/>
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="Mark" Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="12" Foreground="{DynamicResource AccentText}" Margin="9,0,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+              </Button>
+              <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                  <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                  <Setter TargetName="ChoiceButton" Property="BorderBrush" Value="{DynamicResource AccentText}"/>
+                </DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Selected}" Value="True"><Setter TargetName="ChoiceList" Property="Visibility" Value="Visible"/></DataTrigger>
+      <DataTrigger Binding="{Binding CurrentIcon}" Value="{x:Null}"><Setter TargetName="CurrentImage" Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding CanChange}" Value="False"><Setter TargetName="ChangeButton" Property="ToolTip" Value="{l:T 'Bu türü açabilen başka uygulama yok.'}"/></DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
   <!-- Disk analizinde bir klasör: çubuk, üst klasördeki payı gösterir -->
   <DataTemplate x:Key="FolderRow">
     <DockPanel Margin="0,0,4,2">

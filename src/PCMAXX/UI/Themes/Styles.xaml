@@ -3,6 +3,14 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
   <FontFamily x:Key="Display">Segoe UI Variable Display, Segoe UI</FontFamily>
+  <!-- PCMAXX yazısı: Zen Dots, bkz. Assets/Fonts/OFL.txt -->
+  <FontFamily x:Key="Brand">pack://application:,,,/PCMAXX;component/Assets/Fonts/#Zen Dots</FontFamily>
+  <Style x:Key="Wordmark" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Brand}"/>
+    <Setter Property="FontSize" Value="21"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="AutomationProperties.Name" Value="PCMAXX"/>
+  </Style>
   <Style x:Key="Focus">
     <Setter Property="Control.Template">
       <Setter.Value>

@@ -14,9 +14,14 @@ namespace PCMAXX
     public static class Program
     {
         public const string BackgroundArgument = "/arkaplan";    // Pencere açmadan tarar, yeni sürücü varsa bildirir
+        public const string SetupArgument = "/kur";             // Kurulum penceresi
+        public const string RemoveArgument = "/kaldir";          // Kaldırma penceresi; Windows'un program listesi bununla açar
+        public const string PortableArgument = "/kurmadan";      // Adı "Setup" içerse de programın kendisi açılır
         private const string QuietArgument = "/sorma";           // Yönetici izni istemez
+        private const string MutexName = @"Local\PCMAXX";
 
         public static string Location { get { return Assembly.GetExecutingAssembly().Location; } }
+        public static string Version { get { return Assembly.GetExecutingAssembly().GetName().Version.ToString(3); } }
 
         [STAThread]
         public static void Main(string[] arguments)
@@ -24,11 +29,20 @@ namespace PCMAXX
             if (arguments.Contains(BackgroundArgument)) { ScanInBackground(); return; }
 
             bool elevated = IsElevated();
-            if (!elevated && !arguments.Contains(QuietArgument) && Elevate()) return;
+            if (!elevated && !arguments.Contains(QuietArgument) && Elevate(arguments)) return;
+
+            bool remove = arguments.Contains(RemoveArgument);
+            if (remove || arguments.Contains(SetupArgument) || (IsSetupName(Location) && !arguments.Contains(PortableArgument)))
+            {
+                Settings saved = Settings.Open();
+                Lang.Use(saved.Language);
+                new Application().Run(new SetupWindow(new SystemTools(), saved, remove, elevated));
+                return;
+            }
 
             bool first = false;
             System.Threading.Mutex running = null;
-            try { running = new System.Threading.Mutex(true, @"Local\PCMAXX", out first); }
+            try { running = new System.Threading.Mutex(true, MutexName, out first); }
             catch (UnauthorizedAccessException) { }    // Yönetici olarak açılmış bir kopya var
             using (running)
             {
@@ -45,21 +59,42 @@ namespace PCMAXX
                 return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
         }
 
-        // Kullanıcı izin vermezse false döner; program o zaman yalnızca okuyan haliyle açılır.
-        public static bool Elevate()
+        // "PCMAXX-Setup.exe" ya da "PCMAXX-Setup (1).exe" gibi
+        public static bool IsSetupName(string path)
+        {
+            return System.IO.Path.GetFileNameWithoutExtension(path).IndexOf("setup", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        // Ana pencere açık mı
+        public static bool IsRunning()
         {
             try
             {
-                using (Process.Start(new ProcessStartInfo(Location, QuietArgument) { UseShellExecute = true, Verb = "runas" })) { }
+                System.Threading.Mutex running;
+                if (!System.Threading.Mutex.TryOpenExisting(MutexName, out running)) return false;
+                running.Dispose();
+                return true;
+            }
+            catch (UnauthorizedAccessException) { return true; }
+        }
+
+        // Kullanıcı izin vermezse false döner; program o zaman yalnızca okuyan haliyle açılır.
+        public static bool Elevate(params string[] arguments)
+        {
+            try
+            {
+                using (Process.Start(new ProcessStartInfo(Location, string.Join(" ", new[] { QuietArgument }.Concat(arguments.Where(ownArguments.Contains)))) { UseShellExecute = true, Verb = "runas" })) { }
                 return true;
             }
             catch (Win32Exception) { return false; }
         }
 
+        private static readonly string[] ownArguments = { SetupArgument, RemoveArgument, PortableArgument };
+
         private static void ShowOther()
         {
             using (Process current = Process.GetCurrentProcess())
-                foreach (Process other in Process.GetProcessesByName(current.ProcessName))
+                foreach (Process other in Process.GetProcesses().Where(p => p.ProcessName.StartsWith("PCMAXX", StringComparison.OrdinalIgnoreCase)))
                     using (other)
                     {
                         if (other.Id == current.Id || other.MainWindowHandle == IntPtr.Zero) continue;

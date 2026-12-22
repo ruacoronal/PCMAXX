@@ -13,7 +13,7 @@
 | **Installed drivers** | Rolls back or backs up a driver, restarts or disables a device, saves an HTML report. |
 | **Backup** | Copies all third-party drivers to a folder and restores them from there. |
 | **Cleaner** | Cleans browser and Windows leftovers, disconnected devices, old driver packages, large files and duplicates. |
-| **Apps** | Sorts installed programs by size and date and runs their own uninstallers. |
+| **Apps** | Sorts installed programs by size and date and runs their own uninstallers. Shows which app opens your links and files, and takes you to the right page of Windows Settings to change it. |
 | **Disk analysis** | Shows what takes up space as a treemap and a list. |
 | **Performance** | Live processor, memory and network charts, battery and drive health, power mode, startup programs. |
 
@@ -32,7 +32,7 @@ The **quick scan** only checks drivers, the **full scan** checks everything. `Ct
 
 The interface is in English and Turkish. It follows the Windows language: Turkish if Windows is Turkish, English otherwise. You can change it in Settings.
 
-There is no installer, `PCMAXX.exe` is a single file. It is not digitally signed, so Windows SmartScreen may show a warning.
+`PCMAXX.exe` runs without installing. `PCMAXX-Setup.exe` is the same file: because of its name it opens the setup window, which installs PCMAXX to Program Files and adds it to the Start menu and the Windows program list. Neither is digitally signed, so Windows SmartScreen may show a warning.
 
 ## Safety and privacy
 
@@ -51,7 +51,7 @@ Changing drivers always carries some risk. Keep the restore point option on and 
 .\build.ps1
 ```
 
-This builds the program, runs the tests and puts `PCMAXX.exe` in the root folder. It uses MSBuild from Visual Studio if present, otherwise the compiler that ships with Windows. Nothing is downloaded. You can also open `PCMAXX.sln` in Visual Studio.
+This builds the program, runs the tests and puts `PCMAXX.exe` and `PCMAXX-Setup.exe` in the root folder. It uses MSBuild from Visual Studio if present, otherwise the compiler that ships with Windows. Nothing is downloaded. You can also open `PCMAXX.sln` in Visual Studio.
 
 If scripts are disabled: `powershell -ExecutionPolicy Bypass -File build.ps1`
 
@@ -63,7 +63,7 @@ src/PCMAXX/
   Services/    Code that talks to Windows; knows nothing about the interface
   UI/          Window, pages, drawing controls and themes
   Languages/   English translation (en.po)
-  Assets/      Icons and 3D animations
+  Assets/      Icons, 3D animations and the logo font
 tests/PCMAXX.Tests/
   Fakes/       Fake services that change nothing
   Services/    Service tests (work only in temporary folders)
@@ -74,4 +74,4 @@ Code comments are in Turkish, class and method names in English. See [CONTRIBUTI
 
 ## License
 
-[MIT](LICENSE). Sources of the icons and animations: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[MIT](LICENSE). Sources of the icons, animations and font: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

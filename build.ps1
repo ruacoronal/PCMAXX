@@ -31,5 +31,8 @@ if (-not $SkipTests) {
     if ($LASTEXITCODE -ne 0) { throw 'Testler geçmedi.' }
 }
 
-Copy-Item "$root\src\PCMAXX\bin\$Configuration\PCMAXX.exe" "$root\PCMAXX.exe" -Force
-Write-Host "Hazır: $root\PCMAXX.exe"
+# Aynı dosyadır: adında "Setup" geçince kurulum penceresiyle açılır.
+foreach ($name in 'PCMAXX.exe', 'PCMAXX-Setup.exe') {
+    Copy-Item "$root\src\PCMAXX\bin\$Configuration\PCMAXX.exe" "$root\$name" -Force
+    Write-Host "Hazır: $root\$name"
+}

@@ -37,6 +37,8 @@ namespace PCMAXX
             Add(Lang.T("Kopuk cihazları ve eski sürücüleri göster"), Lang.T("Temizleyici"), "drivers", Lang.T("hayalet paket"), null, () => OpenCleaner(TabDevices));
             Add(Lang.T("Büyük dosyaları göster"), Lang.T("Temizleyici"), "document", Lang.T("yer disk"), null, () => OpenCleaner(TabLarge));
             Add(Lang.T("Yinelenen dosyaları göster"), Lang.T("Temizleyici"), "duplicate", Lang.T("kopya aynı çift"), null, () => OpenCleaner(TabDuplicates));
+            Add(Lang.T("Varsayılan uygulamaları göster"), Lang.T("Uygulamalar"), "apps", Lang.T("tarayıcı pdf aç dosya türü"), null, () => { NavApps.IsChecked = true; TabDefaults.IsChecked = true; });
+            Add(Lang.T("PCMAXX kurulumu"), Lang.T("Ayarlar"), "install", Lang.T("setup kısayol masaüstü"), null, ShowSetup);
             Add(Lang.T("Sürücülerde ara"), "Ctrl+F", "search", Lang.T("bul driver"), null, SearchDrivers);
             Add(Lang.T("Sürücü raporu kaydet"), Lang.T("İşlem"), "document", Lang.T("html liste"), () => !busy && scanned, async () => await SaveReport());
             Add(Lang.T("Koyu temaya geç"), Lang.T("Görünüm"), "settings", Lang.T("gece karanlık"), () => !Theme.Dark, () => ChooseTheme(ThemeChoice.Dark));
@@ -86,6 +88,12 @@ namespace PCMAXX
         {
             NavDrivers.IsChecked = true;
             Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(delegate { SearchBox.Focus(); SearchBox.SelectAll(); }));
+        }
+
+        private void ShowSetup()
+        {
+            NavSettings.IsChecked = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate { InstallPanel.BringIntoView(); InstallSection.BringIntoView(); }));
         }
 
         private void OpenPalette()
