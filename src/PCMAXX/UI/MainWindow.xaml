@@ -1,0 +1,881 @@
+<Window x:Class="PCMAXX.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:PCMAXX"
+        Title="PCMAXX" Width="1140" Height="800" MinWidth="980" MinHeight="580"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0"
+                  UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+
+  <Window.Resources>
+    <ResourceDictionary Source="Themes/Templates.xaml"/>
+  </Window.Resources>
+
+  <Grid x:Name="Root">
+    <!-- Arka plan: camın ardındaki renkler. Tonlarını Dial.cs değiştirir -->
+    <Rectangle Fill="{DynamicResource Base}"/>
+    <Grid x:Name="Scene">
+    <Rectangle Fill="{DynamicResource Base}"/>
+    <Canvas ClipToBounds="True" Opacity="0.75">
+      <Ellipse Width="900" Height="760" Canvas.Left="-300" Canvas.Top="-320">
+        <Ellipse.Fill><RadialGradientBrush><GradientStop x:Name="BlobA" Color="#B9D2FF" Offset="0"/><GradientStop Color="{DynamicResource Clear}" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+        <Ellipse.RenderTransform><TranslateTransform x:Name="DriftA"/></Ellipse.RenderTransform>
+      </Ellipse>
+      <Ellipse Width="980" Height="860" Canvas.Right="-360" Canvas.Top="-120">
+        <Ellipse.Fill><RadialGradientBrush><GradientStop x:Name="BlobB" Color="#D9D2FF" Offset="0"/><GradientStop Color="{DynamicResource Clear}" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+        <Ellipse.RenderTransform><TranslateTransform x:Name="DriftB"/></Ellipse.RenderTransform>
+      </Ellipse>
+      <Ellipse Width="1000" Height="700" Canvas.Left="120" Canvas.Bottom="-380">
+        <Ellipse.Fill><RadialGradientBrush><GradientStop x:Name="BlobC" Color="#BDEBFF" Offset="0"/><GradientStop Color="{DynamicResource Clear}" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+        <Ellipse.RenderTransform><TranslateTransform x:Name="DriftC"/></Ellipse.RenderTransform>
+      </Ellipse>
+    </Canvas>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="252"/>
+        <ColumnDefinition/>
+      </Grid.ColumnDefinitions>
+
+      <!-- Kenar çubuğu -->
+      <Border Style="{StaticResource Under}" CornerRadius="22" Margin="14"/>
+      <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="22" Margin="14">
+        <DockPanel Margin="12,16,12,14">
+          <DockPanel DockPanel.Dock="Top" Margin="8,2,0,12">
+            <Image Source="{DynamicResource Icon.logo}" Style="{StaticResource Img}" Width="40" Height="40" Margin="0,0,11,0"/>
+            <TextBlock FontFamily="{StaticResource Display}" FontSize="21" FontWeight="Bold" VerticalAlignment="Center" AutomationProperties.Name="PCMAXX"><Run Text="PC"/><Run Text="MAXX" Foreground="{DynamicResource AccentText}"/></TextBlock>
+          </DockPanel>
+          <Button x:Name="PaletteButton" DockPanel.Dock="Top" Style="{StaticResource Bare}" Margin="0,0,0,8" AutomationProperties.Name="{l:T 'Hızlı komut'}">
+            <Border Background="{DynamicResource Field}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="11" Padding="11,7">
+              <DockPanel>
+                <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="13" Foreground="{DynamicResource Muted}" Margin="0,0,9,0"/>
+                <TextBlock DockPanel.Dock="Right" Text="Ctrl K" FontSize="11.5" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+                <TextBlock Text="{l:T 'Komut ara'}" FontSize="13" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+          </Button>
+          <RadioButton x:Name="NavSettings" DockPanel.Dock="Bottom" Style="{StaticResource Nav}" Margin="0,8,0,0">
+            <DockPanel><Image Source="{DynamicResource Icon.settings}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Ayarlar'}" VerticalAlignment="Center"/></DockPanel>
+          </RadioButton>
+          <Border x:Name="ElevatePanel" DockPanel.Dock="Bottom" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="14,12" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock Text="{l:T 'Kurma ve onarma için yönetici izni gerekir.'}" FontSize="12" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+              <Button x:Name="ElevateButton" Content="{l:T 'Yönetici olarak aç'}" Padding="10,6" MinHeight="34"/>
+            </StackPanel>
+          </Border>
+          <Border x:Name="RestartPanel" DockPanel.Dock="Bottom" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                  CornerRadius="14" Padding="14,12" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock Text="{l:T 'Yeniden başlatma bekleniyor'}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Text="{l:T 'Sürücüler ancak bundan sonra tam olarak devreye girer.'}" FontSize="12"
+                         Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+              <Button x:Name="RestartButton" Style="{StaticResource Solid}" Content="{l:T 'Yeniden başlat'}"/>
+            </StackPanel>
+          </Border>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel>
+            <RadioButton x:Name="NavHome" Style="{StaticResource Nav}" IsChecked="True">
+              <DockPanel><Image Source="{DynamicResource Icon.home}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Genel bakış'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+            <TextBlock Text="{l:T 'Sürücüler'}" Style="{StaticResource NavGroup}"/>
+            <RadioButton x:Name="NavUpdates" Style="{StaticResource Nav}">
+              <DockPanel><Image Source="{DynamicResource Icon.sync}" Style="{StaticResource NavIcon}"/><TextBlock x:Name="UpdatesCount" Style="{StaticResource NavCount}"/><TextBlock Text="{l:T 'Güncellemeler'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+            <RadioButton x:Name="NavProblems" Style="{StaticResource Nav}">
+              <DockPanel><Image Source="{DynamicResource Icon.repair}" Style="{StaticResource NavIcon}"/><TextBlock x:Name="ProblemsCount" Style="{StaticResource NavCount}"/><TextBlock Text="{l:T 'Sorun giderici'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+            <RadioButton x:Name="NavDrivers" Style="{StaticResource Nav}">
+              <DockPanel><Image Source="{DynamicResource Icon.drivers}" Style="{StaticResource NavIcon}"/><TextBlock x:Name="DriversCount" Style="{StaticResource NavCount}"/><TextBlock Text="{l:T 'Kurulu sürücüler'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+            <RadioButton x:Name="NavBackup" Style="{StaticResource Nav}">
+              <DockPanel><Image Source="{DynamicResource Icon.backup}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Yedekleme'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+            <TextBlock Text="{l:T 'Yer açma'}" Style="{StaticResource NavGroup}"/>
+            <RadioButton x:Name="NavCleaner" Style="{StaticResource Nav}">
+              <DockPanel><Image Source="{DynamicResource Icon.broom}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Temizleyici'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+            <RadioButton x:Name="NavApps" Style="{StaticResource Nav}">
+              <DockPanel><Image Source="{DynamicResource Icon.apps}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Uygulamalar'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+            <RadioButton x:Name="NavDisk" Style="{StaticResource Nav}">
+              <DockPanel><Image Source="{DynamicResource Icon.disk}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Disk analizi'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+            <TextBlock Text="{l:T 'Sistem'}" Style="{StaticResource NavGroup}"/>
+            <RadioButton x:Name="NavPerformance" Style="{StaticResource Nav}">
+              <DockPanel><Image Source="{DynamicResource Icon.gauge}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Performans'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+            <RadioButton x:Name="NavHistory" Style="{StaticResource Nav}">
+              <DockPanel><Image Source="{DynamicResource Icon.history}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Geçmiş'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+          </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <DockPanel Grid.Column="1" Margin="0,40,0,0">
+      <Border x:Name="TaskPanel" DockPanel.Dock="Bottom" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="18"
+              Padding="18,14" Margin="22,0,30,20" Visibility="Collapsed">
+        <DockPanel>
+          <Image x:Name="TaskIcon" Style="{StaticResource Img}" Width="32" Height="32" Margin="0,0,16,0" RenderTransformOrigin="0.5,0.5"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="TaskTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock x:Name="TaskText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+            <ProgressBar x:Name="TaskBar" Margin="0,10,0,0" AutomationProperties.Name="{l:T 'İlerleme'}"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Grid>
+        <!-- Genel bakış -->
+        <Grid x:Name="HomePage" Margin="22,0,30,24">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="272"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel x:Name="HomeTexts" MinHeight="86">
+            <TextBlock x:Name="Headline" FontFamily="{StaticResource Display}" FontSize="30" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock x:Name="Detail" Foreground="{DynamicResource Muted}" TextAlignment="Center" TextWrapping="Wrap"
+                       MaxWidth="600" MinHeight="20" Margin="0,4,0,0"/>
+          </StackPanel>
+
+          <Viewbox Grid.Row="1" MaxHeight="400">
+            <Button x:Name="PrimaryButton" Style="{StaticResource Bare}">
+              <Grid x:Name="DialFace" Width="380" Height="380" Background="Transparent">
+                <Ellipse>
+                  <Ellipse.Fill>
+                    <RadialGradientBrush>
+                      <GradientStop x:Name="GlowStop" Color="#592563EB" Offset="0.5"/>
+                      <GradientStop Color="{DynamicResource Clear}" Offset="1"/>
+                    </RadialGradientBrush>
+                  </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse x:Name="Pulse" Width="318" Height="318" Stroke="{Binding ElementName=AccentSource, Path=Stroke}" StrokeThickness="2.5" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                  <Ellipse.RenderTransform><ScaleTransform x:Name="PulseScale"/></Ellipse.RenderTransform>
+                </Ellipse>
+                <!-- Dış cam ve üzerinde dönen yörünge -->
+                <Ellipse Width="334" Height="334" Fill="{DynamicResource DialOuter}" Stroke="{DynamicResource DialEdge}" StrokeThickness="1.5"/>
+                <Ellipse x:Name="AccentSource" Width="318" Height="318" StrokeThickness="3" StrokeDashArray="34 76" StrokeDashCap="Round" Opacity="0.45" RenderTransformOrigin="0.5,0.5">
+                  <Ellipse.Stroke><SolidColorBrush x:Name="Accent" Color="#2563EB"/></Ellipse.Stroke>
+                  <Ellipse.RenderTransform><RotateTransform x:Name="RingTurn"/></Ellipse.RenderTransform>
+                </Ellipse>
+                <Grid x:Name="GaugeHost" Width="296" Height="296"/>
+                <!-- İç cam -->
+                <Ellipse Width="262" Height="262" Fill="{DynamicResource DialBase}" Opacity="0.7">
+                  <Ellipse.Effect><DropShadowEffect Color="#1F3F77" Opacity="0.28" BlurRadius="34" ShadowDepth="10" Direction="270"/></Ellipse.Effect>
+                </Ellipse>
+                <Ellipse Width="262" Height="262" Stroke="{DynamicResource DialEdge}" StrokeThickness="2" Fill="{DynamicResource DialInner}"/>
+                <StackPanel VerticalAlignment="Center" Margin="0,2,0,0">
+                  <Grid x:Name="DialIconHost" Width="146" Height="146">
+                    <Image x:Name="DialIcon" Style="{StaticResource Img}"/>
+                  </Grid>
+                  <Border x:Name="DialPill" CornerRadius="17" Height="34" Padding="20,0" MinWidth="112" HorizontalAlignment="Center">
+                    <Border.Background><SolidColorBrush x:Name="Strong" Color="#2563EB"/></Border.Background>
+                    <TextBlock x:Name="DialLabel" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <TextBlock x:Name="DialNote" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" TextAlignment="Center" MinHeight="20" Margin="0,5,0,0"/>
+                </StackPanel>
+                <Canvas x:Name="Confetti" IsHitTestVisible="False"/>
+              </Grid>
+            </Button>
+          </Viewbox>
+
+          <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,16">
+            <Button x:Name="QuickButton" Margin="5,0" Padding="14,6" MinHeight="50" AutomationProperties.Name="{l:T 'Hızlı tarama'}">
+              <StackPanel Orientation="Horizontal">
+                <Image Source="{DynamicResource Icon.quick}" Style="{StaticResource Img}" Width="22" Height="22" Margin="0,0,11,0"/>
+                <StackPanel><TextBlock Text="{l:T 'Hızlı tarama'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Yalnızca sürücüler'}" FontSize="12" Foreground="{DynamicResource Muted}"/></StackPanel>
+              </StackPanel>
+            </Button>
+            <Button x:Name="FullButton" Margin="5,0" Padding="14,6" MinHeight="50" AutomationProperties.Name="{l:T 'Detaylı tarama'}">
+              <StackPanel Orientation="Horizontal">
+                <Image Source="{DynamicResource Icon.full}" Style="{StaticResource Img}" Width="22" Height="22" Margin="0,0,11,0"/>
+                <StackPanel><TextBlock Text="{l:T 'Detaylı tarama'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Bütün bilgisayar'}" FontSize="12" Foreground="{DynamicResource Muted}"/></StackPanel>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Grid.RowSpan="3" VerticalAlignment="Center" Margin="18,0,0,8">
+            <Button x:Name="CardUpdates" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+              <DockPanel>
+                <Grid Margin="0,0,11,0">
+                  <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.sync}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+                  <Border x:Name="BadgeUpdates" Width="16" Height="16" CornerRadius="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-3" Visibility="Collapsed"><TextBlock Style="{StaticResource Icon}" FontSize="10" FontWeight="Bold" Foreground="White"/></Border>
+                </Grid>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Güncellemeler'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomeUpdates" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+              </DockPanel>
+            </Button>
+            <Button x:Name="CardProblems" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+              <DockPanel>
+                <Grid Margin="0,0,11,0">
+                  <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.repair}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+                  <Border x:Name="BadgeProblems" Width="16" Height="16" CornerRadius="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-3" Visibility="Collapsed"><TextBlock Style="{StaticResource Icon}" FontSize="10" FontWeight="Bold" Foreground="White"/></Border>
+                </Grid>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Sorun giderici'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomeProblems" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+              </DockPanel>
+            </Button>
+            <Button x:Name="CardJunk" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+              <DockPanel>
+                <Grid Margin="0,0,11,0">
+                  <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.broom}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+                  <Border x:Name="BadgeJunk" Width="16" Height="16" CornerRadius="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-3" Visibility="Collapsed"><TextBlock Style="{StaticResource Icon}" FontSize="10" FontWeight="Bold" Foreground="White"/></Border>
+                </Grid>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Gereksiz dosyalar'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomeJunk" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+              </DockPanel>
+            </Button>
+            <Button x:Name="CardClean" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+              <DockPanel>
+                <Grid Margin="0,0,11,0">
+                  <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.drivers}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+                  <Border x:Name="BadgeClean" Width="16" Height="16" CornerRadius="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-3" Visibility="Collapsed"><TextBlock Style="{StaticResource Icon}" FontSize="10" FontWeight="Bold" Foreground="White"/></Border>
+                </Grid>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Eski sürücüler'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomeClean" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+              </DockPanel>
+            </Button>
+            <Button x:Name="CardLarge" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+              <DockPanel>
+                <Grid Margin="0,0,11,0">
+                  <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.document}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+                  <Border x:Name="BadgeLarge" Width="16" Height="16" CornerRadius="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-3" Visibility="Collapsed"><TextBlock Style="{StaticResource Icon}" FontSize="10" FontWeight="Bold" Foreground="White"/></Border>
+                </Grid>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Büyük dosyalar'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomeLarge" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+              </DockPanel>
+            </Button>
+            <Button x:Name="CardPerformance" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+              <DockPanel>
+                <Grid Margin="0,0,11,0">
+                  <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.gauge}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+                  <Border x:Name="BadgePerformance" Width="16" Height="16" CornerRadius="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-3" Visibility="Collapsed"><TextBlock Style="{StaticResource Icon}" FontSize="10" FontWeight="Bold" Foreground="White"/></Border>
+                </Grid>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Performans'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomePerformance" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+              </DockPanel>
+            </Button>
+            <TextBlock x:Name="LastScanText" FontSize="12" Foreground="{DynamicResource Muted}" TextAlignment="Center"/>
+          </StackPanel>
+
+          <UniformGrid x:Name="Hardware" Grid.Row="3" Grid.ColumnSpan="2" Rows="1" Margin="-5,0" MinHeight="74">
+            <Grid Margin="5,0">
+              <Border Style="{StaticResource Under}"/>
+              <Border Style="{StaticResource HardwareCard}"><DockPanel>
+                <Border Style="{StaticResource IconTile}" Width="38" Height="38" Margin="0,0,11,0"><Image Source="{DynamicResource Icon.laptop}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Sistem'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HardwareSystem" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="34"/></StackPanel>
+              </DockPanel></Border>
+            </Grid>
+            <Grid Margin="5,0">
+              <Border Style="{StaticResource Under}"/>
+              <Border Style="{StaticResource HardwareCard}"><DockPanel>
+                <Border Style="{StaticResource IconTile}" Width="38" Height="38" Margin="0,0,11,0"><Image Source="{DynamicResource Icon.processor}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'İşlemci'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HardwareProcessor" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="34"/></StackPanel>
+              </DockPanel></Border>
+            </Grid>
+            <Grid Margin="5,0">
+              <Border Style="{StaticResource Under}"/>
+              <Border Style="{StaticResource HardwareCard}"><DockPanel>
+                <Border Style="{StaticResource IconTile}" Width="38" Height="38" Margin="0,0,11,0"><Image Source="{DynamicResource Icon.graphics}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Ekran kartı'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HardwareGraphics" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="34"/></StackPanel>
+              </DockPanel></Border>
+            </Grid>
+            <Grid Margin="5,0">
+              <Border Style="{StaticResource Under}"/>
+              <Border Style="{StaticResource HardwareCard}"><DockPanel>
+                <Border Style="{StaticResource IconTile}" Width="38" Height="38" Margin="0,0,11,0"><Image Source="{DynamicResource Icon.ram}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Bellek'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HardwareMemory" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="34"/></StackPanel>
+              </DockPanel></Border>
+            </Grid>
+          </UniformGrid>
+        </Grid>
+
+        <!-- Güncellemeler -->
+        <DockPanel x:Name="UpdatesPage" Margin="22,0,22,24" Visibility="Collapsed">
+          <TextBlock DockPanel.Dock="Top" Text="{l:T 'Güncellemeler'}" Style="{StaticResource PageTitle}"/>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}"
+                     Text="{l:T 'Sürücüler Windows Update\'ten, Microsoft\'un imzasıyla gelir.'}"/>
+          <Border x:Name="Strip" DockPanel.Dock="Top" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="20" Padding="18,14" Margin="0,0,8,16" Visibility="Collapsed">
+            <DockPanel>
+              <Image x:Name="StripIcon" Style="{StaticResource Img}" Width="68" Height="68" Margin="0,0,16,0"/>
+              <Button x:Name="StripStop" DockPanel.Dock="Right" Content="{l:T 'Durdur'}" VerticalAlignment="Center" Margin="18,0,0,0"/>
+              <StackPanel VerticalAlignment="Center">
+                <DockPanel>
+                  <TextBlock x:Name="StripPercent" DockPanel.Dock="Right" FontSize="18" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="StripTitle" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                </DockPanel>
+                <Grid x:Name="StripBar" Height="6" Margin="0,8,0,6">
+                  <Border CornerRadius="3" Background="{DynamicResource GrooveFill}"/>
+                  <Border CornerRadius="3" Background="{Binding ElementName=AccentSource, Path=Stroke}">
+                    <Border.RenderTransform><ScaleTransform x:Name="StripBarScale" ScaleX="0"/></Border.RenderTransform>
+                  </Border>
+                </Grid>
+                <TextBlock x:Name="StripText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <CheckBox x:Name="SelectAllCheck" DockPanel.Dock="Top" Content="{l:T 'Tümünü seç'}" Margin="17,0,0,12" HorizontalAlignment="Left"/>
+          <DockPanel DockPanel.Dock="Bottom" Margin="0,16,8,0" LastChildFill="False">
+            <CheckBox x:Name="RestorePointCheck" Style="{StaticResource Switch}" IsChecked="True"
+                      Content="{l:T 'Önce geri yükleme noktası oluştur'}"/>
+            <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource Solid}"/>
+          </DockPanel>
+          <Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+              <ItemsControl x:Name="UpdateList" ItemTemplate="{StaticResource UpdateRow}" Focusable="False"/>
+            </ScrollViewer>
+            <StackPanel x:Name="UpdatesEmpty" VerticalAlignment="Center" Margin="0,0,0,40">
+              <Image x:Name="UpdatesEmptyIcon" Style="{StaticResource Img}" Width="150" Height="150" Margin="0,0,0,14"/>
+              <TextBlock x:Name="UpdatesEmptyText" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420"/>
+            </StackPanel>
+          </Grid>
+        </DockPanel>
+
+        <!-- Sorun giderici -->
+        <DockPanel x:Name="ProblemsPage" Margin="22,0,22,24" Visibility="Collapsed">
+          <DockPanel DockPanel.Dock="Top">
+            <Button x:Name="DeviceManagerButton" DockPanel.Dock="Right" Content="{l:T 'Aygıt Yöneticisi'}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <StackPanel>
+              <TextBlock Text="{l:T 'Sorun giderici'}" Style="{StaticResource PageTitle}"/>
+              <TextBlock Style="{StaticResource PageText}" Text="{l:T 'Çalışmayan cihazları ve sık görülen sorunları onarır.'}"/>
+            </StackPanel>
+          </DockPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+              <TextBlock Text="{l:T 'Sorunlu cihazlar'}" Style="{StaticResource Section}" Margin="4,0,0,10"/>
+              <Grid>
+                <ItemsControl x:Name="ProblemList" ItemTemplate="{StaticResource ProblemRow}" Focusable="False"/>
+                <Border x:Name="ProblemsEmpty" Style="{StaticResource Panel}" Padding="16,8" Visibility="Collapsed">
+                  <DockPanel>
+                    <Image x:Name="ProblemsEmptyIcon" Style="{StaticResource Img}" Width="72" Height="72" Margin="0,0,14,0"/>
+                    <TextBlock x:Name="ProblemsEmptyText" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                  </DockPanel>
+                </Border>
+              </Grid>
+              <TextBlock Text="{l:T 'Hızlı onarımlar'}" Style="{StaticResource Section}"/>
+              <ItemsControl x:Name="FixList" ItemTemplate="{StaticResource FixRow}" Focusable="False" ToolTipService.ShowOnDisabled="True">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+
+        <!-- Temizleyici -->
+        <DockPanel x:Name="CleanerPage" Margin="22,0,22,24" Visibility="Collapsed">
+          <TextBlock DockPanel.Dock="Top" Text="{l:T 'Temizleyici'}" Style="{StaticResource PageTitle}"/>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}" Margin="0,2,0,14" Text="{l:T 'Kayıtlı parolalarınıza dokunmaz. Neyin silineceğini siz seçersiniz.'}"/>
+          <Border DockPanel.Dock="Top" HorizontalAlignment="Left" Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" Margin="0,0,0,14">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="TabJunk" Style="{StaticResource Segment}" GroupName="Cleaner" Content="{l:T 'Sistem ve tarayıcılar'}" IsChecked="True"/>
+              <RadioButton x:Name="TabDevices" Style="{StaticResource Segment}" GroupName="Cleaner" Content="{l:T 'Cihazlar ve sürücüler'}"/>
+              <RadioButton x:Name="TabLarge" Style="{StaticResource Segment}" GroupName="Cleaner" Content="{l:T 'Büyük dosyalar'}"/>
+              <RadioButton x:Name="TabDuplicates" Style="{StaticResource Segment}" GroupName="Cleaner" Content="{l:T 'Yinelenenler'}"/>
+            </StackPanel>
+          </Border>
+          <Grid>
+            <DockPanel x:Name="JunkTab">
+              <Border DockPanel.Dock="Top" Style="{StaticResource Panel}" Padding="18,12" Margin="0,0,8,12">
+                <DockPanel>
+                  <Image x:Name="JunkIcon" Style="{StaticResource Img}" Width="84" Height="84" Margin="0,0,16,0"/>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Button x:Name="JunkRefresh" Content="{l:T 'Yeniden bak'}" Margin="0,0,10,0"/>
+                    <Button x:Name="JunkButton" Style="{StaticResource Solid}" Content="{l:T 'Temizle'}" MinWidth="110"/>
+                  </StackPanel>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="JunkTitle" FontFamily="{StaticResource Display}" FontSize="24" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock x:Name="JunkText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <CheckBox x:Name="JunkAllCheck" DockPanel.Dock="Top" Content="{l:T 'Tümünü seç'}" Margin="15,0,0,2" HorizontalAlignment="Left"/>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <ItemsControl x:Name="JunkList" ItemTemplate="{StaticResource JunkRow}" Focusable="False"><ItemsControl.GroupStyle><StaticResource ResourceKey="Groups"/></ItemsControl.GroupStyle></ItemsControl>
+              </ScrollViewer>
+            </DockPanel>
+
+            <DockPanel x:Name="DeviceTab" Visibility="Collapsed">
+              <DockPanel DockPanel.Dock="Top" Margin="0,0,8,10" LastChildFill="False">
+                <CheckBox x:Name="CleanAllCheck" Content="{l:T 'Tümünü seç'}" Margin="15,0,0,0" VerticalAlignment="Center"/>
+                <Button x:Name="CleanRefresh" DockPanel.Dock="Right" Content="{l:T 'Yeniden ara'}"/>
+              </DockPanel>
+              <DockPanel DockPanel.Dock="Bottom" Margin="0,16,8,0" LastChildFill="False">
+                <CheckBox x:Name="CleanRestoreCheck" Style="{StaticResource Switch}" Content="{l:T 'Önce geri yükleme noktası oluştur'}"/>
+                <Button x:Name="CleanButton" DockPanel.Dock="Right" Style="{StaticResource Solid}"/>
+              </DockPanel>
+              <Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                  <StackPanel>
+                    <StackPanel x:Name="DeviceSection" Visibility="Collapsed">
+                      <TextBlock Text="{l:T 'Kopuk cihazlar'}" Style="{StaticResource Section}" Margin="4,0,0,10"/>
+                      <ItemsControl x:Name="DeviceList" ItemTemplate="{StaticResource CleanRow}" Focusable="False"/>
+                    </StackPanel>
+                    <StackPanel x:Name="PackageSection" Visibility="Collapsed">
+                      <TextBlock Text="{l:T 'Eski sürücü paketleri'}" Style="{StaticResource Section}"/>
+                      <ItemsControl x:Name="PackageList" ItemTemplate="{StaticResource CleanRow}" Focusable="False"/>
+                    </StackPanel>
+                  </StackPanel>
+                </ScrollViewer>
+                <StackPanel x:Name="CleanEmpty" VerticalAlignment="Center" Margin="0,0,0,40">
+                  <Image x:Name="CleanEmptyIcon" Style="{StaticResource Img}" Width="150" Height="150" Margin="0,0,0,14"/>
+                  <TextBlock x:Name="CleanEmptyText" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420"/>
+                </StackPanel>
+              </Grid>
+            </DockPanel>
+
+            <DockPanel x:Name="LargeTab" Visibility="Collapsed">
+              <DockPanel DockPanel.Dock="Top" Margin="4,0,8,12">
+                <Button x:Name="LargeRefresh" DockPanel.Dock="Right" Content="{l:T 'Yeniden ara'}" Margin="16,0,0,0"/>
+                <TextBlock x:Name="LargeText" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+              </DockPanel>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <ItemsControl x:Name="LargeList" ItemTemplate="{StaticResource LargeRow}" Focusable="False"/>
+              </ScrollViewer>
+            </DockPanel>
+
+            <DockPanel x:Name="DuplicateTab" Visibility="Collapsed">
+              <Border DockPanel.Dock="Top" Style="{StaticResource Panel}" Margin="0,0,8,12">
+                <DockPanel>
+                  <Border Style="{StaticResource IconTile}" Width="48" Height="48" Margin="0,0,16,0"><Image Source="{DynamicResource Icon.duplicate}" Style="{StaticResource Img}" Width="28" Height="28"/></Border>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Button x:Name="DuplicateStart" MinWidth="110"/>
+                    <Button x:Name="DuplicateButton" Style="{StaticResource Solid}" Content="{l:T 'Kopyaları taşı'}" Margin="10,0,0,0"/>
+                  </StackPanel>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="DuplicateTitle" FontFamily="{StaticResource Display}" FontSize="22" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock x:Name="DuplicateText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="38"/>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Button x:Name="DuplicateSelect" DockPanel.Dock="Top" HorizontalAlignment="Left" MinHeight="34" Padding="14,6" Margin="0,0,0,10"/>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <ItemsControl x:Name="DuplicateList" ItemTemplate="{StaticResource DuplicateRow}" Focusable="False"/>
+              </ScrollViewer>
+            </DockPanel>
+          </Grid>
+        </DockPanel>
+
+        <!-- Uygulamalar -->
+        <DockPanel x:Name="AppsPage" Margin="22,0,22,24" Visibility="Collapsed">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,8,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="StoreAppsButton" Content="{l:T 'Mağaza uygulamaları'}" ToolTip="{l:T 'Windows Ayarları\'nda açılır'}" Margin="0,0,10,0"/>
+              <Button x:Name="AppRefresh" Content="{l:T 'Yenile'}"/>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="{l:T 'Uygulamalar'}" Style="{StaticResource PageTitle}"/>
+              <TextBlock x:Name="AppText" Style="{StaticResource PageText}" Margin="0,2,0,0" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+          </DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,8,14">
+            <Border DockPanel.Dock="Right" Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" VerticalAlignment="Center" Margin="14,0,0,0"><StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="AppSort_Name" Style="{StaticResource Segment}" GroupName="AppSort" Content="{l:T 'Ada göre'}" IsChecked="True"/>
+              <RadioButton x:Name="AppSort_Size" Style="{StaticResource Segment}" GroupName="AppSort" Content="{l:T 'En büyük'}"/>
+              <RadioButton x:Name="AppSort_Date" Style="{StaticResource Segment}" GroupName="AppSort" Content="{l:T 'En yeni'}"/>
+            </StackPanel></Border>
+            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BoxEdge}" BorderThickness="1" CornerRadius="12">
+              <DockPanel>
+                <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="12,0,4,0"/>
+                <Grid>
+                  <TextBox x:Name="AppSearch" Background="Transparent" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" BorderThickness="0"
+                         Padding="4,9" VerticalContentAlignment="Center" AutomationProperties.Name="{l:T 'Uygulamalarda ara'}"/>
+                  <TextBlock Text="{l:T 'Program ya da üretici ara'}" Style="{StaticResource Placeholder}" Tag="{Binding Text, ElementName=AppSearch}" Margin="7,0,0,0"/>
+                </Grid>
+              </DockPanel>
+            </Border>
+          </DockPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <ItemsControl x:Name="AppList" ItemTemplate="{StaticResource AppRow}" Focusable="False"/>
+          </ScrollViewer>
+        </DockPanel>
+
+        <!-- Disk analizi -->
+        <DockPanel x:Name="DiskPage" Margin="22,0,30,24" Visibility="Collapsed">
+          <TextBlock DockPanel.Dock="Top" Text="{l:T 'Disk analizi'}" Style="{StaticResource PageTitle}"/>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}" Margin="0,2,0,14" Text="{l:T 'Yalnızca okur, hiçbir şeyi silmez. Kutu ne kadar büyükse o kadar yer kaplar.'}"/>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14" LastChildFill="False">
+            <Border x:Name="DrivePanel" Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" VerticalAlignment="Center"><StackPanel x:Name="DriveChoices" Orientation="Horizontal"/></Border>
+            <Button x:Name="DiskAgain" DockPanel.Dock="Right" Content="{l:T 'Yeniden incele'}" Margin="10,0,0,0"/>
+            <Button x:Name="FolderButton" DockPanel.Dock="Right" Content="{l:T 'Klasör seç'}"/>
+          </DockPanel>
+          <Grid>
+            <StackPanel x:Name="DiskEmpty" VerticalAlignment="Center" Width="460" Margin="0,0,0,40">
+              <Image x:Name="DiskEmptyIcon" Style="{StaticResource Img}" Width="170" Height="170" Margin="0,0,0,10"/>
+              <TextBlock x:Name="DiskEmptyText" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+              <TextBlock x:Name="DiskCurrent" Foreground="{DynamicResource Muted}" TextAlignment="Center" TextTrimming="CharacterEllipsis" Height="20" Margin="0,4,0,8"/>
+              <ProgressBar x:Name="DiskBar" Maximum="100" AutomationProperties.Name="{l:T 'İlerleme'}"/>
+              <Button x:Name="DiskStart" Style="{StaticResource Solid}" MinWidth="130" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+            </StackPanel>
+            <Grid x:Name="DiskResult" Visibility="Collapsed">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*" MinWidth="290" MaxWidth="400"/></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+              <DockPanel Grid.ColumnSpan="2" MinHeight="40" Margin="0,0,0,10">
+                <Button x:Name="DiskUp" Content="&#xE72B;" FontFamily="{StaticResource Icons}" Padding="12,6" MinHeight="36" Margin="0,0,14,0" ToolTip="{l:T 'Üst klasöre dön'}" AutomationProperties.Name="{l:T 'Üst klasöre dön'}"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,2,0">
+                  <Border Width="12" Height="12" CornerRadius="3" Background="{DynamicResource AccentText}" Opacity="0.4"/><TextBlock Text="{l:T 'Klasör'}" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,14,0"/>
+                  <Border Width="12" Height="12" CornerRadius="3" Background="{DynamicResource Muted}" Opacity="0.3"/><TextBlock Text="{l:T 'Dosya'}" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock x:Name="FolderTitle" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock x:Name="FolderSizeText" Foreground="{DynamicResource Muted}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </DockPanel>
+              <Border Grid.Row="1" Style="{StaticResource Panel}" Padding="7" Margin="0"><Grid x:Name="TreemapHost"/></Border>
+              <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Panel}" Padding="8,8,4,8" Margin="12,0,0,0">
+                <ScrollViewer x:Name="FolderScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+                  <ItemsControl x:Name="FolderList" ItemTemplate="{StaticResource FolderRow}" Focusable="False"/>
+                </ScrollViewer>
+              </Border>
+            </Grid>
+          </Grid>
+        </DockPanel>
+
+        <!-- Performans -->
+        <DockPanel x:Name="PerformancePage" Margin="22,0,22,24" Visibility="Collapsed">
+          <TextBlock DockPanel.Dock="Top" Text="{l:T 'Performans'}" Style="{StaticResource PageTitle}"/>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}" Text="{l:T 'Buradaki güç ve başlangıç ayarlarını istediğiniz zaman geri alabilirsiniz.'}"/>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+              <UniformGrid Rows="1" Margin="0,0,-2,0">
+                <Border Style="{StaticResource Panel}" Padding="14,12,14,10" Margin="0,0,10,10"><StackPanel>
+                  <DockPanel><Border Style="{StaticResource IconTile}" Width="34" Height="34" CornerRadius="10" Margin="0,0,10,0"><Image Source="{DynamicResource Icon.processor}" Style="{StaticResource Img}" Width="20" Height="20"/></Border>
+                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'İşlemci'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="ProcessorValue" Text="{l:T 'Ölçülüyor'}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel>
+                  <Grid x:Name="ProcessorChart" Height="58" Margin="0,8,0,0"/>
+                </StackPanel></Border>
+                <Border Style="{StaticResource Panel}" Padding="14,12,14,10" Margin="0,0,10,10"><StackPanel>
+                  <DockPanel><Border Style="{StaticResource IconTile}" Width="34" Height="34" CornerRadius="10" Margin="0,0,10,0"><Image Source="{DynamicResource Icon.ram}" Style="{StaticResource Img}" Width="20" Height="20"/></Border>
+                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Bellek'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="MemoryValue" Text="{l:T 'Ölçülüyor'}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel>
+                  <Grid x:Name="MemoryChart" Height="58" Margin="0,8,0,0"/>
+                </StackPanel></Border>
+                <Border Style="{StaticResource Panel}" Padding="14,12,14,10" Margin="0,0,10,10"><StackPanel>
+                  <DockPanel><Border Style="{StaticResource IconTile}" Width="34" Height="34" CornerRadius="10" Margin="0,0,10,0"><Image Source="{DynamicResource Icon.network}" Style="{StaticResource Img}" Width="20" Height="20"/></Border>
+                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Ağ, saniyede'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="NetworkValue" Text="{l:T 'Ölçülüyor'}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel>
+                  <Grid x:Name="NetworkChart" Height="58" Margin="0,8,0,0"/>
+                </StackPanel></Border>
+              </UniformGrid>
+              <UniformGrid Rows="1" Margin="0,0,-2,0">
+                <Border Style="{StaticResource Panel}" Padding="14,12" Margin="0,0,10,10"><DockPanel>
+                  <Border Style="{StaticResource IconTile}" Margin="0,0,12,0"><Image Source="{DynamicResource Icon.storage}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Windows diski'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="FreeValue" FontSize="16" FontWeight="SemiBold" MinHeight="22"/></StackPanel>
+                </DockPanel></Border>
+                <Border Style="{StaticResource Panel}" Padding="14,12" Margin="0,0,10,10"><DockPanel>
+                  <Border Style="{StaticResource IconTile}" Margin="0,0,12,0"><Image Source="{DynamicResource Icon.component}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Açılışta başlayan'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="StartupValue" FontSize="16" FontWeight="SemiBold" MinHeight="22"/></StackPanel>
+                </DockPanel></Border>
+                <Border Style="{StaticResource Panel}" Padding="14,12" Margin="0,0,10,10"><DockPanel>
+                  <Border Style="{StaticResource IconTile}" Margin="0,0,12,0"><Image Source="{DynamicResource Icon.clock}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Son yeniden başlatma'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="UptimeValue" FontSize="16" FontWeight="SemiBold" MinHeight="22"/></StackPanel>
+                </DockPanel></Border>
+              </UniformGrid>
+              <Border x:Name="BatteryPanel" Style="{StaticResource Panel}" Visibility="Collapsed">
+                <DockPanel>
+                  <Border Style="{StaticResource IconTile}" Margin="0,0,14,0"><Image Source="{DynamicResource Icon.battery}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="BatteryTitle" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="BatteryText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                    <ProgressBar x:Name="BatteryBar" Maximum="100" Margin="0,8,0,0" AutomationProperties.Name="{l:T 'Pil sağlığı'}"/>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Panel}">
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <StackPanel x:Name="PowerPanel" Orientation="Horizontal">
+                      <RadioButton x:Name="PowerSaver" Style="{StaticResource Segment}" Content="{l:T 'Pil ömrü'}"/>
+                      <RadioButton x:Name="PowerBalanced" Style="{StaticResource Segment}" Content="{l:T 'Dengeli'}"/>
+                      <RadioButton x:Name="PowerPerformance" Style="{StaticResource Segment}" Content="{l:T 'En hızlı'}"/>
+                    </StackPanel>
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{l:T 'Güç modu'}" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="PowerText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Panel}">
+                <DockPanel>
+                  <Button x:Name="DiskButton" DockPanel.Dock="Right" Content="{l:T 'İyileştir'}" MinWidth="120" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{l:T 'Disk iyileştirme'}" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="DiskText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Text="{l:T 'SSD\'de boş alanı bildirir (TRIM), sabit diskte dosyaları birleştirir.'}"/>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Panel}">
+                <StackPanel>
+                  <TextBlock Text="{l:T 'Başlangıç programları'}" FontSize="16" FontWeight="SemiBold"/>
+                  <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6" Text="{l:T 'Kapattığınız program Windows ile birlikte açılmaz, kendiniz açtığınızda yine çalışır.'}"/>
+                  <ItemsControl x:Name="StartupList" ItemTemplate="{StaticResource StartupRow}" Focusable="False"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+
+        <!-- Kurulu sürücüler -->
+        <DockPanel x:Name="DriversPage" Margin="22,0,22,24" Visibility="Collapsed">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,8,14">
+            <Button x:Name="ReportButton" DockPanel.Dock="Right" Content="{l:T 'Rapor kaydet'}" VerticalAlignment="Center"/>
+            <StackPanel>
+              <TextBlock Text="{l:T 'Kurulu sürücüler'}" Style="{StaticResource PageTitle}"/>
+              <TextBlock Style="{StaticResource PageText}" Margin="0,2,0,0" Text="{l:T 'Ayrıntı ve gelişmiş işlemler için bir sürücüye tıklayın.'}"/>
+            </StackPanel>
+          </DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,8,14">
+            <CheckBox x:Name="MicrosoftCheck" DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="20,0,0,0"
+                      Content="{l:T 'Microsoft dahil'}"/>
+            <Border Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" VerticalAlignment="Center" DockPanel.Dock="Right" Margin="14,0,0,0"><StackPanel Orientation="Horizontal"><RadioButton x:Name="Sort_Name" Style="{StaticResource Segment}" GroupName="Sort" Content="{l:T 'Ada göre'}" IsChecked="True"/><RadioButton x:Name="Sort_New" Style="{StaticResource Segment}" GroupName="Sort" Content="{l:T 'En yeni'}"/><RadioButton x:Name="Sort_Old" Style="{StaticResource Segment}" GroupName="Sort" Content="{l:T 'En eski'}"/></StackPanel></Border>
+            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BoxEdge}" BorderThickness="1" CornerRadius="12">
+              <DockPanel>
+                <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="12,0,4,0"/>
+                <Grid>
+                  <TextBox x:Name="SearchBox" Background="Transparent" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" BorderThickness="0"
+                         Padding="4,9" VerticalContentAlignment="Center" AutomationProperties.Name="{l:T 'Sürücülerde ara'}"/>
+                  <TextBlock Text="{l:T 'Sürücü ya da üretici ara'}" Style="{StaticResource Placeholder}" Tag="{Binding Text, ElementName=SearchBox}" Margin="7,0,0,0"/>
+                </Grid>
+              </DockPanel>
+            </Border>
+          </DockPanel>
+          <Grid>
+            <ListBox x:Name="DriverList" ItemTemplate="{StaticResource DriverRow}" Background="Transparent" Foreground="{DynamicResource Ink}"
+                     BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{l:T 'Kurulu sürücüler'}">
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                  <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+                  <Setter Property="Template">
+                    <Setter.Value>
+                      <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" Margin="0,0,8,0" Background="Transparent" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+                          <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Card}"/>
+                          </Trigger>
+                          <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                          </Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Setter.Value>
+                  </Setter>
+                </Style>
+              </ListBox.ItemContainerStyle>
+            </ListBox>
+            <TextBlock x:Name="DriversEmpty" Text="{l:T 'Aramayla eşleşen sürücü yok.'}" HorizontalAlignment="Center"
+                       VerticalAlignment="Center" Visibility="Collapsed"/>
+            <Grid x:Name="DriverPanel" Width="348" HorizontalAlignment="Right" Margin="0,0,8,0" Visibility="Collapsed">
+              <Grid.RenderTransform><TranslateTransform x:Name="DriverSlide"/></Grid.RenderTransform>
+              <Border Style="{StaticResource Under}" CornerRadius="20" Opacity="1"/>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20" Padding="18,16">
+                <DockPanel>
+                  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <Border Style="{StaticResource IconTile}" Margin="0,0,12,0"><Image x:Name="DriverIcon" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+                    <Button x:Name="DriverClose" DockPanel.Dock="Right" Style="{StaticResource Glyph}" Content="&#xE711;" VerticalAlignment="Top" AutomationProperties.Name="{l:T 'Ayrıntıyı kapat'}"/>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock x:Name="DriverName" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock x:Name="DriverCategory" FontSize="12" Foreground="{DynamicResource Muted}"/>
+                    </StackPanel>
+                  </DockPanel>
+                  <TextBlock x:Name="DriverState" DockPanel.Dock="Top" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                  <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="-4,10,-4,-4">
+                    <Button x:Name="DriverRollBack" Content="{l:T 'Geri al'}" Padding="8,6" Margin="4"/>
+                    <Button x:Name="DriverBackup" Content="{l:T 'Yedekle'}" Padding="8,6" Margin="4"/>
+                    <Button x:Name="DriverRestart" Content="{l:T 'Yeniden başlat'}" Padding="8,6" Margin="4"/>
+                    <Button x:Name="DriverSwitch" Content="{l:T 'Devre dışı bırak'}" Padding="8,6" Margin="4"/>
+                    <Button x:Name="DriverProperties" Content="{l:T 'Windows özellikleri'}" Padding="4,6" Margin="4"/>
+                  </UniformGrid>
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl x:Name="DriverFields" ItemTemplate="{StaticResource FieldRow}" Focusable="False"/>
+                  </ScrollViewer>
+                </DockPanel>
+              </Border>
+            </Grid>
+          </Grid>
+        </DockPanel>
+
+        <!-- Geçmiş -->
+        <DockPanel x:Name="HistoryPage" Margin="22,0,22,24" Visibility="Collapsed">
+          <TextBlock DockPanel.Dock="Top" Text="{l:T 'Geçmiş'}" Style="{StaticResource PageTitle}"/>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}" Text="{l:T 'Kurulan sürücüler ve bu programla yapılan işlemler.'}"/>
+          <Border DockPanel.Dock="Top" Style="{StaticResource Panel}"><DockPanel>
+            <Border Style="{StaticResource IconTile}" Margin="0,0,14,0"><Image Source="{DynamicResource Icon.restore}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+            <Button x:Name="SystemRestoreButton" DockPanel.Dock="Right" Content="{l:T 'Sistem Geri Yükleme'}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+            <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Geri yükleme noktaları'}" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="RestorePointText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel>
+          </DockPanel></Border>
+          <Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+              <ItemsControl x:Name="HistoryList" ItemTemplate="{StaticResource HistoryRow}" Focusable="False"><ItemsControl.GroupStyle><StaticResource ResourceKey="Groups"/></ItemsControl.GroupStyle></ItemsControl>
+            </ScrollViewer>
+            <TextBlock x:Name="HistoryEmpty" Text="{l:T 'Henüz bir işlem yok.'}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+          </Grid>
+        </DockPanel>
+
+        <!-- Ayarlar -->
+        <DockPanel x:Name="SettingsPage" Margin="22,0,22,24" Visibility="Collapsed">
+          <TextBlock DockPanel.Dock="Top" Text="{l:T 'Ayarlar'}" Style="{StaticResource PageTitle}"/>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}" Margin="0,2,0,8" Text="{l:T 'Değişiklikler hemen uygulanır ve kaydedilir.'}"/>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+              <TextBlock Text="{l:T 'Görünüm'}" Style="{StaticResource Section}"/>
+              <Border Style="{StaticResource Panel}" Padding="20,4"><StackPanel>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><Border Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><RadioButton x:Name="Theme_Light" Style="{StaticResource Segment}" GroupName="Theme" Content="{l:T 'Açık'}"/><RadioButton x:Name="Theme_Dark" Style="{StaticResource Segment}" GroupName="Theme" Content="{l:T 'Koyu'}"/><RadioButton x:Name="Theme_Windows" Style="{StaticResource Segment}" GroupName="Theme" Content="Windows"/></StackPanel></Border></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Tema'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Windows seçeneği, Windows\'un uygulama rengini izler.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><Border Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" VerticalAlignment="Center"><StackPanel x:Name="LanguageChoices" Orientation="Horizontal"><RadioButton x:Name="Language_Windows" Style="{StaticResource Segment}" GroupName="Language" Content="{l:T 'Otomatik'}"/><RadioButton x:Name="Language_Turkish" Style="{StaticResource Segment}" GroupName="Language" Content="Türkçe"/><RadioButton x:Name="Language_English" Style="{StaticResource Segment}" GroupName="Language" Content="English"/></StackPanel></Border></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Dil'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Otomatik seçenek Windows\'un dilini izler: Türkçeyse Türkçe, değilse İngilizce.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><StackPanel Orientation="Horizontal"><RadioButton x:Name="Swatch_blue" Style="{StaticResource Swatch}" Background="#2563EB" ToolTip="{l:T 'Mavi'}" AutomationProperties.Name="{l:T 'Mavi'}"/><RadioButton x:Name="Swatch_violet" Style="{StaticResource Swatch}" Background="#7C3AED" ToolTip="{l:T 'Mor'}" AutomationProperties.Name="{l:T 'Mor'}"/><RadioButton x:Name="Swatch_teal" Style="{StaticResource Swatch}" Background="#0E7490" ToolTip="{l:T 'Turkuaz'}" AutomationProperties.Name="{l:T 'Turkuaz'}"/><RadioButton x:Name="Swatch_green" Style="{StaticResource Swatch}" Background="#047857" ToolTip="{l:T 'Yeşil'}" AutomationProperties.Name="{l:T 'Yeşil'}"/><RadioButton x:Name="Swatch_rose" Style="{StaticResource Swatch}" Background="#BE185D" ToolTip="{l:T 'Gül'}" AutomationProperties.Name="{l:T 'Gül'}"/><RadioButton x:Name="Swatch_graphite" Style="{StaticResource Swatch}" Background="#475569" ToolTip="{l:T 'Grafit'}" AutomationProperties.Name="{l:T 'Grafit'}"/></StackPanel></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Vurgu rengi'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Düğmeler, seçimler ve grafikler bu renkte olur.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,0" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><CheckBox x:Name="AnimationSwitch" Style="{StaticResource Switch}" AutomationProperties.Name="{l:T 'Animasyonlar'}"/></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Animasyonlar'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Kapalıyken 3D simgeler ve geçişler hareketsiz kalır.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+              </StackPanel></Border>
+              <TextBlock Text="{l:T 'Tarama'}" Style="{StaticResource Section}"/>
+              <Border Style="{StaticResource Panel}" Padding="20,4"><StackPanel>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><CheckBox x:Name="ScanStartSwitch" Style="{StaticResource Switch}" AutomationProperties.Name="{l:T 'Açılışta tara'}"/></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Açılışta tara'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Program açılınca hızlı tarama kendiliğinden başlar.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><Border Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><RadioButton x:Name="Schedule_Off" Style="{StaticResource Segment}" GroupName="Schedule" Content="{l:T 'Kapalı'}"/><RadioButton x:Name="Schedule_Daily" Style="{StaticResource Segment}" GroupName="Schedule" Content="{l:T 'Her gün'}"/><RadioButton x:Name="Schedule_Weekly" Style="{StaticResource Segment}" GroupName="Schedule" Content="{l:T 'Her hafta'}"/></StackPanel></Border></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Otomatik tarama'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Program kapalıyken de bakar, yeni sürücü çıkınca bildirim gösterir. Kendiliğinden kurmaz.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,0" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><CheckBox x:Name="FirmwareSwitch" Style="{StaticResource Switch}" AutomationProperties.Name="{l:T 'Aygıt yazılımlarını göster'}"/></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Aygıt yazılımlarını göster'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'BIOS gibi güncellemeler. Listede hep seçili olmadan gelir. Sonraki taramada geçerli olur.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+              </StackPanel></Border>
+              <TextBlock Text="{l:T 'Güvenlik'}" Style="{StaticResource Section}"/>
+              <Border Style="{StaticResource Panel}" Padding="20,4"><StackPanel>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><CheckBox x:Name="RestorePointSwitch" Style="{StaticResource Switch}" AutomationProperties.Name="{l:T 'Geri yükleme noktası'}"/></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Geri yükleme noktası'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Güncelleme ve sürücü temizliğinden önce oluşturulur.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><CheckBox x:Name="BackupSwitch" Style="{StaticResource Switch}" AutomationProperties.Name="{l:T 'Güncellemeden önce yedekle'}"/></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Güncellemeden önce yedekle'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Değişecek sürücünün kurulu sürümü kopyalanır. Kopyalanamazsa güncelleme yapılmaz.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,0" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><Button x:Name="BackupFolderButton" Content="{l:T 'Değiştir'}" MinHeight="34" Padding="14,6"/></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Sürücü yedeklerinin klasörü'}" FontWeight="SemiBold"/><TextBlock x:Name="BackupFolderText" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+              </StackPanel></Border>
+              <TextBlock Text="{l:T 'Temizlik'}" Style="{StaticResource Section}"/>
+              <Border Style="{StaticResource Panel}" Padding="20,4"><StackPanel>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,0" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><Border Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><RadioButton x:Name="TempDays_1" Style="{StaticResource Segment}" GroupName="TempDays" Content="{l:T '1 gün'}"/><RadioButton x:Name="TempDays_3" Style="{StaticResource Segment}" GroupName="TempDays" Content="{l:T '3 gün'}"/><RadioButton x:Name="TempDays_7" Style="{StaticResource Segment}" GroupName="TempDays" Content="{l:T '7 gün'}"/><RadioButton x:Name="TempDays_30" Style="{StaticResource Segment}" GroupName="TempDays" Content="{l:T '30 gün'}"/></StackPanel></Border></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Geçici dosyaların yaşı'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Yalnızca bundan eski geçici dosyalar silinir.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+              </StackPanel></Border>
+              <TextBlock Text="{l:T 'Atlanan güncellemeler'}" Style="{StaticResource Section}"/>
+              <Border Style="{StaticResource Panel}" Padding="20,10"><Grid MinHeight="30">
+                <TextBlock x:Name="SkippedEmpty" Text="{l:T 'Atladığınız güncelleme yok.'}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+                <ItemsControl x:Name="SkippedList" ItemTemplate="{StaticResource SkippedRow}" Focusable="False"/>
+              </Grid></Border>
+              <TextBlock Text="{l:T 'Hakkında'}" Style="{StaticResource Section}"/>
+              <Border Style="{StaticResource Panel}" Padding="20,14"><DockPanel>
+                <Image Source="{DynamicResource Icon.logo}" Style="{StaticResource Img}" Width="48" Height="48" Margin="0,0,14,0"/>
+                <Button x:Name="ResetButton" DockPanel.Dock="Right" Content="{l:T 'Ayarları sıfırla'}" VerticalAlignment="Center"/>
+                <Button x:Name="LicenseButton" DockPanel.Dock="Right" Content="{l:T 'Lisanslar'}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="PCMAXX" FontWeight="SemiBold"/><TextBlock x:Name="VersionText" Foreground="{DynamicResource Muted}" FontSize="12.5"/></StackPanel>
+              </DockPanel></Border>
+              <TextBlock Text="{l:T 'Kısayollar: Ctrl+K komut arar, F5 hızlı, Ctrl+F5 detaylı tarar, Ctrl+F sürücülerde ya da uygulamalarda arar, Ctrl+1–9 sayfaları açar.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="4,2,0,8" TextWrapping="Wrap"/>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+
+        <!-- Yedekleme -->
+        <StackPanel x:Name="BackupPage" Margin="22,0,30,24" Visibility="Collapsed">
+          <TextBlock Text="{l:T 'Yedekleme'}" Style="{StaticResource PageTitle}"/>
+          <TextBlock Style="{StaticResource PageText}" Text="{l:T 'Format atmadan önce sürücülerinizi bir klasöre kaydedin, sonra oradan geri yükleyin.'}"/>
+          <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="18"
+                  Padding="20,18" Margin="0,0,0,12">
+            <DockPanel>
+              <Button x:Name="BackupButton" DockPanel.Dock="Right" Style="{StaticResource Solid}" Content="{l:T 'Yedek al'}"
+                      Margin="20,0,0,0" MinWidth="120" VerticalAlignment="Center"/>
+              <Image Source="{DynamicResource Icon.backup}" Style="{StaticResource Img}" Width="44" Height="44" Margin="0,0,20,0"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{l:T 'Sürücüleri yedekle'}" FontSize="16" FontWeight="SemiBold"/>
+                <TextBlock Text="{l:T 'Windows dışından gelen bütün sürücü paketleri kopyalanır. Birkaç GB yer kaplayabilir.'}"
+                           Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="18" Padding="20,18">
+            <DockPanel>
+              <Button x:Name="RestoreButton" DockPanel.Dock="Right" Content="{l:T 'Klasör seç'}" Margin="20,0,0,0" MinWidth="120"
+                      VerticalAlignment="Center"/>
+              <Image Source="{DynamicResource Icon.restore}" Style="{StaticResource Img}" Width="44" Height="44" Margin="0,0,20,0"/>
+              <StackPanel>
+                <TextBlock Text="{l:T 'Yedekten yükle'}" FontSize="16" FontWeight="SemiBold"/>
+                <TextBlock Text="{l:T 'Kötü giden bir güncellemeyi geri almak için bunu değil, Windows\'un geri yükleme noktasını kullanın.'}"
+                           Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+      </DockPanel>
+    </Grid>
+
+    </Grid>
+
+    <!-- Pencere düğmeleri -->
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+      <Button x:Name="MinimizeButton" Style="{StaticResource Caption}" Content="&#xE921;" AutomationProperties.Name="{l:T 'Simge durumuna küçült'}"/>
+      <Button x:Name="MaximizeButton" Style="{StaticResource Caption}" Content="&#xE922;" AutomationProperties.Name="{l:T 'Ekranı kapla'}"/>
+      <Button x:Name="CloseButton" Style="{StaticResource CaptionClose}" Content="&#xE8BB;" AutomationProperties.Name="{l:T 'Kapat'}"/>
+    </StackPanel>
+
+    <!-- Hızlı komut penceresi -->
+    <Grid x:Name="Palette" Background="{DynamicResource Veil}" Visibility="Collapsed">
+      <Grid x:Name="PaletteFrame" Width="560" VerticalAlignment="Top" Margin="0,86,0,0">
+        <Border Style="{StaticResource Under}" CornerRadius="20" Opacity="1"/>
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="20" Padding="12">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="8,2,8,8">
+              <Image Source="{DynamicResource Icon.search}" Style="{StaticResource Img}" Width="22" Height="22" Margin="0,0,10,0"/>
+              <Grid>
+                <TextBox x:Name="PaletteBox" FontSize="17" Background="Transparent" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" BorderThickness="0" Padding="0,8" AutomationProperties.Name="{l:T 'Komut ara'}"/>
+                <TextBlock Text="{l:T 'Sayfa ya da işlem yazın'}" FontSize="17" Style="{StaticResource Placeholder}" Tag="{Binding Text, ElementName=PaletteBox}" Margin="3,0,0,0"/>
+              </Grid>
+            </DockPanel>
+            <TextBlock x:Name="PaletteEmpty" DockPanel.Dock="Top" Text="{l:T 'Eşleşen komut yok.'}" Foreground="{DynamicResource Muted}" Margin="12,10"/>
+            <ListBox x:Name="PaletteList" MaxHeight="380" ItemTemplate="{StaticResource CommandRow}" ItemContainerStyle="{StaticResource CommandItem}" Background="Transparent" BorderThickness="0" Padding="0"
+                     Foreground="{DynamicResource Ink}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Focusable="False" AutomationProperties.Name="{l:T 'Komutlar'}"/>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- Onay penceresi -->
+    <Grid x:Name="Dialog" Background="{DynamicResource Veil}" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle"
+          KeyboardNavigation.DirectionalNavigation="Cycle">
+      <Border Style="{StaticResource Under}" Width="460" CornerRadius="24" HorizontalAlignment="Center" Height="{Binding ElementName=DialogBox, Path=ActualHeight}"/>
+      <Border x:Name="DialogBox" Width="460" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="24" Padding="30,24" HorizontalAlignment="Center"
+              VerticalAlignment="Center" TextBlock.Foreground="{DynamicResource Ink}">
+        <StackPanel>
+          <Image x:Name="DialogIcon" Style="{StaticResource Img}" Width="104" Height="104" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+          <TextBlock x:Name="DialogTitle" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" Margin="0,8,0,22" Focusable="False">
+            <TextBlock x:Name="DialogText" TextWrapping="Wrap" LineHeight="21"/>
+          </ScrollViewer>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="DialogCancel" Content="{l:T 'Vazgeç'}" Margin="0,0,10,0"/>
+            <Button x:Name="DialogOk" Style="{StaticResource Solid}" MinWidth="110"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+    <Image x:Name="Fade" Stretch="Fill" Opacity="0" IsHitTestVisible="False"/>
+  </Grid>
+</Window>

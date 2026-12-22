@@ -1,0 +1,30 @@
+name: Hata bildirimi / Bug report
+description: Bir şey beklediğiniz gibi çalışmadı / Something did not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Ne oldu? / What happened?
+      description: Ne yaptığınızı, ne beklediğinizi ve ne olduğunu yazın. Ekrandaki hata metnini aynen ekleyin. / What did you do, what did you expect, and what happened? Include the exact error text.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PCMAXX sürümü / version
+      placeholder: "6.1"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows sürümü / version
+      placeholder: Windows 11 25H2
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Ek bilgi / Additional details
+      description: Ekran görüntüsü, cihazın adı, donanım kimliği. Sürücü raporu paylaşacaksanız önce içinde kişisel bilgi olup olmadığına bakın. / Check a driver report for personal information before you share it.

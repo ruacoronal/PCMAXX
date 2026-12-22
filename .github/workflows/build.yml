@@ -1,0 +1,27 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        shell: pwsh
+        run: ./build.ps1
+      - name: Repeat the tests with English regional settings
+        shell: pwsh
+        run: ./tests/PCMAXX.Tests/bin/Release/PCMAXX.Tests.exe --culture=en-US
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PCMAXX
+          path: PCMAXX.exe
+          if-no-files-found: error

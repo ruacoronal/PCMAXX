@@ -1,0 +1,23 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PCMAXX", "src\PCMAXX\PCMAXX.csproj", "{6B0C1C0E-6C5B-4C0B-9E5D-1B8C6A3F7D21}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PCMAXX.Tests", "tests\PCMAXX.Tests\PCMAXX.Tests.csproj", "{E2B7A4F1-3A0E-4B7B-8D5C-5C0F2E9A6D42}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6B0C1C0E-6C5B-4C0B-9E5D-1B8C6A3F7D21}.Debug|x64.ActiveCfg = Debug|x64
+		{6B0C1C0E-6C5B-4C0B-9E5D-1B8C6A3F7D21}.Debug|x64.Build.0 = Debug|x64
+		{6B0C1C0E-6C5B-4C0B-9E5D-1B8C6A3F7D21}.Release|x64.ActiveCfg = Release|x64
+		{6B0C1C0E-6C5B-4C0B-9E5D-1B8C6A3F7D21}.Release|x64.Build.0 = Release|x64
+		{E2B7A4F1-3A0E-4B7B-8D5C-5C0F2E9A6D42}.Debug|x64.ActiveCfg = Debug|x64
+		{E2B7A4F1-3A0E-4B7B-8D5C-5C0F2E9A6D42}.Debug|x64.Build.0 = Debug|x64
+		{E2B7A4F1-3A0E-4B7B-8D5C-5C0F2E9A6D42}.Release|x64.ActiveCfg = Release|x64
+		{E2B7A4F1-3A0E-4B7B-8D5C-5C0F2E9A6D42}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+EndGlobal

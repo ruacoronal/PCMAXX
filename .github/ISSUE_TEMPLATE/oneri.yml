@@ -1,0 +1,14 @@
+name: Öneri / Suggestion
+description: Yeni bir özellik ya da iyileştirme / A new feature or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Hangi sorunu çözecek? / What problem would it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Nasıl çalışmalı? / How should it work?

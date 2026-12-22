@@ -1,0 +1,2006 @@
+# English translations. msgid is the Turkish text in the code; see CONTRIBUTING.md.
+# {0:driver|drivers} writes the first word when the number is 1, otherwise the second.
+
+msgid "{0} kopya, her biri {1}"
+msgstr "{0} copies, {1} each"
+
+msgid "Boş"
+msgstr "Empty"
+
+msgid "%1'den az"
+msgstr "under 1%"
+
+msgid "Okunamadı"
+msgstr "Unavailable"
+
+msgid "Bugün"
+msgstr "Today"
+
+msgid "Dün"
+msgstr "Yesterday"
+
+msgid "{0} yeni sürücü var"
+msgstr "{0} new {0:driver|drivers} available"
+
+msgid "İncelemek ve kurmak için tıklayın."
+msgstr "Click to review and install."
+
+msgid "Klasör bulunamadı: {0}"
+msgstr "Folder not found: {0}"
+
+msgid "{0} küçük dosya"
+msgstr "{0} small {0:file|files}"
+
+msgid "{0}: yerinde kalacak bir kopya bulunamadı, hiçbiri taşınmadı."
+msgstr "{0}: no copy would be left in place, so none were moved."
+
+msgid "{0}: taramadan sonra değişmiş, yeniden arayın."
+msgstr "{0}: changed since the scan, please search again."
+
+msgid " (kod {0})."
+msgstr " (code {0})."
+
+msgid "Geri yükleme noktası oluşturulamadı. Sistem Koruması kapalı olabilir"
+msgstr "Could not create a restore point. System Protection may be turned off"
+
+msgid "PCMAXX işleminden önce"
+msgstr "Before PCMAXX changes"
+
+msgid "Geri yükleme noktası oluşturuldu."
+msgstr "Restore point created."
+
+msgid "Geri yükleme noktası olarak {0} tarihli nokta kullanılabilir."
+msgstr "The restore point from {0} can be used."
+
+msgid "Geri yükleme noktaları okunamadı."
+msgstr "Could not read the restore points."
+
+msgid "Yedek alınamadı"
+msgstr "Backup failed"
+
+msgid "Yedek yüklenemedi"
+msgstr "Could not restore the backup"
+
+msgid "Bilinmeyen cihaz"
+msgstr "Unknown device"
+
+msgid "İmzalı"
+msgstr "Signed"
+
+msgid "Yapılandırması eksik"
+msgstr "Not configured correctly"
+
+msgid "Başlatılamıyor"
+msgstr "Cannot start"
+
+msgid "Bilgisayarın yeniden başlatılmasını bekliyor"
+msgstr "Waiting for the computer to restart"
+
+msgid "Sürücüsünün yeniden kurulması gerekiyor"
+msgstr "Its driver needs to be reinstalled"
+
+msgid "Devre dışı bırakılmış"
+msgstr "Disabled"
+
+msgid "Sürücüsü kurulu değil"
+msgstr "No driver installed"
+
+msgid "Sürücüsü yüklenemiyor"
+msgstr "Its driver cannot be loaded"
+
+msgid "Cihaz hata bildirdi ve durduruldu"
+msgstr "The device reported an error and was stopped"
+
+msgid "Şu an bağlı değil"
+msgstr "Not connected right now"
+
+msgid "Sürücüsünün imzası doğrulanamıyor"
+msgstr "Its driver's signature cannot be verified"
+
+msgid "Windows bir sorun bildiriyor"
+msgstr "Windows reports a problem"
+
+msgid "{0} (Kod {1})"
+msgstr "{0} (Code {1})"
+
+msgid "Bu bilgisayarda Windows Update bileşeni bulunamadı."
+msgstr "Windows Update is not available on this computer."
+
+msgid "Windows Update aramayı tamamlayamadı."
+msgstr "Windows Update could not complete the search."
+
+msgid "Kurulu olan daha yeni tarihli"
+msgstr "The installed one is newer"
+
+msgid "Aygıt yazılımı: isterseniz seçin"
+msgstr "Firmware: select it if you want it"
+
+msgid "İndirilemedi."
+msgstr "Download failed."
+
+msgid "Önce bilgisayarı yeniden başlatın."
+msgstr "Restart the computer first."
+
+msgid "Windows Update şu an başka bir güncelleme kuruyor."
+msgstr "Windows Update is installing another update right now."
+
+msgid "Kurulamadı."
+msgstr "Installation failed."
+
+msgid "Windows Update hizmeti devre dışı"
+msgstr "The Windows Update service is disabled"
+
+msgid "Yönetici izni gerekiyor"
+msgstr "Administrator permission is required"
+
+msgid "Windows Update şu an başka bir işlem yapıyor"
+msgstr "Windows Update is busy with another task"
+
+msgid "Windows Update bu bilgisayarda ilkeyle kapatılmış"
+msgstr "Windows Update is turned off by policy on this computer"
+
+msgid "Windows Update sunucusuna ulaşılamadı, internet bağlantısını denetleyin"
+msgstr "Could not reach the Windows Update server, check your internet connection"
+
+msgid "Windows Update hata bildirdi"
+msgstr "Windows Update reported an error"
+
+msgid "%{0}"
+msgstr "{0}%"
+
+msgid "Sürücü raporu"
+msgstr "Driver report"
+
+msgid "Bilgisayar"
+msgstr "Computer"
+
+msgid "Parça"
+msgstr "Component"
+
+msgid "Bilgi"
+msgstr "Details"
+
+msgid "Sistem"
+msgstr "System"
+
+msgid "İşlemci"
+msgstr "Processor"
+
+msgid "Ekran kartı"
+msgstr "Graphics card"
+
+msgid "Bellek"
+msgstr "Memory"
+
+msgid "Sorunlu cihazlar"
+msgstr "Problem devices"
+
+msgid "Cihaz"
+msgstr "Device"
+
+msgid "Sorun"
+msgstr "Problem"
+
+msgid "Donanım kimliği"
+msgstr "Hardware ID"
+
+msgid "Bekleyen güncellemeler"
+msgstr "Pending updates"
+
+msgid "Sürücü"
+msgstr "Driver"
+
+msgid "Sürüm"
+msgstr "Version"
+
+msgid "Tarih"
+msgstr "Date"
+
+msgid "Kurulu sürücüler"
+msgstr "Installed drivers"
+
+msgid "Üretici"
+msgstr "Manufacturer"
+
+msgid "Dosya"
+msgstr "File"
+
+msgid "Yok"
+msgstr "None"
+
+msgid "Sürücü Yedekleri"
+msgstr "Driver Backups"
+
+msgid "Programın kaldırıcısı bulunamadı: {0}"
+msgstr "Could not find the program's uninstaller: {0}"
+
+msgid "Yönetici iznini onaylamadınız."
+msgstr "You did not approve the administrator prompt."
+
+msgid "Kaldırıcı açılamadı."
+msgstr "Could not open the uninstaller."
+
+msgid "Kaldırıcı kullanıcı izniyle açılamadı. Programı Windows Ayarları'ndan kaldırabilirsiniz."
+msgstr "Could not open the uninstaller with your user permissions. You can remove the program from Windows Settings."
+
+msgid "Bu kaldırıcı yönetici izni istiyor. Programı Windows Ayarları'ndan kaldırın."
+msgstr "This uninstaller needs administrator permission. Remove the program from Windows Settings."
+
+msgid "şu an bağlı değil"
+msgstr "not connected right now"
+
+msgid "Silerseniz yeniden eşleştirmeniz gerekir"
+msgstr "You will need to pair it again if you remove it"
+
+msgid "Hâlâ kullanıyorsanız seçmeyin"
+msgstr "Leave unselected if you still use it"
+
+msgid "Sürüm {0}, yenisi {1}"
+msgstr "Version {0}, newer one is {1}"
+
+msgid "Cihaz bu sırada takılmış, dokunulmadı."
+msgstr "The device was plugged in meanwhile, so it was left alone."
+
+msgid "Windows izin vermedi (kod {0})."
+msgstr "Windows did not allow it (code {0})."
+
+msgid "Cihaz artık bağlı değil."
+msgstr "The device is no longer connected."
+
+msgid "Windows bu cihaz için önceki bir sürücü saklamamış."
+msgstr "Windows has not kept a previous driver for this device."
+
+msgid "Windows sürücüyü geri almadı (0x{0})."
+msgstr "Windows did not roll back the driver (0x{0})."
+
+msgid "Cihaz kullanımda. Bunun yerine bilgisayarı yeniden başlatın."
+msgstr "The device is in use. Restart the computer instead."
+
+msgid "Windows cihazı yeniden başlatmadı (kod {0})."
+msgstr "Windows did not restart the device (code {0})."
+
+msgid "Sürücü yedeklenemedi (kod {0})."
+msgstr "Could not back up the driver (code {0})."
+
+msgid "{0} açık. Temizlemek için önce onu kapatın."
+msgstr "{0} is open. Close it first to clean this."
+
+msgid "{0} önbelleği"
+msgstr "{0} cache"
+
+msgid "{0} geçmişi"
+msgstr "{0} history"
+
+msgid "Gezdiğiniz sitelerin ve indirmelerin listesi silinir."
+msgstr "Clears the list of sites you visited and files you downloaded."
+
+msgid "{0} çerezleri"
+msgstr "{0} cookies"
+
+msgid "Sitelerdeki oturumlarınız kapanır."
+msgstr "You will be signed out of websites."
+
+msgid "Geçici dosyalar"
+msgstr "Temporary files"
+
+msgid "{0} günden eski olanlar"
+msgstr "Older than {0} {0:day|days}"
+
+msgid "Güncelleme indirme artıkları"
+msgstr "Update download leftovers"
+
+msgid "Kurulmayı bekleyen güncelleme varsa yeniden indirilir."
+msgstr "Updates waiting to be installed will be downloaded again."
+
+msgid "Teslim İyileştirme dosyaları"
+msgstr "Delivery Optimization files"
+
+msgid "Hata raporları"
+msgstr "Error reports"
+
+msgid "Windows internet önbelleği"
+msgstr "Windows internet cache"
+
+msgid "Sürücü kurulum artıkları"
+msgstr "Driver installer leftovers"
+
+msgid "Ekran kartı kurulumlarının açtığı dosyalar"
+msgstr "Files unpacked by graphics card installers"
+
+msgid "Geri Dönüşüm Kutusu"
+msgstr "Recycle Bin"
+
+msgid "İçindekiler kalıcı olarak silinir."
+msgstr "Its contents are deleted permanently."
+
+msgid "Küçük resim önbelleği"
+msgstr "Thumbnail cache"
+
+msgid "Resim klasörleri ilk açılışta yavaş gelir."
+msgstr "Picture folders open slowly the first time."
+
+msgid "Ekran kartı gölgelendirici önbelleği"
+msgstr "Graphics shader cache"
+
+msgid "Oyunlar ilk açılışta takılabilir."
+msgstr "Games may stutter the first time you run them."
+
+msgid "Son kullanılan dosyalar listesi"
+msgstr "Recent files list"
+
+msgid "Yalnızca liste silinir, dosyalar durur."
+msgstr "Only the list is cleared, your files stay."
+
+msgid "Mavi ekran kayıtları"
+msgstr "Blue screen records"
+
+msgid "Mavi ekranın nedenini arıyorsanız seçmeyin."
+msgstr "Leave unselected if you are investigating a blue screen."
+
+msgid "Eski Windows günlükleri"
+msgstr "Old Windows logs"
+
+msgid "Adobe medya"
+msgstr "Adobe media"
+
+msgid "Tarayıcılar"
+msgstr "Browsers"
+
+msgid "Uygulamalar"
+msgstr "Apps"
+
+msgid "{0} açık, önce onu kapatın."
+msgstr "{0} is open, close it first."
+
+msgid "Geri Dönüşüm Kutusu boşaltılamadı."
+msgstr "Could not empty the Recycle Bin."
+
+msgid "Yarım kalan bir Windows güncellemesi var, önce bilgisayarı yeniden başlatın."
+msgstr "A Windows update is unfinished, restart the computer first."
+
+msgid "Dosya taşınamadı. Başka bir program kullanıyor olabilir."
+msgstr "Could not move the file. Another program may be using it."
+
+msgid "Windows güç modunu değiştirmedi. Özel bir güç planı kullanılıyor olabilir."
+msgstr "Windows did not change the power mode. A custom power plan may be in use."
+
+msgid "Windows diski iyileştiremedi (kod {0})."
+msgstr "Windows could not optimize the drive (code {0})."
+
+msgid "sabit disk"
+msgstr "hard disk"
+
+msgid "sağlıklı"
+msgstr "healthy"
+
+msgid "uyarı veriyor, yedek alın"
+msgstr "reporting a warning, back up your files"
+
+msgid "arızalı, hemen yedek alın"
+msgstr "failing, back up your files now"
+
+msgid "durumu bilinmiyor"
+msgstr "status unknown"
+
+msgid "Windows kaydı kaldırmadı (kod {0})."
+msgstr "Windows did not remove the entry (code {0})."
+
+msgid "Donanımı olmayan kayıt kaldırıldı."
+msgstr "The entry without hardware was removed."
+
+msgid "Bu cihaz için bilgisayarı yeniden başlatmanız yeterli."
+msgstr "Restarting the computer is enough for this device."
+
+msgid "Cihaz artık çalışıyor."
+msgstr "The device is working again."
+
+msgid "Cihaz yeniden kuruldu ve artık çalışıyor."
+msgstr "The device was reinstalled and is working again."
+
+msgid "Windows bu cihaz için sürücü bulamadı. Üreticinin sitesindeki sürücüyü kurun."
+msgstr "Windows found no driver for this device. Install the one from the manufacturer's website."
+
+msgid "Yeniden başlatma ve yeniden algılama yetmedi. Bilgisayarı kapatıp açın; sürerse üreticinin sürücüsünü kurun."
+msgstr "Restarting and detecting it again did not help. Turn the computer off and on; if it continues, install the manufacturer's driver."
+
+msgid "Ses gelmiyor"
+msgstr "No sound"
+
+msgid "Windows ses hizmetlerini yeniden başlatır."
+msgstr "Restarts the Windows audio services."
+
+msgid "Çalan sesler birkaç saniye kesilir."
+msgstr "Playing audio will cut out for a few seconds."
+
+msgid "İnternet sorunlu"
+msgstr "Internet problems"
+
+msgid "DNS önbelleğini boşaltır, ağ kartlarını yeniden başlatır."
+msgstr "Clears the DNS cache and restarts the network adapters."
+
+msgid "Bağlantınız birkaç saniye kesilir, süren indirmeler durabilir."
+msgstr "Your connection will drop for a few seconds and active downloads may stop."
+
+msgid "Bluetooth bağlanmıyor"
+msgstr "Bluetooth won't connect"
+
+msgid "Bluetooth hizmetini yeniden başlatır."
+msgstr "Restarts the Bluetooth service."
+
+msgid "Bağlı kulaklık, fare ve klavyeler kısa süre kopar."
+msgstr "Connected headphones, mice and keyboards will disconnect briefly."
+
+msgid "Yazıcı takıldı"
+msgstr "Printer is stuck"
+
+msgid "Yazdırma kuyruğunu temizler ve yeniden başlatır."
+msgstr "Clears the print queue and restarts it."
+
+msgid "Bekleyen bütün yazdırma işleri silinir."
+msgstr "All waiting print jobs will be deleted."
+
+msgid "Güncelleme inmiyor"
+msgstr "Updates won't download"
+
+msgid "Windows Update hizmetlerini yeniden başlatır, yarım indirmeleri siler."
+msgstr "Restarts the Windows Update services and deletes partial downloads."
+
+msgid "Yarım kalan güncellemeler baştan indirilir."
+msgstr "Unfinished updates will be downloaded from the start."
+
+msgid "Cihaz görünmüyor"
+msgstr "Device not showing up"
+
+msgid "Windows'a bütün donanımı yeniden aratır."
+msgstr "Makes Windows look for all hardware again."
+
+msgid "Bu işlem hiçbir cihazı kaldırmaz."
+msgstr "This does not remove any device."
+
+msgid "Ses hizmetleri yeniden başlatıldı."
+msgstr "The audio services were restarted."
+
+msgid "Bluetooth hizmeti yeniden başlatıldı."
+msgstr "The Bluetooth service was restarted."
+
+msgid "DNS önbelleği boşaltıldı, {0} ağ kartı yeniden başlatıldı."
+msgstr "DNS cache cleared, {0} network {0:adapter|adapters} restarted."
+
+msgid "Kuyruk zaten boştu, yazdırma hizmeti yeniden başlatıldı."
+msgstr "The queue was already empty, the print service was restarted."
+
+msgid "Yazdırma kuyruğu temizlendi."
+msgstr "The print queue was cleared."
+
+msgid "Windows Update hizmetleri yeniden başlatıldı."
+msgstr "The Windows Update services were restarted."
+
+msgid "{0} yarım indirme silindi."
+msgstr "{0} of partial downloads deleted."
+
+msgid "Donanım taraması başlatılamadı."
+msgstr "Could not start the hardware scan."
+
+msgid "Donanım yeniden tarandı."
+msgstr "Hardware was scanned again."
+
+msgid "Hizmet zamanında durmadı. Bilgisayarı yeniden başlatmayı deneyin."
+msgstr "The service did not stop in time. Try restarting the computer."
+
+msgid "Windows hizmeti durdurulamadı ya da bu bilgisayarda yok."
+msgstr "The Windows service could not be stopped or does not exist on this computer."
+
+msgid "Windows hizmeti ({0}) yeniden başlamadı. Devre dışı bırakılmış olabilir."
+msgstr "The Windows service ({0}) did not start again. It may be disabled."
+
+msgid "Zamanlanmış görev kaldırılamadı."
+msgstr "Could not remove the scheduled task."
+
+msgid "Yeni sürücü var mı diye bakar ve varsa bildirim gösterir."
+msgstr "Checks for new drivers and shows a notification if there are any."
+
+msgid "Windows zamanlanmış görevi oluşturmadı."
+msgstr "Windows did not create the scheduled task."
+
+msgid "Dosyası bulunamadı"
+msgstr "File not found"
+
+msgid "Bu programı değiştirmek için yönetici izni gerekiyor."
+msgstr "Administrator permission is required to change this program."
+
+msgid "Diğer {0} öğe"
+msgstr "{0} other {0:item|items}"
+
+msgid "bu klasörün %1'den azı"
+msgstr "less than 1% of this folder"
+
+msgid "bu klasörün {0} kadarı"
+msgstr "{0} of this folder"
+
+msgid "Açmak için tıklayın"
+msgstr "Click to open"
+
+msgid "Programlar okunuyor."
+msgstr "Reading programs."
+
+msgid "Kurulu program bulunamadı."
+msgstr "No installed programs found."
+
+msgid "Aramayla eşleşen program yok."
+msgstr "No programs match your search."
+
+msgid "{0} program, bildirdikleri toplam boyut {1}"
+msgstr "{0} {0:program|programs}, reported total size {1}"
+
+msgid "{0} program"
+msgstr "{0} {0:program|programs}"
+
+msgid "{0} kaldırılsın mı?"
+msgstr "Uninstall {0}?"
+
+msgid "Programın kendi kaldırma penceresi açılır, gerisini orada tamamlarsınız. Önce programı kapatın."
+msgstr "The program's own uninstaller will open and you finish the rest there. Close the program first."
+
+msgid "Kaldır"
+msgstr "Uninstall"
+
+msgid "{0} kaldırılıyor"
+msgstr "Uninstalling {0}"
+
+msgid "Açılan kaldırma penceresini tamamlayın."
+msgstr "Finish the steps in the uninstaller window."
+
+msgid "{0} kaldırılamadı"
+msgstr "Could not uninstall {0}"
+
+msgid "{0} hâlâ kurulu görünüyor"
+msgstr "{0} still appears to be installed"
+
+msgid "Kaldırma penceresi açıksa tamamlayın. Liste, bu pencereye döndüğünüzde yenilenir."
+msgstr "If the uninstaller is open, finish it. The list refreshes when you return to this window."
+
+msgid "{0} kaldırıldı"
+msgstr "{0} was uninstalled"
+
+msgid "Yaklaşık {0} yer açıldı."
+msgstr "About {0} freed."
+
+msgid "Program listeden çıktı."
+msgstr "The program is no longer in the list."
+
+msgid "Sürücü yedeğinin kaydedileceği yeri seçin. Yedek birkaç GB yer kaplayabilir."
+msgstr "Choose where to save the driver backup. It may take up a few GB."
+
+msgid "Surucu-Yedegi-"
+msgstr "Driver-Backup-"
+
+msgid "Sürücüler yedekleniyor"
+msgstr "Backing up drivers"
+
+msgid "{0} sürücü paketi yedeklendi"
+msgstr "{0} driver {0:package|packages} backed up"
+
+msgid "Daha önce aldığınız sürücü yedeğinin klasörünü seçin"
+msgstr "Choose the folder of a driver backup you made earlier"
+
+msgid "Bu yedek yüklensin mi?"
+msgstr "Restore this backup?"
+
+msgid "Klasördeki sürücü paketleri eklenecek ve eşleşen cihazlara kurulacak. Yalnızca kendi aldığınız bir yedeği seçin. Şu an daha yeni bir sürücü kuruluysa o kalır."
+msgstr "The driver packages in the folder will be added and installed on matching devices. Only choose a backup you made yourself. If a newer driver is installed now, it stays."
+
+msgid "Yükle"
+msgstr "Restore"
+
+msgid "Yedek yükleniyor"
+msgstr "Restoring the backup"
+
+msgid "Bu klasörde sürücü paketi (.inf) yok."
+msgstr "There are no driver packages (.inf) in this folder."
+
+msgid "Yedek yüklendi"
+msgstr "Backup restored"
+
+msgid "Tamamlanması için bilgisayarı yeniden başlatın."
+msgstr "Restart the computer to finish."
+
+msgid "Şunlar kalıcı olarak silinecek:"
+msgstr "These will be deleted permanently:"
+
+msgid "{0} temizlensin mi?"
+msgstr "Clean {0}?"
+
+msgid "Temizle"
+msgstr "Clean"
+
+msgid "Temizleniyor"
+msgstr "Cleaning"
+
+msgid "Temizlenemedi"
+msgstr "Cleaning failed"
+
+msgid "Silinebilecek dosya kalmamış"
+msgstr "Nothing left to delete"
+
+msgid "{0} temizlendi"
+msgstr "{0} cleaned"
+
+msgid "Kalan dosyalar şu an kullanımda."
+msgstr "The remaining files are in use right now."
+
+msgid "ve {0} öğe daha"
+msgstr "and {0} more {0:item|items}"
+
+msgid "Kullanıcı klasörünüzdeki 100 MB'tan büyük dosyalar aranıyor."
+msgstr "Looking for files larger than 100 MB in your user folder."
+
+msgid "100 MB'tan büyük dosya yok."
+msgstr "No files larger than 100 MB."
+
+msgid "{0} büyük dosya, toplam {1}. Sildikleriniz Geri Dönüşüm Kutusu'na gider."
+msgstr "{0} large {0:file|files}, {1} in total. Files you delete go to the Recycle Bin."
+
+msgid "Geri Dönüşüm Kutusu'na taşınsın mı?"
+msgstr "Move to the Recycle Bin?"
+
+msgid "Yer, kutuyu boşalttığınızda açılır."
+msgstr "The space is freed when you empty the bin."
+
+msgid "Taşı"
+msgstr "Move"
+
+msgid "Dosya taşınıyor"
+msgstr "Moving the file"
+
+msgid "Dosya taşınamadı"
+msgstr "Could not move the file"
+
+msgid "Dosya Geri Dönüşüm Kutusu'na taşındı"
+msgstr "File moved to the Recycle Bin"
+
+msgid "Kopuk cihazlar ve eski sürücü paketleri aranıyor."
+msgstr "Looking for disconnected devices and old driver packages."
+
+msgid "Temizlenecek bir şey yok."
+msgstr "Nothing to clean."
+
+msgid "{0} kopuk cihazın kaydı silinecek. Cihazı yeniden takarsanız Windows onu baştan kurar."
+msgstr "The {0:record|records} of {0} disconnected {0:device|devices} will be deleted. If you plug a device in again, Windows sets it up from scratch."
+
+msgid "{0} eski sürücü paketi silinecek. Aygıt Yöneticisi'ndeki \"Sürücüyü geri al\" ile bu sürümlere dönemezsiniz."
+msgstr "{0} old driver {0:package|packages} will be deleted. \"Roll Back Driver\" in Device Manager will no longer be able to return to these versions."
+
+msgid "{0} öğe temizlensin mi?"
+msgstr "Clean {0} {0:item|items}?"
+
+msgid "Hazırlanıyor"
+msgstr "Preparing"
+
+msgid "Geri yükleme noktası oluşturuluyor."
+msgstr "Creating a restore point."
+
+msgid "Geri yükleme noktası oluşturulamadı"
+msgstr "Could not create a restore point"
+
+msgid "Hazır"
+msgstr "Ready"
+
+msgid "Geri yükleme noktası olmadan devam edilsin mi?"
+msgstr "Continue without a restore point?"
+
+msgid "Devam et"
+msgstr "Continue"
+
+msgid "{0} öğe siliniyor."
+msgstr "Deleting {0} {0:item|items}."
+
+msgid "{0} öğe temizlendi, {1} silinemedi"
+msgstr "{0} {0:item|items} cleaned, {1} could not be deleted"
+
+msgid "{0} öğe temizlendi"
+msgstr "{0} {0:item|items} cleaned"
+
+msgid "{0} yer açıldı."
+msgstr "{0} freed."
+
+msgid "Kopuk cihaz kayıtları silindi."
+msgstr "Disconnected device records were deleted."
+
+msgid "Seçilenleri temizle"
+msgstr "Clean selected"
+
+msgid "{0} öğeyi temizle"
+msgstr "Clean {0} {0:item|items}"
+
+msgid "İnceleniyor"
+msgstr "Checking"
+
+msgid "Henüz bakılmadı"
+msgstr "Not checked yet"
+
+msgid "Tertemiz"
+msgstr "Spotless"
+
+msgid "{0} bulundu"
+msgstr "{0} found"
+
+msgid "Tarayıcı, Windows ve uygulama artıklarının boyutu hesaplanıyor."
+msgstr "Measuring browser, Windows and app leftovers."
+
+msgid "Silinecekleri seçin."
+msgstr "Select what to delete."
+
+msgid "{0} öğe seçili, {1} yer açılacak."
+msgstr "{0} {0:item|items} selected, {1} will be freed."
+
+msgid "İncelenecek klasörü seçin"
+msgstr "Choose the folder to analyze"
+
+msgid "{0} dolu"
+msgstr "{0} used"
+
+msgid "Analiz durduruldu."
+msgstr "Analysis stopped."
+
+msgid "{0} incelendi"
+msgstr "{0} analyzed"
+
+msgid "{0} klasöre izin olmadığı için bakılamadı"
+msgstr "{0} {0:folder|folders} could not be read due to permissions"
+
+msgid "{0} içinde {1}"
+msgstr "{1} of {0}"
+
+msgid "Durdur"
+msgstr "Stop"
+
+msgid "İncele"
+msgstr "Analyze"
+
+msgid "Disk bulunamadı."
+msgstr "No drive found."
+
+msgid "Yeri neyin kapladığını görmek için diski inceleyin."
+msgstr "Analyze the drive to see what is taking up space."
+
+msgid "Önceki sürücüye dönülsün mü?"
+msgstr "Return to the previous driver?"
+
+msgid "Windows'un sakladığı bir önceki sürücü yeniden kurulacak. Bu sırada cihaz kısa süre çalışmayabilir."
+msgstr "The previous driver kept by Windows will be installed again. The device may stop working briefly."
+
+msgid "Geri al"
+msgstr "Roll back"
+
+msgid "Sürücü geri alınıyor"
+msgstr "Rolling back the driver"
+
+msgid "Sürücü geri alınamadı"
+msgstr "Could not roll back the driver"
+
+msgid "Önceki sürücüye dönüldü"
+msgstr "Returned to the previous driver"
+
+msgid "Cihaz yeniden başlatılsın mı?"
+msgstr "Restart the device?"
+
+msgid "Cihaz birkaç saniye kapanıp açılacak."
+msgstr "The device will turn off and on within a few seconds."
+
+msgid "Yeniden başlat"
+msgstr "Restart"
+
+msgid "Cihaz yeniden başlatılıyor"
+msgstr "Restarting the device"
+
+msgid "Cihaz yeniden başlatılamadı"
+msgstr "Could not restart the device"
+
+msgid "Cihaz yeniden başlatıldı"
+msgstr "Device restarted"
+
+msgid "Cihaz etkinleştirilsin mi?"
+msgstr "Enable the device?"
+
+msgid "Cihaz devre dışı bırakılsın mı?"
+msgstr "Disable the device?"
+
+msgid "Cihaz yeniden kullanılabilir olacak."
+msgstr "The device will be usable again."
+
+msgid "Cihaz, siz yeniden etkinleştirene kadar çalışmaz."
+msgstr "The device will not work until you enable it again."
+
+msgid "Etkinleştir"
+msgstr "Enable"
+
+msgid "Devre dışı bırak"
+msgstr "Disable"
+
+msgid "Cihazın durumu değiştiriliyor"
+msgstr "Changing the device state"
+
+msgid "Cihazın durumu değiştirilemedi"
+msgstr "Could not change the device state"
+
+msgid "Cihaz etkinleştirildi"
+msgstr "Device enabled"
+
+msgid "Cihaz devre dışı bırakıldı"
+msgstr "Device disabled"
+
+msgid "Sürücü yedekleniyor"
+msgstr "Backing up the driver"
+
+msgid "Sürücü yedeklenemedi"
+msgstr "Could not back up the driver"
+
+msgid "{0} yedeklendi"
+msgstr "{0} backed up"
+
+msgid "Düzgün çalışıyor"
+msgstr "Working properly"
+
+msgid "İmza"
+msgstr "Signature"
+
+msgid "İmzasız"
+msgstr "Unsigned"
+
+msgid "Paket"
+msgstr "Package"
+
+msgid "Cihaz kimliği"
+msgstr "Device ID"
+
+msgid "Rapor hazırlanıyor"
+msgstr "Preparing the report"
+
+msgid "Rapor kaydedilemedi"
+msgstr "Could not save the report"
+
+msgid "Rapor kaydedildi"
+msgstr "Report saved"
+
+msgid "Bu sürücü Windows'un kendi parçası."
+msgstr "This driver is part of Windows itself."
+
+msgid "Bilgisayarın çalışması için gerekli."
+msgstr "Required for the computer to work."
+
+msgid "Dosyalar listeleniyor."
+msgstr "Listing files."
+
+msgid "Arama durduruldu."
+msgstr "Search stopped."
+
+msgid "En az bir kopya kalmalı"
+msgstr "At least one copy must stay"
+
+msgid "{0} dosyasının bütün kopyaları birden taşınamaz."
+msgstr "You cannot move every copy of {0} at once."
+
+msgid "{0} kopya Geri Dönüşüm Kutusu'na taşınsın mı?"
+msgstr "Move {0} {0:copy|copies} to the Recycle Bin?"
+
+msgid "Her dosyanın en az bir kopyası yerinde kalır. Yer, kutuyu boşalttığınızda açılır."
+msgstr "At least one copy of each file stays in place. The space is freed when you empty the bin."
+
+msgid "Kopyalar taşınıyor"
+msgstr "Moving the copies"
+
+msgid "{0} dosya"
+msgstr "{0} {0:file|files}"
+
+msgid "Kopyalar taşınamadı"
+msgstr "Could not move the copies"
+
+msgid "{0} kopya Geri Dönüşüm Kutusu'nda"
+msgstr "{0} of copies moved to the Recycle Bin"
+
+msgid "Aranıyor"
+msgstr "Searching"
+
+msgid "Yinelenen dosyalar"
+msgstr "Duplicate files"
+
+msgid "Kopya yok"
+msgstr "No duplicates"
+
+msgid "{0} boşa gidiyor"
+msgstr "{0} wasted"
+
+msgid "Kullanıcı klasörünüzde içeriği bire bir aynı olan, 1 MB'tan büyük dosyaları bulur."
+msgstr "Finds files larger than 1 MB with exactly the same content in your user folder."
+
+msgid "Kullanıcı klasörünüzde 1 MB'tan büyük yinelenen dosya yok."
+msgstr "There are no duplicate files larger than 1 MB in your user folder."
+
+msgid "{0} kopya seçili, {1}."
+msgstr "{0} {0:copy|copies} selected, {1}."
+
+msgid "{0} en büyük dosyanın kopyası var."
+msgstr "The {0} largest files with duplicates are listed."
+
+msgid "{0} dosyanın kopyası var."
+msgstr "{0} {0:file has|files have} duplicates."
+
+msgid "Ara"
+msgstr "Search"
+
+msgid "Yeniden ara"
+msgstr "Search again"
+
+msgid "Seçimi kaldır"
+msgstr "Clear selection"
+
+msgid "En eskiler kalsın, kopyaları seç"
+msgstr "Keep the oldest, select the copies"
+
+msgid "Okunuyor"
+msgstr "Reading"
+
+msgid "Görmek için programı yönetici olarak açın."
+msgstr "Open the program as administrator to see them."
+
+msgid "Hiç geri yükleme noktası yok."
+msgstr "There are no restore points."
+
+msgid "{0} nokta var. En yenisi: {1}"
+msgstr "{0} {0:restore point|restore points}. Latest: {1}"
+
+msgid "Bekleyin"
+msgstr "Please wait"
+
+msgid "Detaylı taramada bakılır"
+msgstr "Checked in the full scan"
+
+msgid "Güncellemeler"
+msgstr "Updates"
+
+msgid "Denetlenemedi"
+msgstr "Check failed"
+
+msgid "Sürücüler güncel"
+msgstr "Drivers are up to date"
+
+msgid "{0} güncelleme hazır"
+msgstr "{0} {0:update|updates} ready"
+
+msgid "{0} güncelleme var"
+msgstr "{0} {0:update|updates} available"
+
+msgid "{0} sürücü tarandı. Güncellemelerin hepsi Windows Update'ten gelir."
+msgstr "{0} {0:driver|drivers} scanned. All updates come from Windows Update."
+
+msgid "Önce sürücüleri güncelleyin."
+msgstr "Update your drivers first."
+
+msgid "Sorun giderici"
+msgstr "Troubleshooter"
+
+msgid "Cihazlar denetleniyor"
+msgstr "Checking devices"
+
+msgid "Cihazlar çalışıyor"
+msgstr "Devices are working"
+
+msgid "{0} sorunlu cihaz"
+msgstr "{0} problem {0:device|devices}"
+
+msgid "{0} cihazda sorun var"
+msgstr "{0} {0:device has|devices have} a problem"
+
+msgid "Sorun gidericiyi deneyebilirsiniz."
+msgstr "You can try the troubleshooter."
+
+msgid "Önce sorunlu cihazı onarmayı deneyin."
+msgstr "Try repairing the problem device first."
+
+msgid "Gereksiz dosyalar"
+msgstr "Unnecessary files"
+
+msgid "Hesaplanıyor"
+msgstr "Calculating"
+
+msgid "Temiz"
+msgstr "Clean"
+
+msgid "Yalnızca {0}"
+msgstr "Only {0}"
+
+msgid "{0} temizlenebilir"
+msgstr "{0} can be cleaned"
+
+msgid "Neyin silineceğini temizleyicide seçersiniz."
+msgstr "You choose what to delete in the cleaner."
+
+msgid "Önce gereksiz dosyaları temizleyin."
+msgstr "Clean up unnecessary files first."
+
+msgid "Eski sürücüler"
+msgstr "Old drivers"
+
+msgid "Kalıntı yok"
+msgstr "No leftovers"
+
+msgid "{0} küçük kalıntı"
+msgstr "{0} small {0:leftover|leftovers}"
+
+msgid "Eski sürücüler {0} yer kaplıyor"
+msgstr "Old drivers take up {0}"
+
+msgid "Yenisi kurulu olan eski sürücü paketlerini silebilirsiniz."
+msgstr "You can delete old driver packages that have a newer version installed."
+
+msgid "Önce eski sürücü paketlerini temizleyin."
+msgstr "Clean up old driver packages first."
+
+msgid "Büyük dosyalar"
+msgstr "Large files"
+
+msgid "Büyük dosya yok"
+msgstr "No large files"
+
+msgid "{0} dosya, {1}"
+msgstr "{0} {0:file|files}, {1}"
+
+msgid "Disk dolmak üzere"
+msgstr "Disk almost full"
+
+msgid "Büyük dosyalara bakarak yer açabilirsiniz."
+msgstr "You can free up space by reviewing large files."
+
+msgid "Önce büyük dosyalara bakın."
+msgstr "Review large files first."
+
+msgid "Performans"
+msgstr "Performance"
+
+msgid "Denetleniyor"
+msgstr "Checking"
+
+msgid "Bir disk uyarı veriyor"
+msgstr "A drive is reporting a warning"
+
+msgid "Açılış hafif"
+msgstr "Light startup"
+
+msgid "Açılışta {0} program"
+msgstr "{0} startup {0:program|programs}"
+
+msgid "Açılışta {0} program başlıyor"
+msgstr "{0} {0:program starts|programs start} with Windows"
+
+msgid "Önemli dosyalarınızı hemen yedekleyin."
+msgstr "Back up your important files now."
+
+msgid "Temizleyiciyle yer açabilirsiniz."
+msgstr "You can free up space with the cleaner."
+
+msgid "Kullanmadıklarınızı performans sayfasından kapatabilirsiniz."
+msgstr "You can turn off the ones you don't use on the performance page."
+
+msgid "Önce önemli dosyalarınızı yedekleyin."
+msgstr "Back up your important files first."
+
+msgid "Önce performans sayfasına bakın."
+msgstr "Check the performance page first."
+
+msgid "önerilir"
+msgstr "recommended"
+
+msgid "Son tarama {0}"
+msgstr "Last scan {0}"
+
+msgid "Güncellemeler denetlenemedi"
+msgstr "Could not check for updates"
+
+msgid "Kurulu sürücüler okunamadı"
+msgstr "Could not read the installed drivers"
+
+msgid "Bilgisayarınız iyi durumda"
+msgstr "Your computer is in good shape"
+
+msgid "Sürücüler, cihazlar, gereksiz dosyalar ve performans denetlendi."
+msgstr "Drivers, devices, unnecessary files and performance were checked."
+
+msgid "Sürücüleriniz güncel"
+msgstr "Your drivers are up to date"
+
+msgid "{0} sürücü tarandı ve bütün cihazlar düzgün çalışıyor."
+msgstr "{0} {0:driver|drivers} scanned and all devices are working properly."
+
+msgid "{0} konuda öneri var"
+msgstr "{0} {0:suggestion|suggestions} for you"
+
+msgid "Diğerleri sağdaki kartlarda."
+msgstr "The others are in the cards on the right."
+
+msgid "Tara"
+msgstr "Scan"
+
+msgid "Güncelle"
+msgstr "Update"
+
+msgid "Listeyi aç"
+msgstr "Open list"
+
+msgid "ana sayfa"
+msgstr "home page"
+
+msgid "driver güncelle"
+msgstr "driver update"
+
+msgid "onar hata aygıt"
+msgstr "repair error device"
+
+msgid "driver"
+msgstr "driver"
+
+msgid "kopyala geri yükle format"
+msgstr "copy restore format"
+
+msgid "temizle çöp önbellek"
+msgstr "clean trash cache"
+
+msgid "program kaldır sil uygulama"
+msgstr "program uninstall remove app"
+
+msgid "klasör boyut yer"
+msgstr "folder size space"
+
+msgid "hız başlangıç pil güç"
+msgstr "speed startup battery power"
+
+msgid "Sayfa"
+msgstr "Page"
+
+msgid "kayıt işlemler"
+msgstr "log actions"
+
+msgid "tema renk tercih"
+msgstr "theme color preferences"
+
+msgid "Hızlı tarama"
+msgstr "Quick scan"
+
+msgid "tara sürücü"
+msgstr "scan driver"
+
+msgid "Detaylı tarama"
+msgstr "Full scan"
+
+msgid "tara hepsi bütün"
+msgstr "scan everything all"
+
+msgid "Gereksiz dosyaları göster"
+msgstr "Show unnecessary files"
+
+msgid "Temizleyici"
+msgstr "Cleaner"
+
+msgid "temp önbellek çerez tarayıcı"
+msgstr "temp cache cookies browser"
+
+msgid "Kopuk cihazları ve eski sürücüleri göster"
+msgstr "Show disconnected devices and old drivers"
+
+msgid "hayalet paket"
+msgstr "ghost package"
+
+msgid "Büyük dosyaları göster"
+msgstr "Show large files"
+
+msgid "yer disk"
+msgstr "space disk"
+
+msgid "Yinelenen dosyaları göster"
+msgstr "Show duplicate files"
+
+msgid "kopya aynı çift"
+msgstr "copy same double"
+
+msgid "Sürücülerde ara"
+msgstr "Search drivers"
+
+msgid "bul driver"
+msgstr "find driver"
+
+msgid "Sürücü raporu kaydet"
+msgstr "Save driver report"
+
+msgid "İşlem"
+msgstr "Action"
+
+msgid "html liste"
+msgstr "html list"
+
+msgid "Koyu temaya geç"
+msgstr "Switch to dark theme"
+
+msgid "Görünüm"
+msgstr "Appearance"
+
+msgid "gece karanlık"
+msgstr "night dark"
+
+msgid "Açık temaya geç"
+msgstr "Switch to light theme"
+
+msgid "gündüz beyaz"
+msgstr "day white"
+
+msgid "Aygıt Yöneticisi'ni aç"
+msgstr "Open Device Manager"
+
+msgid "cihaz devmgmt"
+msgstr "device devmgmt"
+
+msgid "Sistem Geri Yükleme'yi aç"
+msgstr "Open System Restore"
+
+msgid "nokta geri al"
+msgstr "point undo"
+
+msgid "Bilgisayarı yeniden başlat"
+msgstr "Restart the computer"
+
+msgid "kapat reboot"
+msgstr "shut down reboot"
+
+msgid "Disk iyileştiriliyor"
+msgstr "Optimizing the drive"
+
+msgid "Diskin türüne göre birkaç dakika sürebilir."
+msgstr "This may take a few minutes depending on the drive type."
+
+msgid "Disk iyileştirilemedi"
+msgstr "Could not optimize the drive"
+
+msgid "Disk iyileştirildi"
+msgstr "Drive optimized"
+
+msgid "Windows bu işlemi haftada bir kendisi de yapar."
+msgstr "Windows also does this by itself once a week."
+
+msgid "Bu bilgisayarda güç modu değiştirilemiyor."
+msgstr "The power mode cannot be changed on this computer."
+
+msgid "İşlemci en yüksek hızda. Pil daha çabuk biter, fan daha çok çalışır."
+msgstr "The processor runs at full speed. The battery drains faster and the fan works harder."
+
+msgid "Pil ömrü önde. Ağır işlerde yavaşlık hissedebilirsiniz."
+msgstr "Battery life comes first. Heavy tasks may feel slower."
+
+msgid "Hız ve pil ömrü dengede."
+msgstr "Speed and battery life are balanced."
+
+msgid "Az önce"
+msgstr "Just now"
+
+msgid "{0} saat önce"
+msgstr "{0} {0:hour|hours} ago"
+
+msgid "{0} gün önce"
+msgstr "{0} {0:day|days} ago"
+
+msgid "{0} boş"
+msgstr "{0} free"
+
+msgid "Pil"
+msgstr "Battery"
+
+msgid "Pil sağlığı {0}"
+msgstr "Battery health {0}"
+
+msgid "Şu an {0} dolu, fişe takılı."
+msgstr "{0} charged, plugged in."
+
+msgid "Şu an {0} dolu."
+msgstr "{0} charged."
+
+msgid "Pil, kapasitesini bildirmiyor."
+msgstr "The battery does not report its capacity."
+
+msgid "Yeniyken {0}, şimdi {1} alıyor, {2} kez şarj edildi."
+msgstr "Held {0} when new, now holds {1}, charged {2} {2:time|times}."
+
+msgid "Yeniyken {0}, şimdi {1} alıyor."
+msgstr "Held {0} when new, now holds {1}."
+
+msgid "Çalışma süresi kısaldıysa pili değiştirmeyi düşünün."
+msgstr "Consider replacing the battery if it no longer lasts long."
+
+msgid "Güç modu değişmedi"
+msgstr "Power mode not changed"
+
+msgid "Tamam"
+msgstr "OK"
+
+msgid "{0} değiştirilemedi"
+msgstr "Could not change {0}"
+
+msgid "Onar"
+msgstr "Repair"
+
+msgid "Onarılamadı"
+msgstr "Repair failed"
+
+msgid "Tamamlandı"
+msgstr "Done"
+
+msgid "Bu kaydın arkasında gerçek bir donanım yok; büyük olasılıkla kaldırılmış bir programdan kalmış. Kaydı kaldırılacak. Onu kullanan program hâlâ kuruluysa o programı yeniden kurmanız gerekebilir."
+msgstr "There is no real hardware behind this entry; it was most likely left by a removed program. The entry will be removed. If the program using it is still installed, you may need to reinstall that program."
+
+msgid "Cihaz yeniden başlatılacak. Düzelmezse Windows'a yeniden tanıtılacak. Bu sırada cihaz kısa süre çalışmaz."
+msgstr "The device will be restarted. If that does not help, Windows will detect it again. The device will stop working briefly."
+
+msgid "{0} onarılsın mı?"
+msgstr "Repair {0}?"
+
+msgid "{0} onarılıyor"
+msgstr "Repairing {0}"
+
+msgid "{0} onarılamadı"
+msgstr "Could not repair {0}"
+
+msgid "{0} onarıldı"
+msgstr "{0} repaired"
+
+msgid "Henüz tarama yapılmadı."
+msgstr "No scan has been run yet."
+
+msgid "Taramaya hazır"
+msgstr "Ready to scan"
+
+msgid "Hızlı tarama sürücülere, detaylı tarama bütün bilgisayara bakar."
+msgstr "The quick scan checks drivers, the full scan checks the whole computer."
+
+msgid "Cihazlar okunuyor"
+msgstr "Reading devices"
+
+msgid "Tarama sürüyor."
+msgstr "Scan in progress."
+
+msgid "Windows Update'e soruluyor"
+msgstr "Asking Windows Update"
+
+msgid "Yanıt gelmesi bir dakikayı bulabilir."
+msgstr "A reply may take up to a minute."
+
+msgid "Bilgisayar inceleniyor"
+msgstr "Examining the computer"
+
+msgid "Gereksiz ve büyük dosyalar aranıyor."
+msgstr "Looking for unnecessary and large files."
+
+msgid "Windows Update'te bu bilgisayar için yeni sürücü yok."
+msgstr "Windows Update has no new drivers for this computer."
+
+msgid "Tarama durduruldu."
+msgstr "Scan stopped."
+
+msgid "Tarama durduruldu"
+msgstr "Scan stopped"
+
+msgid "Sonuçları görmek için taramayı tamamlayın."
+msgstr "Complete the scan to see the results."
+
+msgid "Bütün cihazlar düzgün çalışıyor."
+msgstr "All devices are working properly."
+
+msgid "İkon ve animasyon lisansları"
+msgstr "Icon and animation licenses"
+
+msgid "3D animasyonlar: Puffy 3D icons, Pablo Stanley, CC0. Modeller bu program için cam malzemeyle yeniden görüntülendi."
+msgstr "3D animations: Puffy 3D icons, Pablo Stanley, CC0. The models were re-rendered in a glass material for this program."
+
+msgid "İkonlar: Microsoft Fluent UI System Icons"
+msgstr "Icons: Microsoft Fluent UI System Icons"
+
+msgid "Kapat"
+msgstr "Close"
+
+msgid "Sürüm {0}"
+msgstr "Version {0}"
+
+msgid "Tek tek alınan sürücü yedeklerinin klasörünü seçin"
+msgstr "Choose the folder for single driver backups"
+
+msgid "Ayarlar sıfırlansın mı?"
+msgstr "Reset the settings?"
+
+msgid "Bütün ayarlar ilk haline döner. İşlem geçmişi ve atladığınız güncellemeler silinmez."
+msgstr "All settings return to their defaults. The action history and the updates you skipped are not deleted."
+
+msgid "Sıfırla"
+msgstr "Reset"
+
+msgid "Ayarlar kaydedilemedi"
+msgstr "Could not save the settings"
+
+msgid "Seçimleriniz bu açılışta geçerli, ama program kapanınca kaybolur."
+msgstr "Your choices apply for now, but will be lost when the program closes."
+
+msgid "Otomatik tarama ayarlanamadı"
+msgstr "Could not set up automatic scanning"
+
+msgid "Web sayfası|*.html"
+msgstr "Web page|*.html"
+
+msgid "Süren kurulum bitince durulacak."
+msgstr "Will stop when the current installation finishes."
+
+msgid "Bu sırada ekran kısa süre kararabilir, ağ veya ses kesilebilir. Açık işlerinizi kaydedin."
+msgstr "The screen may go dark briefly and network or sound may cut out. Save your open work."
+
+msgid "Bilgisayar pille çalışıyor. Başlamadan önce şarja takın."
+msgstr "The computer is running on battery. Plug it in before you start."
+
+msgid "{0} güncellensin mi?"
+msgstr "Update {0}?"
+
+msgid "{0} sürücü güncellensin mi?"
+msgstr "Update {0} {0:driver|drivers}?"
+
+msgid "{0} lisans koşulları"
+msgstr "{0} license terms"
+
+msgid "Kabul et"
+msgstr "Accept"
+
+msgid "Bir sürücü sorun çıkarırsa önceki duruma dönmek zorlaşır."
+msgstr "If a driver causes trouble, going back to the previous state will be harder."
+
+msgid "Güncelleme yapılmadı"
+msgstr "Nothing was updated"
+
+msgid "Sürücüler güncelleniyor"
+msgstr "Updating drivers"
+
+msgid "İndiriliyor"
+msgstr "Downloading"
+
+msgid "Kuruluyor"
+msgstr "Installing"
+
+msgid "{0} indiriliyor"
+msgstr "Downloading {0}"
+
+msgid "{0} kuruluyor"
+msgstr "Installing {0}"
+
+msgid "Kuruldu, yeniden başlatın"
+msgstr "Installed, restart needed"
+
+msgid "Kuruldu"
+msgstr "Installed"
+
+msgid "{0} sürücü güncellendi, {1} kurulamadı"
+msgstr "{0} {0:driver|drivers} updated, {1} could not be installed"
+
+msgid "{0} sürücü güncellendi"
+msgstr "{0} {0:driver|drivers} updated"
+
+msgid "İşlem durduruldu."
+msgstr "Stopped."
+
+msgid "Nedenleri güncellemeler listesinde yazıyor."
+msgstr "The reasons are shown in the updates list."
+
+msgid "Kalan güncellemeleri atladınız. Ayarlar sayfasından geri alabilirsiniz."
+msgstr "You skipped the remaining updates. You can bring them back on the settings page."
+
+msgid "Hızlı komut"
+msgstr "Quick command"
+
+msgid "Komut ara"
+msgstr "Find a command"
+
+msgid "Ayarlar"
+msgstr "Settings"
+
+msgid "Kurma ve onarma için yönetici izni gerekir."
+msgstr "Installing and repairing need administrator permission."
+
+msgid "Yönetici olarak aç"
+msgstr "Open as administrator"
+
+msgid "Yeniden başlatma bekleniyor"
+msgstr "Waiting for a restart"
+
+msgid "Sürücüler ancak bundan sonra tam olarak devreye girer."
+msgstr "Drivers take full effect only after this."
+
+msgid "Genel bakış"
+msgstr "Overview"
+
+msgid "Sürücüler"
+msgstr "Drivers"
+
+msgid "Yedekleme"
+msgstr "Backup"
+
+msgid "Yer açma"
+msgstr "Free up space"
+
+msgid "Disk analizi"
+msgstr "Disk analysis"
+
+msgid "Geçmiş"
+msgstr "History"
+
+msgid "İlerleme"
+msgstr "Progress"
+
+msgid "Yalnızca sürücüler"
+msgstr "Drivers only"
+
+msgid "Bütün bilgisayar"
+msgstr "Whole computer"
+
+msgid "Sürücüler Windows Update'ten, Microsoft'un imzasıyla gelir."
+msgstr "Drivers come from Windows Update, signed by Microsoft."
+
+msgid "Tümünü seç"
+msgstr "Select all"
+
+msgid "Önce geri yükleme noktası oluştur"
+msgstr "Create a restore point first"
+
+msgid "Aygıt Yöneticisi"
+msgstr "Device Manager"
+
+msgid "Çalışmayan cihazları ve sık görülen sorunları onarır."
+msgstr "Repairs devices that don't work and common problems."
+
+msgid "Hızlı onarımlar"
+msgstr "Quick repairs"
+
+msgid "Kayıtlı parolalarınıza dokunmaz. Neyin silineceğini siz seçersiniz."
+msgstr "Never touches your saved passwords. You choose what gets deleted."
+
+msgid "Sistem ve tarayıcılar"
+msgstr "System and browsers"
+
+msgid "Cihazlar ve sürücüler"
+msgstr "Devices and drivers"
+
+msgid "Yinelenenler"
+msgstr "Duplicates"
+
+msgid "Yeniden bak"
+msgstr "Check again"
+
+msgid "Kopuk cihazlar"
+msgstr "Disconnected devices"
+
+msgid "Eski sürücü paketleri"
+msgstr "Old driver packages"
+
+msgid "Kopyaları taşı"
+msgstr "Move copies"
+
+msgid "Mağaza uygulamaları"
+msgstr "Store apps"
+
+msgid "Windows Ayarları'nda açılır"
+msgstr "Opens in Windows Settings"
+
+msgid "Yenile"
+msgstr "Refresh"
+
+msgid "Ada göre"
+msgstr "By name"
+
+msgid "En büyük"
+msgstr "Largest"
+
+msgid "En yeni"
+msgstr "Newest"
+
+msgid "Uygulamalarda ara"
+msgstr "Search apps"
+
+msgid "Program ya da üretici ara"
+msgstr "Search by program or publisher"
+
+msgid "Yalnızca okur, hiçbir şeyi silmez. Kutu ne kadar büyükse o kadar yer kaplar."
+msgstr "Read-only, deletes nothing. The bigger the box, the more space it takes up."
+
+msgid "Yeniden incele"
+msgstr "Analyze again"
+
+msgid "Klasör seç"
+msgstr "Choose folder"
+
+msgid "Üst klasöre dön"
+msgstr "Go to parent folder"
+
+msgid "Klasör"
+msgstr "Folder"
+
+msgid "Buradaki güç ve başlangıç ayarlarını istediğiniz zaman geri alabilirsiniz."
+msgstr "You can undo the power and startup settings here at any time."
+
+msgid "Ölçülüyor"
+msgstr "Measuring"
+
+msgid "Ağ, saniyede"
+msgstr "Network, per second"
+
+msgid "Windows diski"
+msgstr "Windows drive"
+
+msgid "Açılışta başlayan"
+msgstr "Starts with Windows"
+
+msgid "Son yeniden başlatma"
+msgstr "Last restart"
+
+msgid "Pil sağlığı"
+msgstr "Battery health"
+
+msgid "Pil ömrü"
+msgstr "Battery life"
+
+msgid "Dengeli"
+msgstr "Balanced"
+
+msgid "En hızlı"
+msgstr "Fastest"
+
+msgid "Güç modu"
+msgstr "Power mode"
+
+msgid "İyileştir"
+msgstr "Optimize"
+
+msgid "Disk iyileştirme"
+msgstr "Drive optimization"
+
+msgid "SSD'de boş alanı bildirir (TRIM), sabit diskte dosyaları birleştirir."
+msgstr "Reports free space on an SSD (TRIM), joins file fragments on a hard disk."
+
+msgid "Başlangıç programları"
+msgstr "Startup programs"
+
+msgid "Kapattığınız program Windows ile birlikte açılmaz, kendiniz açtığınızda yine çalışır."
+msgstr "A program you turn off no longer opens with Windows, but still works when you open it yourself."
+
+msgid "Rapor kaydet"
+msgstr "Save report"
+
+msgid "Ayrıntı ve gelişmiş işlemler için bir sürücüye tıklayın."
+msgstr "Click a driver for details and advanced actions."
+
+msgid "Microsoft dahil"
+msgstr "Include Microsoft"
+
+msgid "En eski"
+msgstr "Oldest"
+
+msgid "Sürücü ya da üretici ara"
+msgstr "Search by driver or manufacturer"
+
+msgid "Aramayla eşleşen sürücü yok."
+msgstr "No drivers match your search."
+
+msgid "Ayrıntıyı kapat"
+msgstr "Close details"
+
+msgid "Yedekle"
+msgstr "Back up"
+
+msgid "Windows özellikleri"
+msgstr "Windows properties"
+
+msgid "Kurulan sürücüler ve bu programla yapılan işlemler."
+msgstr "Installed drivers and actions taken with this program."
+
+msgid "Sistem Geri Yükleme"
+msgstr "System Restore"
+
+msgid "Geri yükleme noktaları"
+msgstr "Restore points"
+
+msgid "Henüz bir işlem yok."
+msgstr "No actions yet."
+
+msgid "Değişiklikler hemen uygulanır ve kaydedilir."
+msgstr "Changes are applied and saved immediately."
+
+msgid "Açık"
+msgstr "Light"
+
+msgid "Koyu"
+msgstr "Dark"
+
+msgid "Tema"
+msgstr "Theme"
+
+msgid "Windows seçeneği, Windows'un uygulama rengini izler."
+msgstr "The Windows option follows the Windows app color."
+
+msgid "Otomatik"
+msgstr "Automatic"
+
+msgid "Dil"
+msgstr "Language"
+
+msgid "Otomatik seçenek Windows'un dilini izler: Türkçeyse Türkçe, değilse İngilizce."
+msgstr "Automatic follows the Windows language: Turkish if it is Turkish, otherwise English."
+
+msgid "Mavi"
+msgstr "Blue"
+
+msgid "Mor"
+msgstr "Purple"
+
+msgid "Turkuaz"
+msgstr "Teal"
+
+msgid "Yeşil"
+msgstr "Green"
+
+msgid "Gül"
+msgstr "Rose"
+
+msgid "Grafit"
+msgstr "Graphite"
+
+msgid "Vurgu rengi"
+msgstr "Accent color"
+
+msgid "Düğmeler, seçimler ve grafikler bu renkte olur."
+msgstr "Buttons, selections and charts use this color."
+
+msgid "Animasyonlar"
+msgstr "Animations"
+
+msgid "Kapalıyken 3D simgeler ve geçişler hareketsiz kalır."
+msgstr "When off, 3D icons and transitions stay still."
+
+msgid "Tarama"
+msgstr "Scanning"
+
+msgid "Açılışta tara"
+msgstr "Scan at startup"
+
+msgid "Program açılınca hızlı tarama kendiliğinden başlar."
+msgstr "A quick scan starts by itself when the program opens."
+
+msgid "Kapalı"
+msgstr "Off"
+
+msgid "Her gün"
+msgstr "Daily"
+
+msgid "Her hafta"
+msgstr "Weekly"
+
+msgid "Otomatik tarama"
+msgstr "Automatic scan"
+
+msgid "Program kapalıyken de bakar, yeni sürücü çıkınca bildirim gösterir. Kendiliğinden kurmaz."
+msgstr "Checks even when the program is closed and notifies you of new drivers. Never installs by itself."
+
+msgid "Aygıt yazılımlarını göster"
+msgstr "Show firmware"
+
+msgid "BIOS gibi güncellemeler. Listede hep seçili olmadan gelir. Sonraki taramada geçerli olur."
+msgstr "Updates such as BIOS. Never preselected in the list. Applies from the next scan."
+
+msgid "Güvenlik"
+msgstr "Safety"
+
+msgid "Geri yükleme noktası"
+msgstr "Restore point"
+
+msgid "Güncelleme ve sürücü temizliğinden önce oluşturulur."
+msgstr "Created before updates and driver cleanup."
+
+msgid "Güncellemeden önce yedekle"
+msgstr "Back up before updating"
+
+msgid "Değişecek sürücünün kurulu sürümü kopyalanır. Kopyalanamazsa güncelleme yapılmaz."
+msgstr "The installed version of the driver being replaced is copied. If it cannot be copied, the update is not installed."
+
+msgid "Değiştir"
+msgstr "Change"
+
+msgid "Sürücü yedeklerinin klasörü"
+msgstr "Folder for driver backups"
+
+msgid "Temizlik"
+msgstr "Cleaning"
+
+msgid "1 gün"
+msgstr "1 day"
+
+msgid "3 gün"
+msgstr "3 days"
+
+msgid "7 gün"
+msgstr "7 days"
+
+msgid "30 gün"
+msgstr "30 days"
+
+msgid "Geçici dosyaların yaşı"
+msgstr "Age of temporary files"
+
+msgid "Yalnızca bundan eski geçici dosyalar silinir."
+msgstr "Only temporary files older than this are deleted."
+
+msgid "Atlanan güncellemeler"
+msgstr "Skipped updates"
+
+msgid "Atladığınız güncelleme yok."
+msgstr "You have not skipped any updates."
+
+msgid "Hakkında"
+msgstr "About"
+
+msgid "Ayarları sıfırla"
+msgstr "Reset settings"
+
+msgid "Lisanslar"
+msgstr "Licenses"
+
+msgid "Kısayollar: Ctrl+K komut arar, F5 hızlı, Ctrl+F5 detaylı tarar, Ctrl+F sürücülerde ya da uygulamalarda arar, Ctrl+1–9 sayfaları açar."
+msgstr "Shortcuts: Ctrl+K finds commands, F5 quick scan, Ctrl+F5 full scan, Ctrl+F searches drivers or apps, Ctrl+1–9 opens pages."
+
+msgid "Format atmadan önce sürücülerinizi bir klasöre kaydedin, sonra oradan geri yükleyin."
+msgstr "Save your drivers to a folder before formatting, then restore them from there."
+
+msgid "Yedek al"
+msgstr "Create backup"
+
+msgid "Sürücüleri yedekle"
+msgstr "Back up drivers"
+
+msgid "Windows dışından gelen bütün sürücü paketleri kopyalanır. Birkaç GB yer kaplayabilir."
+msgstr "Copies all driver packages that did not come with Windows. May take up a few GB."
+
+msgid "Yedekten yükle"
+msgstr "Restore from backup"
+
+msgid "Kötü giden bir güncellemeyi geri almak için bunu değil, Windows'un geri yükleme noktasını kullanın."
+msgstr "To undo an update that went wrong, use a Windows restore point instead of this."
+
+msgid "Simge durumuna küçült"
+msgstr "Minimize"
+
+msgid "Ekranı kapla"
+msgstr "Maximize"
+
+msgid "Sayfa ya da işlem yazın"
+msgstr "Type a page or an action"
+
+msgid "Eşleşen komut yok."
+msgstr "No matching commands."
+
+msgid "Komutlar"
+msgstr "Commands"
+
+msgid "Vazgeç"
+msgstr "Cancel"
+
+msgid "bugün {0}"
+msgstr "today {0}"
+
+msgid "dün {0}"
+msgstr "yesterday {0}"
+
+msgid "Bilgisayar yeniden başlatılsın mı?"
+msgstr "Restart the computer?"
+
+msgid "Açık işlerinizi kaydedin."
+msgstr "Save your open work."
+
+msgid "Açılamadı"
+msgstr "Could not open"
+
+msgid "{0} sürücü"
+msgstr "{0} {0:driver|drivers}"
+
+msgid "Seçili sürücü yok"
+msgstr "No drivers selected"
+
+msgid "Seçilenleri güncelle"
+msgstr "Update selected"
+
+msgid "Seçilen {0} sürücüyü güncelle"
+msgstr "Update {0} selected {0:driver|drivers}"
+
+msgid "Bu işlem için programı yönetici olarak açın."
+msgstr "Open the program as administrator for this."
+
+msgid "İşlem sürüyor"
+msgstr "Work in progress"
+
+msgid "Sürücüler zarar görmesin diye program iş bitmeden kapatılamaz."
+msgstr "To keep your drivers safe, the program cannot be closed until it finishes."
+
+msgid "Bu sürümü atla"
+msgstr "Skip this version"
+
+msgid "Microsoft Update Kataloğu'nda ara"
+msgstr "Search the Microsoft Update Catalog"
+
+msgid "Geri Dönüşüm Kutusu'na taşı"
+msgstr "Move to the Recycle Bin"
+
+msgid "Klasöründe göster"
+msgstr "Show in folder"
+
+msgid "Geri getir"
+msgstr "Bring back"
+
+msgid "Dosya Gezgini'nde göster"
+msgstr "Show in File Explorer"
+
+msgid "Fazla kopyaların kapladığı yer"
+msgstr "Space taken by extra copies"
+
+msgid "Bu programla kuruldu"
+msgstr "Installed with this program"
+
+msgid "Windows kurdu"
+msgstr "Installed by Windows"
+
+msgid "Monitör"
+msgstr "Monitor"
+
+msgid "Ağ"
+msgstr "Network"
+
+msgid "Ses"
+msgstr "Sound"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "USB"
+msgstr "USB"
+
+msgid "Yazıcı"
+msgstr "Printer"
+
+msgid "Fare"
+msgstr "Mouse"
+
+msgid "Klavye"
+msgstr "Keyboard"
+
+msgid "Giriş aygıtı"
+msgstr "Input device"
+
+msgid "Kamera"
+msgstr "Camera"
+
+msgid "Depolama"
+msgstr "Storage"
+
+msgid "Ek paket"
+msgstr "Extension"
+
+msgid "Aygıt yazılımı"
+msgstr "Firmware"
+
+msgid "Yazılım bileşeni"
+msgstr "Software component"
+
+msgid "Diğer"
+msgstr "Other"
+
+msgid "Taşınabilir cihaz"
+msgstr "Portable device"
+
+msgid "Bağlantı noktası"
+msgstr "Port"
+
+msgid "Eski paket"
+msgstr "Old package"
