@@ -304,9 +304,6 @@ msgstr "Windows internet cache"
 msgid "Sürücü kurulum artıkları"
 msgstr "Driver installer leftovers"
 
-msgid "Ekran kartı kurulumlarının açtığı dosyalar"
-msgstr "Files unpacked by graphics card installers"
-
 msgid "Geri Dönüşüm Kutusu"
 msgstr "Recycle Bin"
 
@@ -1663,9 +1660,6 @@ msgstr "Drive optimization"
 msgid "SSD'de boş alanı bildirir (TRIM), sabit diskte dosyaları birleştirir."
 msgstr "Reports free space on an SSD (TRIM), joins file fragments on a hard disk."
 
-msgid "Başlangıç programları"
-msgstr "Startup programs"
-
 msgid "Kapattığınız program Windows ile birlikte açılmaz, kendiniz açtığınızda yine çalışır."
 msgstr "A program you turn off no longer opens with Windows, but still works when you open it yourself."
 
@@ -1695,9 +1689,6 @@ msgstr "Back up"
 
 msgid "Windows özellikleri"
 msgstr "Windows properties"
-
-msgid "Kurulan sürücüler ve bu programla yapılan işlemler."
-msgstr "Installed drivers and actions taken with this program."
 
 msgid "Sistem Geri Yükleme"
 msgstr "System Restore"
@@ -2089,9 +2080,6 @@ msgstr "Installing adds it to the Start menu and the Windows program list."
 msgid "Bilgisayara kur"
 msgstr "Install on this computer"
 
-msgid "Bu sürümü kur"
-msgstr "Install this version"
-
 msgid "PCMAXX bu bilgisayara kurulsun mu?"
 msgstr "Install PCMAXX on this computer?"
 
@@ -2190,3 +2178,978 @@ msgstr "Show default apps"
 
 msgid "tarayıcı pdf aç dosya türü"
 msgstr "browser pdf open file type"
+
+msgid "{0} paket"
+msgstr "{0} {0:package|packages}"
+
+msgid "Hiçbir paket eklenemedi."
+msgstr "No package could be added."
+
+msgid "Ayarlar silinemedi."
+msgstr "The settings could not be deleted."
+
+msgid "Bu işlem için Windows 10 sürüm 2004 ya da daha yenisi gerekiyor."
+msgstr "This needs Windows 10 version 2004 or later."
+
+msgid "Eski sürücü paketlerine bakılamadı: bu Windows sürümü paketleri ayrıntılı listelemiyor. Kopuk cihazlar denetlendi."
+msgstr "Old driver packages could not be checked: this version of Windows does not list them in detail. Disconnected devices were checked."
+
+msgid "Yenisi {0} tarihinde kuruldu. Sorun çıkarsa geri dönmek için gerekir."
+msgstr "Replaced on {0}. You need it to go back if something goes wrong."
+
+msgid "Windows sürücüyü kopyalamadı, yedek klasörü boş."
+msgstr "Windows did not copy the driver, the backup folder is empty."
+
+msgid "Ekran kartı kurulumlarının {0} günden eski dosyaları"
+msgstr "Files of graphics driver setups older than {0} days"
+
+msgid "Onarım ancak yeniden başlatınca tamamlanır."
+msgstr "The repair is completed after a restart."
+
+msgid "Cihaz kaldırıldı. Windows onu yeniden başlatınca kuracak."
+msgstr "The device was removed. Windows will install it again after a restart."
+
+msgid "Windows'un yanıtı: kod {0}."
+msgstr "Windows answered with code {0}."
+
+msgid "DNS önbelleği boşaltılamadı."
+msgstr "The DNS cache could not be cleared."
+
+msgid "DNS önbelleği boşaltıldı ama ağ kartları yeniden başlatılamadı (kod {0})."
+msgstr "The DNS cache was cleared but the network adapters could not be restarted (code {0})."
+
+msgid "GitHub'dan beklenmeyen bir yanıt geldi."
+msgstr "GitHub sent an unexpected answer."
+
+msgid "Yeni sürüme bakılamadı."
+msgstr "Could not check for a new version."
+
+msgid "Windows komutu ({0}) zamanında bitmedi. Bilgisayarı yeniden başlatıp yeniden deneyin."
+msgstr "A Windows command ({0}) did not finish in time. Restart the computer and try again."
+
+msgid "{0} / {1} paket"
+msgstr "Package {0} of {1}"
+
+msgid "Yedeğin bir kısmı yüklendi"
+msgstr "Part of the backup was restored"
+
+msgid "Kurulması gereken sürücü yoktu"
+msgstr "No driver needed installing"
+
+msgid "{0} paket kuruldu."
+msgstr "{0} {0:package|packages} installed."
+
+msgid "{0} paket Windows'a eklendi ama kurulmadı: cihazı bağlı değil ya da eldeki sürücü daha iyi."
+msgstr "{0} {0:package was|packages were} added to Windows but not installed: the device is not connected or the current driver is better."
+
+msgid "{0} paket eklenemedi:"
+msgstr "{0} {0:package|packages} could not be added:"
+
+msgid "Yedek klasöründe henüz yedek yok: {0}"
+msgstr "No backups in the backup folder yet: {0}"
+
+msgid "{0} yedek, toplam {1}. Klasör: {2}"
+msgstr "{0} {0:backup|backups}, {1} in total. Folder: {2}"
+
+msgid "Yedek Geri Dönüşüm Kutusu'na taşınsın mı?"
+msgstr "Move the backup to the Recycle Bin?"
+
+msgid "Yedek taşınıyor"
+msgstr "Moving the backup"
+
+msgid "Yedek taşınamadı"
+msgstr "The backup could not be moved"
+
+msgid "Yedek Geri Dönüşüm Kutusu'na taşındı"
+msgstr "The backup was moved to the Recycle Bin"
+
+msgid "Son {0} günde değiştirilmiş olanlar silinmeden önce yedek klasörüne kopyalanır."
+msgstr "Those replaced in the last {0} days are copied to the backup folder before they are deleted."
+
+msgid "Güncel, {0} isteğe bağlı"
+msgstr "Up to date, {0} optional"
+
+msgid "Cihaz yeniden başlatılacak. Bu sırada kısa süre çalışmaz. Cihaz silinmez."
+msgstr "The device will be restarted and will stop working briefly. It will not be removed."
+
+msgid "{0} için yeniden başlatın"
+msgstr "Restart to finish {0}"
+
+msgid "Sürüm {0}. Yenisi çıktı: {1}"
+msgstr "Version {0}. New version: {1}"
+
+msgid "İndirme sayfasını aç"
+msgstr "Open the download page"
+
+msgid "PCMAXX {0} çıktı"
+msgstr "PCMAXX {0} is out"
+
+msgid "Ayarlar sayfasından indirebilirsiniz."
+msgstr "You can download it from the settings page."
+
+msgid "En yeni sürüm bu."
+msgstr "This is the latest version."
+
+msgid "Yeniden kur"
+msgstr "Reinstall"
+
+msgid "Eski sürüme dön"
+msgstr "Go back to this version"
+
+msgid "{0} bitmeden program ya da bilgisayar kapanmış. Bir cihaz çalışmıyorsa detaylı tarama yapın."
+msgstr "The program or the computer shut down before this finished: {0}. If a device does not work, run a full scan."
+
+msgid "Son işlem yarıda kaldı"
+msgstr "The last task was interrupted"
+
+msgid "Beklenmeyen bir hata oldu"
+msgstr "Something unexpected went wrong"
+
+msgid "Ayrıntısı Ayarlar sayfasındaki kayıt dosyasında."
+msgstr "Details are in the log file on the settings page."
+
+msgid "Önce şarja takın"
+msgstr "Plug in the charger first"
+
+msgid "Aygıt yazılımı pille güncellenmez: bilgisayar yarıda kapanırsa bir daha açılmayabilir. Şarja takın ya da aygıt yazılımının seçimini kaldırın."
+msgstr "Firmware is not updated on battery: if the computer shuts down halfway, it may not start again. Plug in the charger or deselect the firmware."
+
+msgid "Aygıt yazılımı güncellenirken bilgisayarı kapatmayın. Bu güncelleme geri alınamayabilir."
+msgstr "Do not turn off the computer while firmware is being updated. This update may not be reversible."
+
+msgid "Sürücü güncelleme"
+msgstr "Driver update"
+
+msgid "aygıt yazılımı"
+msgstr "firmware"
+
+msgid "daha eski"
+msgstr "older"
+
+msgid "ve {0} sürücü daha"
+msgstr "and {0} more {0:driver|drivers}"
+
+msgid "Kuruldu ama cihaz artık görünmüyor"
+msgstr "Installed, but the device is no longer visible"
+
+msgid "Kuruldu ama cihaz çalışmıyor (kod {0})"
+msgstr "Installed, but the device does not work (code {0})"
+
+msgid "Güncellemeden sonra çalışmayan cihaz: {0}. Sürücüler sayfasında cihazı açıp önceki sürücüye dönebilirsiniz."
+msgstr "Not working after the update: {0}. You can open the device on the drivers page and go back to the previous driver."
+
+msgid "Yönetici izni başka bir hesapla verildiği için kapalı."
+msgstr "Turned off because administrator rights were given by another account."
+
+msgid "Program, kısayolları ve otomatik tarama görevi silinir. Sürücü yedekleriniz kalır."
+msgstr "The program, its shortcuts and the automatic scan task are deleted. Your driver backups stay."
+
+msgid "Daha yeni bir sürüm kurulu: {0}. Devam ederseniz yerine {1} kurulur."
+msgstr "A newer version is installed: {0}. If you continue, it is replaced with {1}."
+
+msgid "Ayarlarınız ve geçmişiniz de silindi."
+msgstr "Your settings and history were deleted too."
+
+msgid "Yönetici izni başka bir hesapla verildi. Kişisel dosyalara ve ayarlara bakan yerler bu yüzden kapalı."
+msgstr "Administrator rights were given by another account. Parts that use personal files and settings are turned off."
+
+msgid "Önerilenlerin hepsini seç"
+msgstr "Select all recommended"
+
+msgid "Paketleri silmeden önce yedekle"
+msgstr "Back up packages before deleting"
+
+msgid "Açılışta yeni sürüme bak"
+msgstr "Check for a new version at start"
+
+msgid "GitHub'daki son PCMAXX sürümünün numarasını okur. Bilgisayarınız hakkında bir şey göndermez, kendiliğinden kurmaz."
+msgstr "Reads the latest PCMAXX version number from GitHub. Sends nothing about your computer and installs nothing by itself."
+
+msgid "Kayıt dosyası"
+msgstr "Log file"
+
+msgid "Çalıştırılan Windows komutları ve hatalar. Yalnızca bu bilgisayarda durur."
+msgstr "Windows commands that were run, and errors. Stays on this computer only."
+
+msgid "Yeni sürüme bak"
+msgstr "Check for updates"
+
+msgid "Eldeki yedekler"
+msgstr "Your backups"
+
+msgid "Ayarlarımı ve geçmişi de sil"
+msgstr "Also delete my settings and history"
+
+msgid "Kurulu sürücüden daha eski bir sürücü seçtiniz."
+msgstr "You selected a driver that is older than the installed one."
+
+msgid "Kurulu sürüm daha yeni"
+msgstr "The installed version is newer"
+
+msgid "Windows komutu ({0}) hâlâ sürüyor ve yarıda kesilmedi. Birkaç dakika bekleyin, sonra bilgisayarı yeniden başlatın."
+msgstr "The Windows command ({0}) is still running and was not interrupted. Wait a few minutes, then restart the computer."
+
+msgid "Tamamlandığı doğrulanamıyor: eski bir sürümle alınmış ya da yarıda kalmış olabilir."
+msgstr "Cannot confirm that it was completed: it may have been made with an older version or interrupted."
+
+msgid "PCMAXX yedeği gibi görünmüyor, içinde sürücü paketleri var."
+msgstr "This does not look like a PCMAXX backup, but it contains driver packages."
+
+msgid "Yenisinin ne zaman kurulduğu bilinmiyor. Sorun çıkarsa geri dönmek için gerekebilir."
+msgstr "It is not known when the newer one was installed. You may need this one to go back if there is a problem."
+
+msgid "Ayarlar silinemez: program başka bir hesapla çalışıyor, sizin ayarlarınıza ulaşamıyor."
+msgstr "The settings cannot be deleted: the program is running with another account and cannot reach yours."
+
+msgid "Bilgisayar pile geçtiği için kurulmadı. Şarja takıp yeniden deneyin."
+msgstr "Not installed because the computer switched to battery power. Plug in the charger and try again."
+
+msgid "Windows'un başlattığı bir sürücü işi hâlâ sürüyor. Birkaç dakika bekleyin; yarıda kesilirse cihaz çalışmayabilir."
+msgstr "A driver operation started by Windows is still running. Wait a few minutes; if it is interrupted, the device may stop working."
+
+msgid "Aygıt yazılımı yeniden başlatırken kurulacak. Pil biterse bilgisayar bir daha açılmayabilir."
+msgstr "The firmware will be installed during the restart. If the battery runs out, the computer may not start again."
+
+msgid "Oturumu açan hesap anlaşılamadı. Yanlış kişinin dosyalarına dokunmamak için kişisel dosyalara ve ayarlara bakan yerler kapalı."
+msgstr "The signed-in account could not be determined. Places that look at personal files and settings are turned off so that the wrong person's files are not touched."
+
+msgid "Oturumu açan hesap anlaşılamadığı için kapalı."
+msgstr "Turned off because the signed-in account could not be determined."
+
+msgid "Kalan {0} öğeye dokunulmadı."
+msgstr "The remaining {0:item was|items were} not touched."
+
+msgid "Ayarlarınız kalır: program başka bir hesapla çalışıyor"
+msgstr "Your settings stay: the program is running with another account"
+
+msgid "Bu klasörde tamamlanmış bir PCMAXX yedeğinin işareti yok. Eski bir sürümle alınmış, yarıda kalmış ya da başka bir yerden gelmiş olabilir."
+msgstr "This folder is not marked as a completed PCMAXX backup. It may have been made with an older version, interrupted, or come from somewhere else."
+
+msgid "{0} paket eklendi, {1} pakete geçilmedi."
+msgstr "{0} {0:package was|packages were} added, {1} {1:was|were} not tried."
+
+msgid "Süren sürücü işi bitti"
+msgstr "The driver operation has finished"
+
+msgid "Bir sürücü işi hâlâ sürüyor"
+msgstr "A driver operation is still running"
+
+msgid "Program kapatılsın mı?"
+msgstr "Close the program?"
+
+msgid "Program kapanırsa bilgisayarın uyuması ve kapanması engellenmez."
+msgstr "If the program is closed, the computer is no longer kept from sleeping or shutting down."
+
+msgid "Bu yedekte aygıt yazılımı da var."
+msgstr "This backup also contains firmware."
+
+msgid "Aygıt yazılımı pille değiştirilmez: bilgisayar yarıda kapanırsa bir daha açılmayabilir. Şarja takıp yeniden deneyin."
+msgstr "Firmware is not changed on battery power: if the computer turns off midway, it may not start again. Plug in the charger and try again."
+
+msgid "Aygıt: {0}"
+msgstr "Device: {0}"
+
+msgid "Olası ilgili aygıt: {0}"
+msgstr "Possibly related device: {0}"
+
+msgid "{0} kez"
+msgstr "{0} {0:time|times}"
+
+msgid "Sağlıklı"
+msgstr "Healthy"
+
+msgid "Uyarı veriyor, yedek alın"
+msgstr "Warning, back up your files"
+
+msgid "Arızalı, hemen yedek alın"
+msgstr "Failing, back up your files now"
+
+msgid "Durumu bilinmiyor"
+msgstr "Health unknown"
+
+msgid "Sıcaklık"
+msgstr "Temperature"
+
+msgid "Kalan ömür"
+msgstr "Remaining life"
+
+msgid "yaklaşık {0}"
+msgstr "about {0}"
+
+msgid "Çalışma süresi"
+msgstr "Time in use"
+
+msgid "{0} saat"
+msgstr "{0} h"
+
+msgid "Bugüne dek yazılan"
+msgstr "Written so far"
+
+msgid "Bugüne dek okunan"
+msgstr "Read so far"
+
+msgid "Açılma sayısı"
+msgstr "Power-ons"
+
+msgid "Ani güç kesilmesi"
+msgstr "Sudden power losses"
+
+msgid "Düzeltilemeyen hata"
+msgstr "Uncorrected errors"
+
+msgid "Yeni cihaz, sürüm {0}"
+msgstr "New device, version {0}"
+
+msgid "{0} sürümünden eski sürüme dönüldü: {1}"
+msgstr "Went back from {0} to an older version: {1}"
+
+msgid "{0} sürümünden {1} sürümüne geçti"
+msgstr "Changed from version {0} to {1}"
+
+msgid "taramada fark edildi"
+msgstr "noticed during a scan"
+
+msgid "Son iki tarama arasında"
+msgstr "Between the last two scans"
+
+msgid "Gizli"
+msgstr "Hidden"
+
+msgid "şu an kullanılan"
+msgstr "in use now"
+
+msgid "{0} soru yanıtsız"
+msgstr "{0} {0:question|questions} unanswered"
+
+msgid "Yanıt yok"
+msgstr "No answer"
+
+msgid "{0} ms"
+msgstr "{0} ms"
+
+msgid "{0} bağlantı"
+msgstr "{0} {0:connection|connections}"
+
+msgid "ve {0} adres daha"
+msgstr "and {0} more {0:address|addresses}"
+
+msgid "Sürücü geçmişi okunamadı. Birazdan yeniden deneyin."
+msgstr "The driver history could not be read. Try again shortly."
+
+msgid "Temizlenemeyen: {0}"
+msgstr "Could not be cleaned: {0}"
+
+msgid "Haftalık bakım"
+msgstr "Weekly maintenance"
+
+msgid "Windows olay günlüğü okunamadı."
+msgstr "The Windows event log could not be read."
+
+msgid "Sistem bilgisi"
+msgstr "System information"
+
+msgid "Alan"
+msgstr "Item"
+
+msgid "Hız testi yapılamadı."
+msgstr "The speed test failed."
+
+msgid "Bir sürücü, bilgisayar uyurken ya da uyanırken yanıt vermedi."
+msgstr "A driver did not respond while the computer was going to sleep or waking up."
+
+msgid "Windows belleğinde bozulma algıladı. Olası neden bir sürücü ya da arızalı bellek."
+msgstr "Windows found damaged data in its memory. The likely cause is a driver or faulty memory."
+
+msgid "Bir sürücü izinsiz ya da hatalı bir işlem yaptı."
+msgstr "A driver did something invalid or not allowed."
+
+msgid "Ekran kartı ya da sürücüsü yanıt vermedi."
+msgstr "The graphics card or its driver stopped responding."
+
+msgid "Donanım hatası bildirildi. Olası nedenler aşırı ısınma, hız aşırtma, işlemci ya da güç sorunu."
+msgstr "A hardware error was reported. Likely causes are overheating, overclocking, the processor or the power supply."
+
+msgid "Bellekle ilgili bir hata oldu. Olası nedenler arızalı bellek ya da bir sürücü."
+msgstr "A memory error occurred. Likely causes are faulty memory or a driver."
+
+msgid "Windows diske ulaşamadı ya da diskteki veri bozuk. Olası nedenler disk, kablo ya da depolama sürücüsü."
+msgstr "Windows could not reach the disk, or the data on it is damaged. Likely causes are the disk, its cable or the storage driver."
+
+msgid "Windows'un çalışması için gereken bir parça kapandı. Olası neden bozuk sistem dosyaları."
+msgstr "A part that Windows needs in order to run closed. The likely cause is damaged system files."
+
+msgid "İşlemci uzun süre yanıt vermedi. Olası neden takılan bir sürücü ya da disk yazılımı."
+msgstr "The processor did not respond for a long time. The likely cause is a stuck driver or disk firmware."
+
+msgid "Windows'un çekirdeğinde beklenmeyen bir hata oldu. Olası neden bir sürücü."
+msgstr "An unexpected error occurred in the Windows kernel. The likely cause is a driver."
+
+msgid "Windows'un bellek sıkıştırma parçası durdu. Olası neden disk ya da bellek."
+msgstr "The memory compression part of Windows stopped. The likely cause is the disk or the memory."
+
+msgid "Güç düğmesine uzun basılarak kapatılmış olabilir."
+msgstr "It may have been turned off by holding the power button."
+
+msgid "Windows düzgün kapanmadı. Olası nedenler elektrik kesintisi, biten pil, aşırı ısınma ya da donma."
+msgstr "Windows did not shut down properly. Likely causes are a power cut, an empty battery, overheating or a freeze."
+
+msgid "Beklenmedik kapanma"
+msgstr "Unexpected shutdown"
+
+msgid "Donanım hatası"
+msgstr "Hardware error"
+
+msgid "Windows'a düzeltilemeyen bir donanım hatası bildirildi. Yinelenirse sıcaklığa, belleğe ve güce bakın."
+msgstr "A hardware error that could not be corrected was reported to Windows. If it happens again, check the temperature, the memory and the power supply."
+
+msgid "Ekran kartı sürücüsü yanıt vermedi"
+msgstr "The graphics driver stopped responding"
+
+msgid "Bir aygıt sürücüsü çöktü"
+msgstr "A device driver crashed"
+
+msgid "Windows sürücüyü yeniden başlattı."
+msgstr "Windows restarted the driver."
+
+msgid "Sürücü: {0}"
+msgstr "Driver: {0}"
+
+msgid "Mavi ekran"
+msgstr "Blue screen"
+
+msgid "Mavi ekran {0}"
+msgstr "Blue screen {0}"
+
+msgid "Bu kodun açıklaması programda yok."
+msgstr "PCMAXX has no explanation for this code."
+
+msgid "Windows'un şüphelendiği sürücü: {0}."
+msgstr "Windows suspects this driver: {0}."
+
+msgid "Disk çok ısındığını bildiriyor."
+msgstr "The disk reports that it is too hot."
+
+msgid "Üreticinin öngördüğü ömür doldu. Disk çalışabilir, ama düzenli yedek alın."
+msgstr "The disk has reached the lifetime its maker planned for. It may keep working, but back up regularly."
+
+msgid "Sıcaklık ve ömür bilgisi okunamadı. Program yönetici olarak açık değilse izin gerekebilir; kimi diskler de bunları bildirmez."
+msgstr "Temperature and lifetime could not be read. This may need PCMAXX to run as administrator, and some disks do not report them."
+
+msgid "Hız testi için diskte en az {0} boş yer olmalı."
+msgstr "The speed test needs at least {0} of free space on the disk."
+
+msgid "Diskler"
+msgstr "Disks"
+
+msgid "seri numarası"
+msgstr "serial number"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Tür"
+msgstr "Type"
+
+msgid "Taşınabilir"
+msgstr "Laptop"
+
+msgid "Masaüstü"
+msgstr "Desktop"
+
+msgid "Seri numarası"
+msgstr "Serial number"
+
+msgid "Yapı"
+msgstr "Build"
+
+msgid "Mimari"
+msgstr "Architecture"
+
+msgid "Kurulduğu tarih"
+msgstr "Installed on"
+
+msgid "Çekirdek"
+msgstr "Cores"
+
+msgid "{0} çekirdek, {1} iş parçacığı"
+msgstr "{0} {0:core|cores}, {1} {1:thread|threads}"
+
+msgid "Temel hız"
+msgstr "Base speed"
+
+msgid "L3 önbellek"
+msgstr "L3 cache"
+
+msgid "Soket"
+msgstr "Socket"
+
+msgid "Anakart"
+msgstr "Motherboard"
+
+msgid "Güvenli Önyükleme"
+msgstr "Secure Boot"
+
+msgid "Toplam"
+msgstr "Total"
+
+msgid "Yuvalar"
+msgstr "Slots"
+
+msgid "{0} yuvanın hepsi dolu"
+msgstr "All {0} in use"
+
+msgid "{0} yuvanın {1} tanesi boş"
+msgstr "{1} of {0} free"
+
+msgid "Modül"
+msgstr "Module"
+
+msgid "Sürücü sürümü"
+msgstr "Driver version"
+
+msgid "Ekranlar"
+msgstr "Displays"
+
+msgid "Ekran ({0})"
+msgstr "Display ({0})"
+
+msgid "yaklaşık {0} inç"
+msgstr "about {0} inches"
+
+msgid "{0} üretimi"
+msgstr "made in {0}"
+
+msgid "Çözünürlük"
+msgstr "Resolution"
+
+msgid "Klasör artık yok ya da bir bağlantı."
+msgstr "The folder no longer exists or is a link."
+
+msgid "Yönlendirici"
+msgstr "Router"
+
+msgid "Bilgisayar hiçbir ağa bağlı değil."
+msgstr "The computer is not connected to any network."
+
+msgid "Ağ bağlantısı yok. Kabloyu ya da Wi-Fi'ı denetleyin."
+msgstr "There is no network connection. Check the cable or Wi-Fi."
+
+msgid "ping'e yanıt vermiyor ama bağlantı geçiyor"
+msgstr "does not answer ping, but the connection works"
+
+msgid "yanıt vermiyor"
+msgstr "no answer"
+
+msgid "İnternet"
+msgstr "Internet"
+
+msgid "Dışarıdaki sunucuya {0} içinde bağlanıldı."
+msgstr "Connected to an outside server in {0}."
+
+msgid "Dışarıdaki sunuculara ulaşılamadı."
+msgstr "Outside servers could not be reached."
+
+msgid "Tanımlı DNS sunucusu yok."
+msgstr "No DNS server is set."
+
+msgid "Web siteleri"
+msgstr "Websites"
+
+msgid "Sayfa açıldı."
+msgstr "The page opened."
+
+msgid "Beklenen sayfa yerine başkası geldi. Ağ giriş yapmanızı istiyor olabilir."
+msgstr "A different page came back. The network may want you to sign in."
+
+msgid "Sayfa açılmadı."
+msgstr "The page did not open."
+
+msgid "Bağlantı çalışıyor."
+msgstr "The connection works."
+
+msgid "Siteler açılıyor, ama DNS sunucusu doğrudan soruya yanıt vermedi."
+msgstr "Websites open, but the DNS server did not answer a direct question."
+
+msgid "Ağa bağlısınız, ama önce tarayıcıda giriş yapmanız gerekebilir."
+msgstr "You are connected, but you may need to sign in to the network in a browser first."
+
+msgid "İnternet var, DNS yanıt vermiyor. Olası neden DNS sunucusu; başka bir sunucu deneyin."
+msgstr "The internet works but DNS does not answer. The likely cause is the DNS server; try another one."
+
+msgid "İnternet var ama sayfa açılmadı. Olası neden vekil sunucu, VPN ya da güvenlik duvarı."
+msgstr "The internet works but the page did not open. The likely cause is a proxy, a VPN or a firewall."
+
+msgid "Yönlendirici çalışıyor, internet yok. Sorun büyük olasılıkla modemde ya da internet sağlayıcısında."
+msgstr "The router works but there is no internet. The problem is most likely the modem or the internet provider."
+
+msgid "Yönlendiriciye de internete de ulaşılamıyor. Modemi ve bağlantıyı denetleyin."
+msgstr "Neither the router nor the internet can be reached. Check the modem and the connection."
+
+msgid "1 ms'den az"
+msgstr "under 1 ms"
+
+msgid "Sizin sunucunuz"
+msgstr "Your server"
+
+msgid "Kapanmış program"
+msgstr "Closed program"
+
+msgid "Haftada bir sürücüleri tarar ve seçtiğiniz geçici dosyaları temizler."
+msgstr "Scans the drivers once a week and cleans the temporary files you chose."
+
+msgid "Güvenlik yazılımı, korunuyor"
+msgstr "Security software, protected"
+
+msgid "Bu öğe korunuyor, PCMAXX onu değiştirmez."
+msgstr "This item is protected; PCMAXX does not change it."
+
+msgid "Yalnızca gerekince başlar"
+msgstr "Starts only when needed"
+
+msgid "Windows açıldıktan biraz sonra"
+msgstr "Shortly after Windows starts"
+
+msgid "Windows ile birlikte"
+msgstr "Together with Windows"
+
+msgid "Yayıncısı bilinmiyor, korunuyor"
+msgstr "Unknown publisher, protected"
+
+msgid "Windows açılınca"
+msgstr "When Windows starts"
+
+msgid "Oturum açılınca"
+msgstr "At sign-in"
+
+msgid "Belirli günlerde"
+msgstr "On certain days"
+
+msgid "Belirli haftalarda"
+msgstr "In certain weeks"
+
+msgid "Belirli zamanlarda ya da olaylarda"
+msgstr "At certain times or events"
+
+msgid "Bu hizmet artık yok."
+msgstr "This service no longer exists."
+
+msgid "Windows bu hizmeti değiştirmedi."
+msgstr "Windows did not change this service."
+
+msgid "Zamanlanmış görevler okunamadı."
+msgstr "The scheduled tasks could not be read."
+
+msgid "Windows zamanlanmış görevi değiştirmedi."
+msgstr "Windows did not change the scheduled task."
+
+msgid "Bu görev artık yok."
+msgstr "This task no longer exists."
+
+msgid "{0} geride klasör bırakmış olabilir"
+msgstr "{0} may have left folders behind"
+
+msgid "{0} klasör Geri Dönüşüm Kutusu'na taşınsın mı?"
+msgstr "Move {0} {0:folder|folders} to the Recycle Bin?"
+
+msgid "ve {0} klasör daha"
+msgstr "and {0} more {0:folder|folders}"
+
+msgid "Klasörler taşınıyor"
+msgstr "Moving folders"
+
+msgid "Geri Dönüşüm Kutusu'ndan geri alabilirsiniz."
+msgstr "You can restore them from the Recycle Bin."
+
+msgid "Klasörler taşınamadı"
+msgstr "The folders could not be moved"
+
+msgid "{0} klasör Geri Dönüşüm Kutusu'na taşındı"
+msgstr "{0} {0:folder|folders} moved to the Recycle Bin"
+
+msgid "{0} yer, kutu boşaltılınca açılır."
+msgstr "Emptying the bin will free {0}."
+
+msgid "Sürücü sürümleri her taramada saklanır. Başlamak için bir tarama yapın."
+msgstr "Driver versions are saved at every scan. Run a scan to begin."
+
+msgid "İlk kayıt {0} alındı. Bundan sonraki taramalar bununla karşılaştırılır."
+msgstr "First recorded {0}. Later scans will be compared with it."
+
+msgid "Aşağıdakiler Windows'un günlüğünden okundu."
+msgstr "The changes below were read from the Windows log."
+
+msgid "Son iki tarama arasında sürücü değişmedi ({0} ile {1})."
+msgstr "No driver changed between the last two scans ({0} and {1})."
+
+msgid "Son iki tarama arasında {2} sürücü değişti ({0} ile {1})."
+msgstr "{2} {2:driver|drivers} changed between the last two scans ({0} and {1})."
+
+msgid "Windows'un kayıtları okunuyor."
+msgstr "Reading the Windows records."
+
+msgid "Windows'un günlüğünde mavi ekran, beklenmedik kapanma ya da sürücü çökmesi yok."
+msgstr "The Windows log has no blue screens, unexpected shutdowns or driver crashes."
+
+msgid "{0} kayıt bulundu. Nedenler kesin değildir; Windows'un yazdıklarına dayanan olasılıklardır."
+msgstr "{0} {0:record|records} found. The causes are not certain; they are likelihoods based on what Windows recorded."
+
+msgid "Bellek dökümlerine bakmak için programı yönetici olarak açın."
+msgstr "To check the memory dumps, run PCMAXX as administrator."
+
+msgid "Durduruldu."
+msgstr "Stopped."
+
+msgid "Test yapılamadı."
+msgstr "The test failed."
+
+msgid "Bağlantıya adım adım bakılıyor."
+msgstr "Checking the connection step by step."
+
+msgid "Sunuculara sırayla soruluyor."
+msgstr "Asking the servers in turn."
+
+msgid "Hiçbir sunucu yanıt vermedi. Ağınız dışarıdaki DNS sunucularını engelliyor olabilir."
+msgstr "No server answered. Your network may be blocking outside DNS servers."
+
+msgid "Kullandığınız sunucu zaten en hızlısı."
+msgstr "The server you use is already the fastest."
+
+msgid "Şu an en hızlısı {0}. Değiştirmek için Windows Ayarları'nda ağınızın DNS ayarına bu adresi yazın; PCMAXX ayarı değiştirmez."
+msgstr "{0} is the fastest right now. To switch, enter its address in your network's DNS setting in Windows Settings; PCMAXX does not change it."
+
+msgid "Bağlantılar okunuyor."
+msgstr "Reading the connections."
+
+msgid "Açık bağlantı yok."
+msgstr "There are no open connections."
+
+msgid "{0} programın açık bağlantısı var. Liste o anı gösterir."
+msgstr "{0} {0:program has|programs have} open connections. The list shows that moment."
+
+msgid "donanım işlemci anakart bios bellek ram ekran seri"
+msgstr "hardware processor cpu motherboard bios memory ram display serial"
+
+msgid "internet bağlantı wifi"
+msgstr "internet connection wifi"
+
+msgid "Disk sağlığını göster"
+msgstr "Show disk health"
+
+msgid "smart sıcaklık ömür hız testi ssd"
+msgstr "smart temperature lifetime speed test ssd"
+
+msgid "DNS sunucularını karşılaştır"
+msgstr "Compare DNS servers"
+
+msgid "hız gecikme"
+msgstr "speed latency"
+
+msgid "Açık bağlantıları göster"
+msgstr "Show open connections"
+
+msgid "program adres port"
+msgstr "program address port"
+
+msgid "Çökme geçmişini göster"
+msgstr "Show the crash history"
+
+msgid "mavi ekran kapanma hata minidump"
+msgstr "blue screen shutdown error minidump"
+
+msgid "Sürücü değişikliklerini göster"
+msgstr "Show driver changes"
+
+msgid "zaman çizelgesi sürüm"
+msgstr "timeline version"
+
+msgid "Başlangıç görevlerini ve hizmetleri göster"
+msgstr "Show startup tasks and services"
+
+msgid "açılış servis zamanlanmış"
+msgstr "boot service scheduled"
+
+msgid "Değiştirmek için programı yönetici olarak açın."
+msgstr "To change them, run PCMAXX as administrator."
+
+msgid "Programların kurduğu görevler. Windows'unkiler gösterilmez. Kapattığınız görevi buradan yeniden açabilirsiniz."
+msgstr "Tasks set up by programs. The ones that belong to Windows are not shown. You can turn a task back on here."
+
+msgid "Başka yayıncıların, kendiliğinden başlayan hizmetleri. Kapattığınız hizmet çalışıyorsa durdurulmaz; bundan sonra yalnızca programı gerek duyunca başlar."
+msgstr "Services from other publishers that start by themselves. Turning one off does not stop it if it is running; from then on it starts only when its program needs it."
+
+msgid "Başka programların kurduğu görev yok."
+msgstr "No other program has set up a task."
+
+msgid "Kendiliğinden başlayan, başka yayıncılara ait hizmet yok."
+msgstr "No services from other publishers start by themselves."
+
+msgid "{0} kendiliğinden başlamasın mı?"
+msgstr "Stop {0} from starting by itself?"
+
+msgid "Donanım ve güncelleme hizmetleri kapanınca bazı özellikler çalışmayabilir. Buradan yeniden açabilirsiniz."
+msgstr "Without hardware and update services, some features may stop working. You can turn it back on here."
+
+msgid "{0} yeniden açıldı"
+msgstr "{0} was turned back on"
+
+msgid "{0} kapatıldı"
+msgstr "{0} was turned off"
+
+msgid "Zamanlanmış görev"
+msgstr "Scheduled task"
+
+msgid "Hizmet"
+msgstr "Service"
+
+msgid "Haftalık bakım ayarlanamadı"
+msgstr "Weekly maintenance could not be set up"
+
+msgid "Sistem bilgisi kopyalandı"
+msgstr "System information copied"
+
+msgid "Metinde seri numaraları da var; paylaşırken dikkat edin."
+msgstr "The text includes serial numbers; be careful when you share it."
+
+msgid "Seri numaraları metne yazılmadı."
+msgstr "Serial numbers were left out of the text."
+
+msgid "Kopyalanamadı"
+msgstr "Could not copy"
+
+msgid "Pano şu an başka bir programda. Yeniden deneyin."
+msgstr "Another program is using the clipboard. Try again."
+
+msgid "Bilgisayarınızın parçaları. Hiçbir yere gönderilmez."
+msgstr "The parts of your computer. Nothing is sent anywhere."
+
+msgid "Disklerin kendi bildirdiği sağlık değerleri."
+msgstr "Health values reported by the disks themselves."
+
+msgid "Bilgiler okunuyor."
+msgstr "Reading the information."
+
+msgid "Diskler okunuyor."
+msgstr "Reading the disks."
+
+msgid "Disk bilgisi okunamadı."
+msgstr "The disk information could not be read."
+
+msgid "Ölçülüyor. Bu sırada büyük dosya kopyalamayın."
+msgstr "Measuring. Do not copy large files meanwhile."
+
+msgid "Test bitti, geçici dosya silindi."
+msgstr "The test is done and the temporary file was deleted."
+
+msgid "Sıralı okuma"
+msgstr "Sequential read"
+
+msgid "Sıralı yazma"
+msgstr "Sequential write"
+
+msgid "Rastgele okuma, 4 KB"
+msgstr "Random read, 4 KB"
+
+msgid "sn"
+msgstr "s"
+
+msgid "Testi başlat"
+msgstr "Start test"
+
+msgid "Yerinde bırak"
+msgstr "Leave them"
+
+msgid "Seçilenleri kutuya taşı"
+msgstr "Move selected to bin"
+
+msgid "Adı bu programla aynı olan klasörler. İçinde ayarlarınız ya da kayıtlarınız olabilir; seçtikleriniz Geri Dönüşüm Kutusu'na taşınır."
+msgstr "Folders with the same name as this program. They may contain your settings or saves; the ones you select are moved to the Recycle Bin."
+
+msgid "Başlangıç"
+msgstr "Startup"
+
+msgid "Programlar"
+msgstr "Programs"
+
+msgid "Zamanlanmış görevler"
+msgstr "Scheduled tasks"
+
+msgid "Hizmetler"
+msgstr "Services"
+
+msgid "Kopyala"
+msgstr "Copy"
+
+msgid "Seri numaralarını göster"
+msgstr "Show serial numbers"
+
+msgid "Donanım"
+msgstr "Hardware"
+
+msgid "Hız testi"
+msgstr "Speed test"
+
+msgid "Windows'un kurulu olduğu diske 1 GB'lık geçici bir dosya yazar, okur ve siler. SSD ömründen 1 GB'lık yazma harcar; en az 5 GB boş yer ister."
+msgstr "Writes, reads and deletes a temporary 1 GB file on the disk Windows is installed on. It uses 1 GB of the SSD's write life and needs at least 5 GB of free space."
+
+msgid "Hız testinin ilerlemesi"
+msgstr "Speed test progress"
+
+msgid "Buradaki testler yalnızca siz başlatınca istek gönderir, hiçbir ayarı değiştirmez."
+msgstr "These tests send requests only when you start them, and they do not change any setting."
+
+msgid "Bağlantı testi"
+msgstr "Connection test"
+
+msgid "DNS karşılaştırması"
+msgstr "DNS comparison"
+
+msgid "Açık bağlantılar"
+msgstr "Open connections"
+
+msgid "Yönlendiriciye, DNS sunucunuza, 1.1.1.1 ya da 8.8.8.8 adresine ve Microsoft'un bağlantı denetimi sayfasına bakar."
+msgstr "Checks your router, your DNS server, 1.1.1.1 or 8.8.8.8, and Microsoft's connection check page."
+
+msgid "Karşılaştır"
+msgstr "Compare"
+
+msgid "Kullandığınız sunucuya ve Cloudflare, Google, Quad9, OpenDNS sunucularına beş bilinen sitenin adını sorar, yanıt sürelerini ölçer."
+msgstr "Asks the server you use, Cloudflare, Google, Quad9 and OpenDNS for five well-known sites and measures how long they take to answer."
+
+msgid "Karşılaştırmanın ilerlemesi"
+msgstr "Comparison progress"
+
+msgid "Listele"
+msgstr "List"
+
+msgid "Hangi programın hangi adrese bağlı olduğunu Windows'tan okur. Adreslere istek göndermez."
+msgstr "Reads from Windows which program is connected to which address. Sends nothing to those addresses."
+
+msgid "Yapılan işlemler, değişen sürücüler ve bilgisayarın çökmeleri."
+msgstr "What was done, which drivers changed and when the computer crashed."
+
+msgid "İşlemler"
+msgstr "Activity"
+
+msgid "Sürücü değişiklikleri"
+msgstr "Driver changes"
+
+msgid "Çökmeler"
+msgstr "Crashes"
+
+msgid "Haftada bir sürücüleri tarar ve aşağıda seçtiklerinizi temizler. Pilde, tam ekranda ve PCMAXX açıkken beklemede kalır. Sürücü kurmaz."
+msgstr "Scans the drivers once a week and cleans what you choose below. Waits while on battery, in full screen or while PCMAXX is open. Never installs drivers."
+
+msgid "Bakımda temizlenecekler"
+msgstr "What maintenance cleans"
+
+msgid "Kapalı tarayıcıların önbelleği"
+msgstr "Cache of closed browsers"
+
+msgid "en hızlı"
+msgstr "fastest"
+
+msgid "Aygıtı göster"
+msgstr "Show device"
+
+msgid "{0} sürücüsünün yerine geldi, sürüm {1}"
+msgstr "Replaced the {0} driver, version {1}"

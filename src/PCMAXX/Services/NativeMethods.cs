@@ -103,11 +103,44 @@ namespace PCMAXX
         [DllImport("kernel32.dll", SetLastError = true)]
         public static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
 
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateFileW")]
+        public static extern SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool DeviceIoControl(SafeFileHandle device, uint code, byte[] input, int inputLength, byte[] output, int outputLength, out int returned, IntPtr overlapped);
+
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "OpenSCManagerW")]
+        public static extern IntPtr OpenSCManager(string machine, string database, uint access);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "OpenServiceW")]
+        public static extern IntPtr OpenService(IntPtr manager, string name, uint access);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "ChangeServiceConfigW")]
+        public static extern bool ChangeServiceConfig(IntPtr service, uint type, uint start, uint error, string path, string group, IntPtr tag, string dependencies, string account, string password, string title);
+        [DllImport("advapi32.dll", SetLastError = true, EntryPoint = "ChangeServiceConfig2W")]
+        public static extern bool ChangeServiceConfig2(IntPtr service, uint level, ref int delayed);
+        [DllImport("advapi32.dll")]
+        public static extern bool CloseServiceHandle(IntPtr handle);
+
+        [DllImport("iphlpapi.dll")]
+        public static extern int GetExtendedTcpTable(IntPtr table, ref int size, bool sort, int family, int what, int reserved);
+        [DllImport("shell32.dll")]
+        public static extern int SHQueryUserNotificationState(out int state);
+
         [DllImport("shlwapi.dll", CharSet = CharSet.Unicode, EntryPoint = "AssocQueryStringW")]
         public static extern int AssocQueryString(uint flags, int what, string association, string extra, StringBuilder text, ref uint length);
         [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
         public static extern int SHLoadIndirectString(string source, StringBuilder text, int size, IntPtr reserved);
 
+        [DllImport("wtsapi32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "WTSQuerySessionInformationW")]
+        public static extern bool WTSQuerySessionInformation(IntPtr server, int session, int what, out IntPtr text, out int size);
+        [DllImport("wtsapi32.dll")]
+        public static extern void WTSFreeMemory(IntPtr memory);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "QueryFullProcessImageNameW")]
+        public static extern bool QueryFullProcessImageName(IntPtr process, uint flags, StringBuilder path, ref uint size);
+        [DllImport("kernel32.dll")]
+        public static extern uint SetThreadExecutionState(uint state);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        public static extern bool ShutdownBlockReasonCreate(IntPtr window, string reason);
+        [DllImport("user32.dll")]
+        public static extern bool ShutdownBlockReasonDestroy(IntPtr window);
         [DllImport("kernel32.dll")]
         public static extern int GetOEMCP();
         [DllImport("user32.dll")]

@@ -8,13 +8,14 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Xml.Linq;
-using Microsoft.Win32;
 
 namespace PCMAXX
 {
     // Kopuk cihazlar ve eski sürücü paketleri
     public partial class SystemTools
     {
+        public const int KeepDays = 30;    // Yeni değiştirilmiş bir sürücünün eskisi bu kadar gün kendiliğinden seçilmez
+
         // Windows'un kendi iç kayıtları; bağlı görünmemeleri olağandır.
         private static readonly HashSet<string> HiddenClasses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -28,14 +29,15 @@ namespace PCMAXX
             "USB", "USBDevice", "WPD", "Monitor", "Mouse", "Keyboard", "HIDClass", "DiskDrive", "CDROM", "Media", "Image", "Camera"
         };
 
-        public virtual List<CleanItem> FindCleanable()
+        // note: bakılamayan bir şey varsa nedeni, yoksa boş
+        public virtual List<CleanItem> FindCleanable(out string note)
         {
-            List<CleanItem> items = FindDisconnected();
-            items.AddRange(FindOldPackages());
-            return items;
+            List<CleanItem> packages = FindOldPackages();
+            note = packages == null ? Lang.T("Eski sürücü paketlerine bakılamadı: bu Windows sürümü paketleri ayrıntılı listelemiyor. Kopuk cihazlar denetlendi.") : "";
+            return FindDisconnected().Concat(packages ?? new List<CleanItem>()).ToList();
         }
 
-        private static List<CleanItem> FindDisconnected()
+        internal virtual List<CleanItem> FindDisconnected()
         {
             List<CleanItem> items = new List<CleanItem>();
             IntPtr set = NativeMethods.SetupDiGetClassDevs(IntPtr.Zero, null, IntPtr.Zero, NativeMethods.AllClasses);
@@ -93,14 +95,15 @@ namespace PCMAXX
         }
 
         // Aynı sürücünün daha yenisi duruyorsa ve hiçbir cihaz kullanmıyorsa paket eskidir.
-        private static List<CleanItem> FindOldPackages()
+        // Windows bu bilgiyi vermiyorsa null döner: XML çıktısını eski sürümler bilmez.
+        internal List<CleanItem> FindOldPackages()
         {
             string output;
-            Shell.Run("pnputil.exe", "/enum-drivers /format xml", out output);
+            int code = platform.Commands.Run("pnputil.exe", "/enum-drivers /format xml", Minutes(3), out output);
             int start = output.IndexOf("<PnpUtil", StringComparison.Ordinal);
-            if (start < 0) return new List<CleanItem>();    // Eski Windows sürümleri bu biçimi bilmez
+            if (code != 0 || start < 0) return null;
 
-            HashSet<string> used = PackagesInUse();
+            HashSet<string> used = platform.Machine.PackagesInUse();
             var packages = XElement.Parse(output.Substring(start)).Elements("Driver").Select(d => new
             {
                 Id = (string)d.Attribute("DriverName"),
@@ -114,23 +117,34 @@ namespace PCMAXX
             foreach (var group in packages.GroupBy(p => (p.File + "|" + p.Provider).ToUpperInvariant()))
             {
                 var ordered = group.OrderByDescending(p => PackageDate(p.Version[0])).ThenByDescending(p => PackageVersion(p.Version[1])).ToList();
+                DateTime? replaced = AddedToStore(ordered[0].Id);
+                bool recent = replaced == null || replaced > platform.Clock.Now.AddDays(-KeepDays);    // Bilinmiyorsa yeni sayılır
                 foreach (var old in ordered.Skip(1).Where(p => !used.Contains(p.Id)))
                 {
-                    long size = FileTools.FolderSize(StoreFolder(old.Id));
+                    long size = FileTools.FolderSize(platform.Machine.StoreFolder(old.Id));
                     items.Add(new CleanItem
                     {
                         IsPackage = true,
+                        Recent = recent,
                         Id = old.Id,
                         Name = old.Provider + "  " + old.File,
                         Category = "Eski paket",
                         Detail = Lang.T("Sürüm {0}, yenisi {1}", old.Version[1], ordered[0].Version[1]) + (size > 0 ? "  ·  " + Format.Bytes(size) : ""),
-                        Note = "",
+                        Note = replaced == null ? Lang.T("Yenisinin ne zaman kurulduğu bilinmiyor. Sorun çıkarsa geri dönmek için gerekebilir.")
+                            : recent ? Lang.T("Yenisi {0} tarihinde kuruldu. Sorun çıkarsa geri dönmek için gerekir.", Format.Date(replaced)) : "",
                         Size = size,
-                        Selected = true
+                        Selected = !recent
                     });
                 }
             }
             return items.OrderByDescending(i => i.Size).ToList();
+        }
+
+        // Paketin bu bilgisayara eklendiği gün; sürücünün kendi tarihi değildir.
+        private DateTime? AddedToStore(string inf)
+        {
+            string folder = platform.Machine.StoreFolder(inf);
+            return folder == null || !Directory.Exists(folder) ? (DateTime?)null : Directory.GetCreationTime(folder);
         }
 
         private static DateTime PackageDate(string text)
@@ -145,44 +159,18 @@ namespace PCMAXX
             return Version.TryParse(text, out version) ? version : new Version(0, 0);
         }
 
-        private static HashSet<string> PackagesInUse()
+        // Kaldırılamazsa nedenini anlatan bir UserException verir. Yeni değiştirilmiş bir paket, backup
+        // kapalı olsa da önce yedek klasörüne kopyalanır; kopyalanamazsa silinmez.
+        // Yeniden başlatma gerekiyorsa true döner.
+        public virtual bool Remove(CleanItem item, bool backup, string backupFolder)
         {
-            HashSet<string> used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            using (RegistryKey classes = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class"))
-                foreach (string name in classes.GetSubKeyNames())
-                    using (RegistryKey deviceClass = classes.OpenSubKey(name))
-                        foreach (string number in deviceClass.GetSubKeyNames().Where(n => n.Length == 4 && n.All(char.IsDigit)))
-                            using (RegistryKey device = deviceClass.OpenSubKey(number))
-                            {
-                                string inf = device.GetValue("InfPath") as string;
-                                if (inf != null) used.Add(inf);
-                            }
-            return used;
-        }
-
-        private static string StoreFolder(string inf)
-        {
-            StringBuilder path = new StringBuilder(520);
-            int needed;
-            string file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "INF", inf);
-            return NativeMethods.SetupGetInfDriverStoreLocation(file, IntPtr.Zero, null, path, path.Capacity, out needed)
-                ? Path.GetDirectoryName(path.ToString()) : null;
-        }
-
-        // Kaldırılamazsa nedenini anlatan bir UserException verir.
-        public virtual void Remove(CleanItem item)
-        {
-            if (!item.IsPackage)
-            {
-                uint status, problem;
-                uint instance;
-                if (NativeMethods.CM_Locate_DevNode(out instance, item.Id, 0) == 0 && NativeMethods.CM_Get_DevNode_Status(out status, out problem, instance, 0) == 0)
-                    throw new UserException(Lang.T("Cihaz bu sırada takılmış, dokunulmadı."));
-            }
+            if (!item.IsPackage && DeviceProblem(item.Id) != null) throw new UserException(Lang.T("Cihaz bu sırada takılmış, dokunulmadı."));
+            if (item.IsPackage && (backup || item.Recent)) BackupPackage(item.Id, item.Name + " " + item.Id, backupFolder);
             string output;
             // /force verilmez: paketi kullanan bir cihaz varsa Windows silmeyi reddeder.
-            int code = Shell.Run("pnputil.exe", item.IsPackage ? "/delete-driver " + item.Id : "/remove-device \"" + item.Id + "\"", out output);
-            if (code != 0 && code != 3010) throw new UserException(Lang.T("Windows izin vermedi (kod {0}).", code));
+            int code = item.IsPackage ? platform.Commands.Change("pnputil.exe", "/delete-driver " + item.Id, Minutes(5), out output) : RunDevice("/remove-device \"" + item.Id + "\"");
+            if (code != 0 && code != NeedsReboot) throw new UserException(Lang.T("Windows izin vermedi (kod {0}).", code));
+            return code == NeedsReboot;
         }
     }
 }

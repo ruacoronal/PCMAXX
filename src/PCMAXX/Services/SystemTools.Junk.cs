@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
-using Microsoft.Win32;
 
 namespace PCMAXX
 {
@@ -13,16 +12,26 @@ namespace PCMAXX
     public partial class SystemTools
     {
         private const string WindowsGroup = "Windows";
+        private const int SetupLeftoverDays = 30;
 
         // Bulunan ve boş olmayan artıklar. days: geçici dosyalar kaç günden eskiyse silinsin
-        public virtual List<JunkItem> FindJunk(int days)
+        public virtual List<JunkItem> FindJunk(int days) { return Measure(Known(days).ToList()); }
+
+        // Zamanlanmış bakım: yalnızca seçilen zararsız bölümler
+        public virtual List<JunkItem> FindSafeJunk(int days, ICollection<string> sections)
         {
-            List<JunkItem> items = Known(days).ToList();
+            return Measure(Known(days).Where(i => i.Id != "" && Settings.SafeJunk.Contains(i.Id) && sections.Contains(i.Id)).ToList());
+        }
+
+        private List<JunkItem> Measure(List<JunkItem> items)
+        {
+            if (OtherAccount) items = WithoutPersonal(items);
             foreach (JunkItem item in items)
             {
+                DateTime before = Before(item);
                 if (item.Kind == JunkKind.RecycleBin) MeasureRecycleBin(item);
                 else
-                    foreach (FileInfo file in item.Paths.SelectMany(FileTools.Expand).SelectMany(FileTools.FilesAt).Where(f => FileTools.OldEnough(f, item.MinDays)))
+                    foreach (FileInfo file in item.Paths.SelectMany(FileTools.Expand).SelectMany(FileTools.FilesAt).Where(f => FileTools.IsOlder(f, before)))
                     {
                         try { item.Size += file.Length; item.Count++; }
                         catch (IOException) { }    // Ölçerken silinmiş
@@ -36,13 +45,27 @@ namespace PCMAXX
             return items.Where(i => i.Size > 0).ToList();
         }
 
-        private static IEnumerable<JunkItem> Known(int days)
+        // Başka bir hesabın izniyle çalışırken kullanıcı klasörü o hesabınkidir; içine bakılmaz.
+        private List<JunkItem> WithoutPersonal(IEnumerable<JunkItem> items)
         {
-            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-            string common = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
-            string drive = Path.GetPathRoot(windows);
+            List<JunkItem> shared = new List<JunkItem>();
+            foreach (JunkItem item in items.Where(i => i.Kind != JunkKind.RecycleBin))
+            {
+                item.Paths = item.Paths.Where(p => !p.StartsWith(platform.Folders.Profile + "\\", StringComparison.OrdinalIgnoreCase)).ToArray();
+                if (item.Paths.Length > 0) shared.Add(item);
+            }
+            return shared;
+        }
+
+        private DateTime Before(JunkItem item)
+        {
+            return item.MinDays == 0 ? DateTime.MaxValue : platform.Clock.Now.AddDays(-item.MinDays);
+        }
+
+        private IEnumerable<JunkItem> Known(int days)
+        {
+            string local = platform.Folders.Local, roaming = platform.Folders.Roaming, windows = platform.Folders.Windows;
+            string common = platform.Folders.Common, drive = platform.Folders.Drive;
 
             var chromium = new[]
             {
@@ -67,20 +90,22 @@ namespace PCMAXX
             yield return Browser("Firefox", Lang.T("{0} çerezleri"), "cookies", "firefox", false, Lang.T("Sitelerdeki oturumlarınız kapanır."),
                 roaming + @"\Mozilla\Firefox\Profiles\*\cookies.sqlite*");
 
-            yield return new JunkItem { Group = WindowsGroup, Name = Lang.T("Geçici dosyalar"), IconName = "delete", Selected = true, MinDays = days,
+            yield return new JunkItem { Group = WindowsGroup, Id = "Gecici", Name = Lang.T("Geçici dosyalar"), IconName = "delete", Selected = true, MinDays = days,
                 Note = Lang.T("{0} günden eski olanlar", days), Paths = TempFolders().ToArray() };
             yield return new JunkItem { Group = WindowsGroup, Name = Lang.T("Güncelleme indirme artıkları"), IconName = "component", Selected = true, Kind = JunkKind.UpdateCache,
-                Note = Lang.T("Kurulmayı bekleyen güncelleme varsa yeniden indirilir."), Paths = new[] { windows + @"\SoftwareDistribution\Download" } };
+                Note = Lang.T("Kurulmayı bekleyen güncelleme varsa yeniden indirilir."), Paths = new[] { UpdateCache } };
             yield return new JunkItem { Group = WindowsGroup, Name = Lang.T("Teslim İyileştirme dosyaları"), IconName = "network", Selected = true,
                 Paths = new[] { windows + @"\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache" } };
-            yield return new JunkItem { Group = WindowsGroup, Name = Lang.T("Hata raporları"), IconName = "bug", Selected = true, Paths = new[]
+            yield return new JunkItem { Group = WindowsGroup, Id = "HataRaporu", Name = Lang.T("Hata raporları"), IconName = "bug", Selected = true, Paths = new[]
             {
                 common + @"\Microsoft\Windows\WER\ReportArchive", common + @"\Microsoft\Windows\WER\ReportQueue",
                 local + @"\Microsoft\Windows\WER\ReportArchive", local + @"\Microsoft\Windows\WER\ReportQueue", local + @"\CrashDumps"
             } };
-            yield return new JunkItem { Group = WindowsGroup, Name = Lang.T("Windows internet önbelleği"), IconName = "globe", Selected = true, Paths = new[] { local + @"\Microsoft\Windows\INetCache" } };
-            yield return new JunkItem { Group = WindowsGroup, Name = Lang.T("Sürücü kurulum artıkları"), IconName = "extension", Selected = true,
-                Note = Lang.T("Ekran kartı kurulumlarının açtığı dosyalar"), Paths = new[] { drive + @"NVIDIA\DisplayDriver", drive + "AMD" } };
+            yield return new JunkItem { Group = WindowsGroup, Id = "Internet", Name = Lang.T("Windows internet önbelleği"), IconName = "globe", Selected = true, MinDays = days,
+                // Yanındaki Content.Outlook, Content.Word ve Content.MSO klasörlerinde açık eklerin ve belgelerin kaydedilmemiş halleri durur.
+                Note = Lang.T("{0} günden eski olanlar", days), Paths = new[] { local + @"\Microsoft\Windows\INetCache\IE", local + @"\Microsoft\Windows\INetCache\Low\IE" } };
+            yield return new JunkItem { Group = WindowsGroup, Name = Lang.T("Sürücü kurulum artıkları"), IconName = "extension", Selected = true, MinDays = SetupLeftoverDays,
+                Note = Lang.T("Ekran kartı kurulumlarının {0} günden eski dosyaları", SetupLeftoverDays), Paths = new[] { drive + @"NVIDIA\DisplayDriver", drive + "AMD" } };
             yield return new JunkItem { Group = WindowsGroup, Name = Lang.T("Geri Dönüşüm Kutusu"), IconName = "recycle", Kind = JunkKind.RecycleBin, Note = Lang.T("İçindekiler kalıcı olarak silinir.") };
             yield return new JunkItem { Group = WindowsGroup, Name = Lang.T("Küçük resim önbelleği"), IconName = "image", Note = Lang.T("Resim klasörleri ilk açılışta yavaş gelir."),
                 Paths = new[] { local + @"\Microsoft\Windows\Explorer\thumbcache_*.db" } };
@@ -93,7 +118,7 @@ namespace PCMAXX
             yield return new JunkItem { Group = WindowsGroup, Name = Lang.T("Eski Windows günlükleri"), IconName = "document", MinDays = 7, Note = Lang.T("{0} günden eski olanlar", 7),
                 Paths = new[] { windows + @"\Logs\CBS", windows + @"\Logs\DISM" } };
 
-            string steam = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) + @"\Steam";
+            string steam = platform.Folders.Programs + @"\Steam";
             yield return App("Discord", "Discord", roaming + @"\discord\Cache", roaming + @"\discord\Code Cache", roaming + @"\discord\GPUCache");
             yield return App("Spotify", "Spotify", local + @"\Spotify\Browser\Cache", local + @"\Spotify\Browser\Code Cache");    // Storage klasöründe çevrimdışı şarkılar var
             yield return App("Slack", "slack", roaming + @"\Slack\Cache", roaming + @"\Slack\Code Cache", roaming + @"\Slack\GPUCache");
@@ -105,7 +130,7 @@ namespace PCMAXX
 
         private static JunkItem Browser(string name, string what, string icon, string process, bool selected, string note, params string[] paths)
         {
-            return new JunkItem { Group = Lang.T("Tarayıcılar"), Name = Lang.T(what, name), IconName = icon, Process = process, ProcessTitle = name, Selected = selected, Note = note, Paths = paths };
+            return new JunkItem { Group = Lang.T("Tarayıcılar"), Id = icon == "globe" ? "Tarayici" : "", Name = Lang.T(what, name), IconName = icon, Process = process, ProcessTitle = name, Selected = selected, Note = note, Paths = paths };
         }
 
         private static JunkItem App(string name, string process, params string[] paths)
@@ -120,20 +145,20 @@ namespace PCMAXX
             return found.Length > 0;
         }
 
-        private static IEnumerable<string> TempFolders()
+        private IEnumerable<string> TempFolders()
         {
             return new[]
             {
-                Path.GetTempPath(),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp")
-            }.Select(p => p.TrimEnd('\\')).Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists);
+                platform.Folders.Temp,
+                Path.Combine(platform.Folders.Windows, "Temp")
+            }.Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists);
         }
 
         // Açılan boyutu döndürür.
         public virtual long CleanJunk(JunkItem item)
         {
             if (item.Process != null && IsRunning(item.Process)) throw new UserException(Lang.T("{0} açık, önce onu kapatın.", item.ProcessTitle));
-            DateTime before = item.MinDays == 0 ? DateTime.MaxValue : DateTime.Now.AddDays(-item.MinDays);
+            DateTime before = Before(item);
             Func<long> delete = () => FileTools.DeleteFiles(item.Paths.SelectMany(FileTools.Expand).SelectMany(FileTools.FilesAt), before).Item2;
             switch (item.Kind)
             {
@@ -142,19 +167,9 @@ namespace PCMAXX
                     int error = NativeMethods.SHEmptyRecycleBin(IntPtr.Zero, null, quiet);
                     if (error != 0) throw new UserException(Lang.T("Geri Dönüşüm Kutusu boşaltılamadı."));
                     return item.Size;
-                case JunkKind.UpdateCache:
-                    if (RestartPending()) throw new UserException(Lang.T("Yarım kalan bir Windows güncellemesi var, önce bilgisayarı yeniden başlatın."));
-                    long freed = 0;
-                    WithStopped(new[] { "wuauserv", "bits" }, delegate { freed = delete(); });
-                    return freed;
+                case JunkKind.UpdateCache: return CleanUpdateCache(delete);
                 default: return delete();
             }
-        }
-
-        private static bool RestartPending()
-        {
-            using (RegistryKey key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"))
-                return key != null;
         }
 
         private static void MeasureRecycleBin(JunkItem item)

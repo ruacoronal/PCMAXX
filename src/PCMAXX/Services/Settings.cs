@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
 using System.Xml;
@@ -18,18 +19,23 @@ namespace PCMAXX
     {
         private const int HistoryLimit = 200;
         public static readonly int[] TempDayChoices = { 1, 3, 7, 30 };
+        // Zamanlanmış bakımın temizleyebildiği bölümler. Çerez, geçmiş ve Geri Dönüşüm Kutusu bilerek yoktur.
+        public static readonly string[] SafeJunk = { "Gecici", "Internet", "HataRaporu", "Tarayici" };
 
         public ThemeChoice Theme;
         public LanguageChoice Language;
         public string Accent;
-        public bool Animations, ScanAtStart, ShowFirmware, RestorePoint, BackupBeforeUpdate;
+        public bool Animations, ScanAtStart, ShowFirmware, RestorePoint, BackupBeforeUpdate, CheckVersion;
         public ScanSchedule Schedule;
+        public bool Maintenance;                                                  // Haftalık bakım
+        public readonly HashSet<string> MaintenanceJunk = new HashSet<string>();  // Boşsa bakım yalnızca tarar
         public int TempDays;
         public string BackupFolder;
         public DateTime? LastScan;
         public readonly List<SkippedUpdate> Skipped = new List<SkippedUpdate>();
         public readonly List<HistoryEntry> History = new List<HistoryEntry>();
         private readonly string path;    // null: kaydedilmez
+        private bool unreadable;         // Dosya var ama okunamadı: üzerine yazılırsa kullanıcının ayarları silinirdi
 
         public Settings(string path)
         {
@@ -49,7 +55,8 @@ namespace PCMAXX
             Language = LanguageChoice.Windows;
             Accent = PCMAXX.Theme.Accents[0].Id;
             Animations = ScanAtStart = ShowFirmware = RestorePoint = true;
-            BackupBeforeUpdate = false;
+            BackupBeforeUpdate = CheckVersion = Maintenance = false;
+            MaintenanceJunk.Clear();
             TempDays = 3;
             BackupFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Lang.T("Sürücü Yedekleri"));
         }
@@ -60,14 +67,15 @@ namespace PCMAXX
             string old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SurucuGuncelleyici", "ayarlar.xml");
             if (File.Exists(DefaultPath) || !File.Exists(old)) return Load(DefaultPath);
             Settings settings = Load(old, DefaultPath);
-            settings.Save();
+            if (settings.unreadable || !settings.Save()) return settings;
             if (settings.Schedule == ScanSchedule.Off) return settings;
             try { new SystemTools().SetSchedule(settings.Schedule, Program.Location); }    // Görev eski programı açmasın
             catch (UserException) { }    // Eski görev kalır, ayarlar sayfasından yinelenebilir
             return settings;
         }
 
-        // Dosya yoksa ya da bozuksa varsayılanlarla açılır.
+        // Dosya yoksa ya da bozuksa varsayılanlarla açılır; bozuk dosyanın bir kopyası yanında kalır.
+        // Başka bir program dosyayı kilitlemişse varsayılanlar yalnızca bu açılışta geçerlidir, kaydedilmez.
         public static Settings Load(string path)
         {
             return Load(path, path);
@@ -76,19 +84,31 @@ namespace PCMAXX
         private static Settings Load(string path, string target)
         {
             Settings settings = new Settings(target);
-            XElement root;
-            try
+            XElement root = null;
+            for (int attempt = 0; root == null; attempt++)
             {
-                if (!File.Exists(path)) return settings;
-                root = XElement.Load(path);
+                try
+                {
+                    if (!File.Exists(path)) return settings;
+                    root = XElement.Load(path);
+                }
+                catch (XmlException)
+                {
+                    try { File.Copy(path, path + ".bozuk", true); }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                    return settings;
+                }
+                catch (IOException) { if (attempt == 5) { settings.unreadable = true; return settings; } }
+                catch (UnauthorizedAccessException) { settings.unreadable = true; return settings; }
+                if (root == null) Thread.Sleep(100);    // Virüs tarayıcısı ya da eşitleme programı birazdan bırakır
             }
-            catch (XmlException) { return settings; }
-            catch (IOException) { return settings; }
-            catch (UnauthorizedAccessException) { return settings; }
 
             settings.Theme = Choice(root, "Tema", settings.Theme);
             settings.Language = Choice(root, "Dil", settings.Language);
             settings.Schedule = Choice(root, "OtomatikTarama", settings.Schedule);
+            settings.Maintenance = Flag(root, "HaftalikBakim", settings.Maintenance);
+            settings.MaintenanceJunk.UnionWith(((string)root.Element("BakimTemizligi") ?? "").Split(' ').Where(SafeJunk.Contains));
             string accent = (string)root.Element("Renk");
             if (PCMAXX.Theme.Accents.Any(a => a.Id == accent)) settings.Accent = accent;
             settings.Animations = Flag(root, "Animasyon", settings.Animations);
@@ -96,6 +116,7 @@ namespace PCMAXX
             settings.ShowFirmware = Flag(root, "AygitYazilimi", settings.ShowFirmware);
             settings.RestorePoint = Flag(root, "GeriYuklemeNoktasi", settings.RestorePoint);
             settings.BackupBeforeUpdate = Flag(root, "OnceYedekle", settings.BackupBeforeUpdate);
+            settings.CheckVersion = Flag(root, "SurumDenetimi", settings.CheckVersion);
             int days;
             if (int.TryParse((string)root.Element("GeciciGun"), out days) && TempDayChoices.Contains(days)) settings.TempDays = days;
             string folder = (string)root.Element("YedekKlasoru");
@@ -118,15 +139,103 @@ namespace PCMAXX
             return settings;
         }
 
+        // Dosyayı yeniden okur, yalnızca verilen değişikliği yapar ve kaydeder. Uzun süren bir işin başında
+        // okunan ayarları sonunda kaydetmek, kullanıcının bu arada değiştirdiklerini silerdi.
+        public static bool Change(string path, Action<Settings> change)
+        {
+            using (FileStream gate = Lock(path))
+            {
+                if (gate == null) return false;
+                Settings fresh = Load(path);
+                change(fresh);
+                return fresh.Write();
+            }
+        }
+
         // Kaydedilemezse false döner.
         public bool Save()
         {
             if (path == null) return true;
+            using (FileStream gate = Lock(path)) return gate != null && Write();
+        }
+
+        // Pencere ile arka plandaki tarama aynı anda yazmasın. Yönetici izinli ve izinsiz iki kopya
+        // birbirinin Mutex'ini açamadığı için kilit bir dosyadır. Alınamazsa null döner.
+        internal static FileStream Lock(string path)
+        {
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    return new FileStream(path + ".kilit", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }    // Silinmekte olan kilit dosyası da bu hatayı verir
+                Thread.Sleep(50);
+            }
+            return null;
+        }
+
+        // ------------------------------------------ Yarıda kalan işlem
+
+        // İş sürerken yanında adı yazan bir dosya durur. Program ya da bilgisayar kapanırsa dosya kalır.
+        public void BeginWork(string title) { WriteMark(title); }
+        public void EndWork() { WriteMark(null); }
+
+        // Önceki açılışta yarıda kalan işlemin adı; yoksa null
+        public string TakeInterrupted()
+        {
+            try
+            {
+                if (path == null || !File.Exists(path + ".islem")) return null;
+                string title = File.ReadAllText(path + ".islem").Trim();
+                File.Delete(path + ".islem");
+                return title == "" ? null : title;
+            }
+            catch (IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
+        }
+
+        private void WriteMark(string title)
+        {
+            if (path == null) return;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                if (title != null) File.WriteAllText(path + ".islem", title);
+                else File.Delete(path + ".islem");
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        // Programla birlikte ayarlar da silinsin istenirse. Yalnızca programın kendi dosyaları silinir.
+        public void Delete()
+        {
+            if (path == null) return;
+            unreadable = true;    // Bundan sonraki bir kayıt dosyayı geri getirmesin
+            string journal = Journal.Path;
+            Journal.Path = null;
+            string folder = Path.GetDirectoryName(path);
+            try
+            {
+                foreach (string file in new[] { path, path + ".yeni", path + ".bozuk", path + ".islem", Path.Combine(folder, WindowsCommands.MemoryName),
+                    Path.Combine(folder, DriverLog.FileName), Path.Combine(folder, DriverLog.FileName + ".yeni"), Path.Combine(folder, DriverLog.FileName + ".bozuk"), Path.Combine(folder, SpeedTest.FileName), journal, journal + ".eski" }.Where(f => !string.IsNullOrEmpty(f) && File.Exists(f))) File.Delete(file);
+                if (Directory.Exists(folder) && Directory.GetFileSystemEntries(folder).Length == 0) Directory.Delete(folder);
+            }
+            catch (IOException e) { throw new UserException(Lang.T("Ayarlar silinemedi.") + " " + e.Message); }
+            catch (UnauthorizedAccessException e) { throw new UserException(Lang.T("Ayarlar silinemedi.") + " " + e.Message); }
+        }
+
+        private bool Write()
+        {
+            if (unreadable) return false;
             XElement root = new XElement("Ayarlar",
                 new XElement("Tema", Theme), new XElement("Dil", Language), new XElement("Renk", Accent), new XElement("Animasyon", Animations),
-                new XElement("AcilistaTara", ScanAtStart), new XElement("OtomatikTarama", Schedule), new XElement("AygitYazilimi", ShowFirmware),
+                new XElement("AcilistaTara", ScanAtStart), new XElement("OtomatikTarama", Schedule), new XElement("HaftalikBakim", Maintenance), new XElement("BakimTemizligi", string.Join(" ", MaintenanceJunk)), new XElement("AygitYazilimi", ShowFirmware),
                 new XElement("GeriYuklemeNoktasi", RestorePoint), new XElement("OnceYedekle", BackupBeforeUpdate), new XElement("YedekKlasoru", BackupFolder),
-                new XElement("GeciciGun", TempDays), LastScan == null ? null : new XElement("SonTarama", Write(LastScan.Value)),
+                new XElement("GeciciGun", TempDays), new XElement("SurumDenetimi", CheckVersion), LastScan == null ? null : new XElement("SonTarama", Write(LastScan.Value)),
                 Skipped.Select(s => new XElement("Atlanan", new XAttribute("Anahtar", s.Key), new XAttribute("Ad", s.Name), new XAttribute("Surum", s.Version))),
                 History.Select(h => new XElement("Islem", new XAttribute("Tarih", Write(h.Date)), new XAttribute("Ikon", h.IconName), new XAttribute("Hata", h.Failed ? "1" : "0"),
                     new XAttribute("Baslik", Clean(h.Title)), new XAttribute("Ayrinti", Clean(h.Detail)))));
@@ -152,15 +261,24 @@ namespace PCMAXX
 
         public bool IsSkipped(UpdateItem item)
         {
-            return Skipped.Any(s => s.Key == item.Key);
+            return Skipped.Any(s => s.Key == item.Key || (item.DeviceId != null && s.Key == DeviceKey(item.DeviceId, item.NewVersion)));
         }
+
+        // Geri alınan bir sürüm aynı cihaza yeniden önerilmez. Ayarlar sayfasından geri getirilebilir.
+        public void SkipVersion(string deviceId, string name, string version)
+        {
+            string key = DeviceKey(deviceId, version);
+            if (Skipped.All(s => s.Key != key)) Skipped.Add(new SkippedUpdate { Key = key, Name = name, Version = version });
+        }
+
+        private static string DeviceKey(string deviceId, string version) { return "CIHAZ|" + deviceId.ToUpperInvariant() + "|" + version; }
 
         private static bool IsFolderPath(string value)
         {
             return !string.IsNullOrWhiteSpace(value) && value.IndexOfAny(Path.GetInvalidPathChars()) < 0 && Path.IsPathRooted(value);
         }
 
-        private static string Clean(string text)    // XML'de yeri olmayan denetim karakterleri
+        internal static string Clean(string text)    // XML'de yeri olmayan denetim karakterleri
         {
             return new string((text ?? "").Where(XmlConvert.IsXmlChar).ToArray());
         }

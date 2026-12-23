@@ -30,6 +30,9 @@ namespace PCMAXX
                 sort.Checked += delegate { appSort = current.Name.Substring("AppSort_".Length); FilterApps(); };
             }
             OnRowClick<InstalledApp>(AppList, async (app, button) => await Uninstall(app));
+            LeftoverClose.Click += delegate { LeftoverPanel.Visibility = Visibility.Collapsed; };
+            LeftoverButton.Click += async delegate { await RecycleLeftovers(); };
+            OnRowClick<Leftover>(LeftoverList, (folder, button) => Start("..\\explorer.exe", "\"" + folder.Path + "\""));
             // Kaldırıcı işini bitirip bu pencereye dönülünce liste kendiliğinden yenilenir.
             Activated += async delegate { if (leaving != null && !uninstalling) await CheckUninstalled(); };
         }
@@ -111,11 +114,58 @@ namespace PCMAXX
             ShowNotice("check", Lang.T("{0} kaldırıldı", app.Name), app.Size > 0 ? Lang.T("Yaklaşık {0} yer açıldı.", app.SizeText) : Lang.T("Program listeden çıktı."));
             AddHistory("apps", Lang.T("{0} kaldırıldı", app.Name), app.Detail, false);
             await ReadApps();
+            await ShowLeftovers(app);
             return true;
+        }
+
+        private List<Leftover> leftovers = new List<Leftover>();
+
+        private async Task ShowLeftovers(InstalledApp app)
+        {
+            List<Leftover> found;
+            List<InstalledApp> installed = apps.ToList();
+            if (installed.Count == 0) return;    // Liste okunamadıysa klasörü başka bir programın kullanıp kullanmadığı bilinemez
+            try { found = await Task.Run(() => tools.FindLeftovers(app, installed)); }
+            catch (Exception e) { Journal.Write("Kalan klasörler", e); return; }
+            ShowLeftoverList(found, Lang.T("{0} geride klasör bırakmış olabilir", app.Name));
+        }
+
+        private void ShowLeftoverList(List<Leftover> found, string title)
+        {
+            leftovers = found;
+            foreach (Leftover folder in found) folder.PropertyChanged += delegate { UpdateAppControls(); };
+            LeftoverList.ItemsSource = found;
+            LeftoverTitle.Text = title;
+            LeftoverPanel.Visibility = found.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            if (found.Count > 0) Motion.Enter(LeftoverPanel);
+            UpdateAppControls();
+        }
+
+        private async Task RecycleLeftovers()
+        {
+            List<Leftover> chosen = leftovers.Where(f => f.Selected).ToList();
+            if (busy || chosen.Count == 0) return;
+            dialogClip = "clean";
+            if (!await Confirm(Lang.T("{0} klasör Geri Dönüşüm Kutusu'na taşınsın mı?", chosen.Count), string.Join("\n", chosen.Take(6).Select(f => f.Path)) + (chosen.Count > 6 ? "\n" + Lang.T("ve {0} klasör daha", chosen.Count - 6) : ""), Lang.T("Taşı"))) return;
+            List<Leftover> moved = new List<Leftover>();
+            await RunTask(Lang.T("Klasörler taşınıyor"), Lang.T("Geri Dönüşüm Kutusu'ndan geri alabilirsiniz."), Lang.T("Klasörler taşınamadı"), () =>
+            {
+                string error = null;
+                foreach (Leftover folder in chosen)
+                {
+                    try { tools.RecycleLeftover(folder); moved.Add(folder); }
+                    catch (Exception e) { error = folder.Path + ": " + e.Message; }    // Taşınanlar yine de sayılır
+                }
+                if (moved.Count == 0) throw new UserException(error);
+                return Tuple.Create(Lang.T("{0} klasör Geri Dönüşüm Kutusu'na taşındı", moved.Count), error ?? Lang.T("{0} yer, kutu boşaltılınca açılır.", Format.Bytes(moved.Sum(f => f.Size))), false);
+            }, "recycle");
+            ShowLeftoverList(leftovers.Except(moved).ToList(), LeftoverTitle.Text);
         }
 
         private void UpdateAppControls()
         {
+            LeftoverButton.IsEnabled = !busy && leftovers.Any(f => f.Selected);
+            LeftoverList.IsEnabled = !busy;
             AppRefresh.IsEnabled = !readingApps && !uninstalling;
             AppList.IsEnabled = !busy && !readingApps && !uninstalling;
         }

@@ -27,7 +27,7 @@ namespace PCMAXX.Tests
         {
             string prefix = theme == ThemeChoice.Dark ? "koyu-" : "";
             FakeTools tools = new FakeTools { Pace = 40 };
-            using (TestWindow window = new TestWindow(new FakeEngine { AllGood = true, Pace = 40 }, tools, new Settings(null) { Theme = theme }, true, true))
+            using (TestWindow window = new TestWindow(new FakeEngine { AllGood = true, Pace = 40 }, tools, new Settings(null) { Theme = theme, BackupFolder = Lang.IsEnglish ? @"D:\Driver Backups" : @"D:\Sürücü Yedekleri" }, true, true))
             {
                 await window.Idle();
                 window.Click("FullButton");
@@ -45,15 +45,83 @@ namespace PCMAXX.Tests
                     await Task.Delay(page == "Performance" ? 9000 : 1200);
                     Shot(window, prefix + page.ToLowerInvariant());
                 }
+                window.Select("NavSystem");
+                await Task.Delay(1200);
+                Shot(window, prefix + "sistem");
+                window.Select("TabDisks");
+                window.Click("SpeedButton");
+                await window.Until(() => window.Shows("SpeedResults"), "hız testi bitmedi");
+                await Task.Delay(700);
+                Shot(window, prefix + "diskler");
+                window.Select("NavNetwork");
+                window.Click("TestButton");
+                await window.Until(() => window.Count("TestList") == 4 && window.Enabled("DnsButton"), "bağlantı testi bitmedi");
+                await Task.Delay(700);
+                Shot(window, prefix + "ag-test");
+                window.Select("TabDns");
+                tools.Fake.Network.Dns = server => server == "1.1.1.1" ? 8.4 : server == "8.8.8.8" ? 14.2 : server == "9.9.9.9" ? 21 : server == "208.67.222.222" ? 38.5 : 26;
+                window.Click("DnsButton");
+                await window.Until(() => window.Count("DnsList") == 5, "karşılaştırma bitmedi");
+                await Task.Delay(700);
+                Shot(window, prefix + "ag-dns");
+                window.Select("TabConnections");
+                window.Click("ConnectionButton");
+                await window.Until(() => window.Count("ConnectionList") == 2, "bağlantılar gelmedi");
+                await Task.Delay(700);
+                Shot(window, prefix + "ag-baglantilar");
+                window.Select("NavHistory");
+                foreach (string tab in new[] { "TabTimeline", "TabCrashes" })
+                {
+                    window.Select(tab);
+                    await Task.Delay(1000);
+                    Shot(window, prefix + tab.ToLowerInvariant());
+                }
+                window.Select("NavPerformance");
+                foreach (string tab in new[] { "TabStartTasks", "TabStartServices" })
+                {
+                    window.Select(tab);
+                    await Task.Delay(700);
+                    window.Find<FrameworkElement>("StartupList").BringIntoView();
+                    await Task.Delay(300);
+                    Shot(window, prefix + tab.ToLowerInvariant());
+                }
+                window.Select("NavSettings");
+                window.Toggle("MaintenanceSwitch");
+                window.Find<FrameworkElement>("MaintenanceChoices").BringIntoView();
+                await Task.Delay(500);
+                Shot(window, prefix + "ayarlar-bakim");
                 window.Find<FrameworkElement>("InstallPanel").BringIntoView();
                 await Task.Delay(300);
                 Shot(window, prefix + "ayarlar-kurulum");
+                window.Find<FrameworkElement>("VersionButton").BringIntoView();
+                await Task.Delay(300);
+                Shot(window, prefix + "ayarlar-hakkinda");
+                window.Select("NavCleaner");
+                window.Select("TabDevices");
+                await Task.Delay(1000);
+                Shot(window, prefix + "eski-suruculer");
+                foreach (UpdateItem update in window.Updates) update.Selected = true;
+                window.Select("NavUpdates");
+                window.Click("UpdateButton");
+                await Task.Delay(900);
+                Shot(window, prefix + "onay");
+                window.Click("DialogCancel");
+                await window.Idle();
                 window.Select("NavApps");
                 window.Select("TabDefaults");
                 await window.Until(() => window.Count("DefaultList") > 0, "varsayılanlar gelmedi");
                 TestWindow.Press(window.Row("DefaultList", 1, "ChangeButton"));
                 await Task.Delay(1000);
                 Shot(window, prefix + "varsayilanlar");
+                window.Select("TabPrograms");
+                tools.Leftovers = new System.Collections.Generic.List<Leftover> { new Leftover { Path = @"C:\Program Files\Blender Foundation\Blender", Size = 48000000, Selected = true }, new Leftover { Path = @"C:\Users\ornek\AppData\Roaming\Blender", Size = 2100000 } };
+                TestWindow.Press(window.Row("AppList", 0));
+                await Task.Delay(500);
+                window.Click("DialogOk");
+                await window.Until(() => window.Shows("LeftoverPanel"), "kalanlar gelmedi");
+                await window.Idle();
+                await Task.Delay(1500);
+                Shot(window, prefix + "kalanlar");
                 await SaveSetup(prefix, theme);
                 window.Select("NavCleaner");
                 window.Select("TabDuplicates");
@@ -82,9 +150,10 @@ namespace PCMAXX.Tests
                 window.Window.Width = window.Window.MinWidth;
                 window.Window.Height = window.Window.MinHeight;
                 window.Find<UIElement>("Palette").Visibility = Visibility.Collapsed;
-                foreach (string page in new[] { "Home", "Cleaner", "Apps", "Disk", "Performance" })
+                foreach (string page in new[] { "Home", "Cleaner", "Backup", "Settings", "Apps", "Disk", "Performance", "System", "Network", "History" })
                 {
                     window.Select("Nav" + page);
+                    if (page == "Settings") window.Find<FrameworkElement>("VersionButton").BringIntoView();
                     await Task.Delay(1000);
                     Shot(window, prefix + "kucuk-" + page.ToLowerInvariant());
                 }

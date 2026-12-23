@@ -70,8 +70,34 @@ namespace PCMAXX.Tests
             window.IsRunning = () => false;
             TestWindow.Press(window.MainButton);
             await Until(() => window.TitleText.Text == "PCMAXX kaldırıldı", "kaldırılmadı");
-            Check.Sequence(tools.Calls, "zamanla Off", "pcmaxx kaldır");
+            Check.Sequence(tools.Calls, "zamanla Off", "bakım False", "pcmaxx kaldır");
             window.Close();
+        }
+
+        [Test]
+        public static async Task Another_accounts_settings_are_not_claimed_to_be_deleted()
+        {
+            using (TestFolder folder = new TestFolder())
+            {
+                Settings settings = Settings.Load(folder.At("ayarlar.xml"));
+                settings.Animations = false;
+                settings.Save();
+                FakeTools tools = new FakeTools { Installed = new InstallState { Path = "x", Version = "6.0" } };
+                tools.Fake.Machine.Account = AccountMatch.Other;
+                SetupWindow window = Open(tools, true, settings);
+                Check.That(!window.DeleteSettingsCheck.IsEnabled && ((string)window.DeleteSettingsCheck.Content).Contains("başka bir hesap"), "nedeni yazar");
+                Check.Throws<UserException>(() => tools.RemoveProgram(settings, true));
+                tools.ProgramOpen = true;
+                TestWindow.Press(window.MainButton);
+                await Until(() => window.ErrorText.IsVisible, "başka oturumdaki kopya söylenmedi");
+                Check.That(!window.DeleteSettingsCheck.IsEnabled && tools.Calls.Count == 0, "kapalı kalır, hiçbir şeye dokunulmaz");
+                tools.ProgramOpen = false;
+                TestWindow.Press(window.MainButton);
+                await Until(() => window.TitleText.Text == "PCMAXX kaldırıldı", "kaldırılmadı");
+                Check.That(System.IO.File.Exists(folder.At("ayarlar.xml")) && !window.BodyText.Text.Contains("silindi"), "silindi denmez");
+                Check.Sequence(tools.Fake.Machine.Awake, "uyanık: PCMAXX kaldırılıyor", "serbest", "uyanık: PCMAXX kaldırılıyor", "serbest");
+                window.Close();
+            }
         }
 
         [Test]
@@ -92,7 +118,7 @@ namespace PCMAXX.Tests
                 await window.Until(() => window.Tools.Calls.Contains("masaüstü False"), "kısayol değişmedi");
                 window.Click("RemoveButton");
                 await window.Until(() => closed, "kaldırılınca kapanmadı");
-                Check.Sequence(window.Tools.Calls, "kur True", "masaüstü False", "zamanla Off", "pcmaxx kaldır");
+                Check.Sequence(window.Tools.Calls, "kur True", "masaüstü False", "zamanla Off", "bakım False", "pcmaxx kaldır");
             }
         }
 

@@ -44,7 +44,7 @@ namespace PCMAXX
                 try
                 {
                     // Eski tarihli ama yeni çıkarılmış dosyalar oluşturulma zamanından anlaşılır.
-                    if (file.LastWriteTime >= before || file.CreationTime >= before) continue;
+                    if (!IsOlder(file, before)) continue;
                     long length = file.Length;
                     file.Delete();
                     count++;
@@ -61,10 +61,9 @@ namespace PCMAXX
             return folder == null ? 0 : Files(folder).Sum(f => f.Length);
         }
 
-        public static bool OldEnough(FileInfo file, int days)
+        public static bool IsOlder(FileInfo file, DateTime before)
         {
-            DateTime before = DateTime.Now.AddDays(-days);
-            return days == 0 || (file.LastWriteTime < before && file.CreationTime < before);
+            return file.LastWriteTime < before && file.CreationTime < before;
         }
 
         // * içeren bir yolu var olan yollara çevirir. Bağlantı klasörleri izlenmez;

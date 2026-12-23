@@ -33,10 +33,17 @@ namespace PCMAXX
             InstallTitle.Text = RunsInstalled ? Lang.T("Bu bilgisayarda kurulu") : installed == null ? Lang.T("Kurulmadan çalışıyor")
                 : Lang.T("Kurulu sürüm {0}, bu kopya {1}", installed.Version, Program.Version);
             InstallText.Text = installed != null ? installed.Path : Lang.T("Kurarsanız Başlat menüsüne ve Windows'un program listesine eklenir.");
-            InstallButton.Content = installed == null ? Lang.T("Bilgisayara kur") : Lang.T("Bu sürümü kur");
+            InstallButton.Content = installed == null ? Lang.T("Bilgisayara kur") : InstallLabel(installed);
             InstallButton.Visibility = RunsInstalled ? Visibility.Collapsed : Visibility.Visible;
             RemoveButton.Visibility = DesktopRow.Visibility = installed == null ? Visibility.Collapsed : Visibility.Visible;
             DesktopSwitch.IsChecked = installed != null && installed.DesktopShortcut;
+        }
+
+        // Kurulu sürüme göre: güncelleme, onarma ya da eskisine dönme
+        internal static string InstallLabel(InstallState installed)
+        {
+            int order = SystemTools.CompareVersions(Program.Version, installed.Version);
+            return order > 0 ? Lang.T("Güncelle") : order == 0 ? Lang.T("Yeniden kur") : Lang.T("Eski sürüme dön");
         }
 
         private void UpdateSetupControls()
@@ -64,7 +71,7 @@ namespace PCMAXX
             bool closes = RunsInstalled, removed = false;
             await RunTask(Lang.T("PCMAXX kaldırılıyor"), Lang.T("Bekleyin"), Lang.T("PCMAXX kaldırılamadı"), delegate
             {
-                tools.RemoveProgram(settings);
+                tools.RemoveProgram(settings, false);
                 removed = true;
                 return Tuple.Create(Lang.T("PCMAXX kaldırıldı"), Lang.T("Yeniden kurarsanız ayarlarınız yerinde olur."), false);
             }, null);

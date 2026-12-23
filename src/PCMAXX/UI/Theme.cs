@@ -26,6 +26,7 @@ namespace PCMAXX
         };
 
         public static bool Dark { get; private set; }
+        public static bool HighContrast { get; private set; }    // Windows'un karşıt renkleri kullanılıyor
         public static Accent Current { get; private set; }
         public static Color Back { get { return Parse(Dark ? "#0E1524" : "#F7F9FE"); } }
         public static Color Groove { get { return Parse(Dark ? "#24FFFFFF" : "#1C1F3F77"); } }
@@ -45,7 +46,8 @@ namespace PCMAXX
 
         public static void Apply(ResourceDictionary resources, Settings settings)
         {
-            Dark = settings.Theme == ThemeChoice.Dark || (settings.Theme == ThemeChoice.Windows && WindowsIsDark());
+            HighContrast = SystemParameters.HighContrast;
+            Dark = HighContrast ? IsDark(SystemColors.WindowColor) : settings.Theme == ThemeChoice.Dark || (settings.Theme == ThemeChoice.Windows && WindowsIsDark());
             Current = Accents.First(a => a.Id == settings.Accent);
 
             for (int i = 0; i < Brushes.GetLength(0); i++)
@@ -57,11 +59,29 @@ namespace PCMAXX
             resources["AccentText"] = Frozen(new SolidColorBrush(Dark ? Mix(Current.Light, Colors.White, 0.4) : Current.Strong));
             resources["AccentSoft"] = Frozen(new SolidColorBrush(Color.FromArgb((byte)(Dark ? 0x40 : 0x1F), Current.Light.R, Current.Light.G, Current.Light.B)));
             resources["BlueFill"] = Frozen(new LinearGradientBrush(Current.Strong, Current.Deep, new Point(0, 0), new Point(1, 1)));
+            resources["OnBlue"] = System.Windows.Media.Brushes.White;    // Ana rengin üstündeki yazı
             Color clear = Back;
             clear.A = 0;    // Saydam beyaz kullanılsa koyu temada geçişler grileşirdi
             resources["Clear"] = clear;
             resources["Shadow"] = Frozen(new DropShadowEffect { Color = Dark ? Colors.Black : Parse("#1F3F77"), Opacity = Dark ? 0.45 : 0.16, BlurRadius = 28, ShadowDepth = 8, Direction = 270 });
+            if (HighContrast) ApplyContrast(resources);
         }
+
+        // Karşıtlık temasında cam ve geçiş yerine kullanıcının Windows'ta seçtiği düz renkler kullanılır.
+        internal static void ApplyContrast(ResourceDictionary resources)
+        {
+            foreach (string name in new[] { "Ink", "Muted", "NoteText", "BadText", "GoodText", "Light", "Line", "Edge", "FieldEdge", "BoxEdge", "Knob", "Scroll", "DialEdge" }) resources[name] = SystemColors.WindowTextBrush;
+            foreach (string name in new[] { "Base", "Card", "CardHover", "Field", "Surface", "UnderFill", "DialOuter", "DialBase", "DialInner", "Veil", "GrooveFill", "Tile" }) resources[name] = SystemColors.WindowBrush;
+            foreach (string name in new[] { "Blue", "BlueFill", "AccentText", "ScrollHover" }) resources[name] = SystemColors.HotTrackBrush;
+            foreach (string name in new[] { "NavHover", "NavOn", "AccentSoft", "CaptionHover" })
+            {
+                Color color = SystemColors.HotTrackColor;
+                resources[name] = Frozen(new SolidColorBrush(Color.FromArgb(0x40, color.R, color.G, color.B)));
+            }
+            resources["OnBlue"] = SystemColors.WindowBrush;
+        }
+
+        private static bool IsDark(Color color) { return color.R * 0.3 + color.G * 0.6 + color.B * 0.1 < 128; }
 
         // Camın ardındaki renk: ana rengin zemine yedirilmiş hali
         public static Color Tint(Color color)

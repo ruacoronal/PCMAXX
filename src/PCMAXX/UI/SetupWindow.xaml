@@ -35,6 +35,7 @@
           <TextBlock x:Name="BodyText" Foreground="{DynamicResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0"/>
           <TextBlock x:Name="ErrorText" Foreground="{DynamicResource BadText}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive"/>
           <CheckBox x:Name="DesktopCheck" Content="{l:T 'Masaüstüne kısayol koy'}" IsChecked="True" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+          <CheckBox x:Name="DeleteSettingsCheck" Content="{l:T 'Ayarlarımı ve geçmişi de sil'}" HorizontalAlignment="Center" Margin="0,18,0,0" Visibility="Collapsed"/>
           <ProgressBar x:Name="Bar" IsIndeterminate="True" Width="260" Margin="0,20,0,0" Visibility="Collapsed"/>
         </StackPanel>
       </DockPanel>

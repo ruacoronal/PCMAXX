@@ -80,12 +80,101 @@ namespace PCMAXX.Tests
         }
 
         [Test(Machine = true)]
+        public static void The_machine_state_can_be_read()
+        {
+            WindowsMachine machine = new WindowsMachine();
+            Print("yapı " + machine.Build + ", yeniden başlatma " + machine.RestartPending + ", pil " + machine.OnBattery + ", hesap " + machine.Account + ", kullanılan paket " + machine.PackagesInUse().Count);
+            Check.That(machine.Build >= 10240 && machine.PackagesInUse().Count > 0, "Windows okunamadı");
+            Check.That(machine.Account != AccountMatch.Unknown, "oturumu açan hesap okunamadı");
+            Check.Equal((uint?)0, machine.DeviceProblem(@"HTREE\ROOT\0"));
+            Check.Equal((uint?)null, machine.DeviceProblem(@"USB\YOK\1"));
+            WindowsServices services = new WindowsServices();
+            Check.That(services.IsRunning("AudioEndpointBuilder") && !services.IsStopped("AudioEndpointBuilder") && services.RunningDependents("AudioEndpointBuilder").Count > 0, "hizmet durumu okunamadı");
+        }
+
+        // Görev kurulmaz: Windows'a yalnızca tanımın geçerli olup olmadığı sorulur.
+        [Test(Machine = true)]
+        public static void Windows_accepts_the_task_definition()
+        {
+            WindowsTasks tasks = new WindowsTasks();
+            tasks.Validate("PCMAXX.Tests", SystemTools.TaskXml(ScanSchedule.Daily, @"C:\Program Files\PCMAXX\PCMAXX.exe", DateTime.Today));
+            tasks.Validate("PCMAXX.Tests", SystemTools.TaskXml(ScanSchedule.Weekly, @"C:\Program Files\PCMAXX\PCMAXX.exe", DateTime.Today, true));
+            Check.Throws<UserException>(() => tasks.Validate("PCMAXX.Tests", "<Task/>"));
+            tasks.Delete("PCMAXX.Tests " + Guid.NewGuid());    // Olmayan görev hata vermez
+        }
+
+        [Test(Machine = true)]
+        public static async Task System_and_disk_information_can_be_read()
+        {
+            Stopwatch time = Stopwatch.StartNew();
+            List<InfoSection> info = await Task.Run(() => new SystemTools().ReadSystemInfo());
+            Print(string.Join(", ", info.Select(s => s.Title + " " + s.Fields.Count)) + ", " + time.ElapsedMilliseconds + " ms");
+            Check.That(info.Count(s => s.Fields.All(f => f.Value != "Okunamadı")) >= 7, "sistem bilgisi okunamadı");
+            time.Restart();
+            foreach (DiskDetail disk in await Task.Run(() => new SystemTools().ReadDiskDetails()))
+                Print(disk.Detail + ": " + disk.StateText + ", " + string.Join(", ", disk.Fields.Take(3).Select(f => f.Name + " " + f.Value)) + " " + disk.Note);
+            Print("diskler " + time.ElapsedMilliseconds + " ms");
+        }
+
+        // Çizelge gerçek sürücülerle, ama testin kendi klasörüne yazılır.
+        [Test(Machine = true)]
+        public static async Task Crashes_and_driver_changes_can_be_read()
+        {
+            bool dumps = false;
+            Stopwatch time = Stopwatch.StartNew();
+            List<CrashItem> crashes = await Task.Run(() => new SystemTools().ReadCrashes(out dumps));
+            Print(crashes.Count + " çökme, dökümler " + (dumps ? "okundu" : "okunamadı") + ", " + time.ElapsedMilliseconds + " ms");
+            foreach (CrashItem crash in crashes.Take(5)) Print(crash.Date + " " + crash.Title);
+            using (TestFolder folder = new TestFolder())
+            {
+                Engine engine = new Engine(new Platform { DriverLog = new DriverLog(folder.At(DriverLog.FileName)) });
+                Inventory inventory = await Task.Run(() => engine.ReadInventory(delegate { }));
+                time.Restart();
+                engine.RecordDrivers(inventory);
+                long first = time.ElapsedMilliseconds;
+                time.Restart();
+                engine.RecordDrivers(inventory);
+                Print("ilk kayıt " + first + " ms, sonraki " + time.ElapsedMilliseconds + " ms, günlükten " + engine.ReadTimeline().Changes.Count + " eski değişiklik");
+                foreach (DriverChange change in engine.ReadTimeline().Changes.Take(5)) Print(change.Date + " " + change.Title + ": " + change.Detail);
+                Check.That(engine.ReadTimeline().Changes.All(c => !c.Latest), "değişmeyen sürücü değişmiş görünmez");
+            }
+        }
+
+        [Test(Machine = true)]
+        public static async Task Startup_tasks_and_services_can_be_read()
+        {
+            Stopwatch time = Stopwatch.StartNew();
+            List<StartupItem> tasks = await Task.Run(() => new SystemTools().ReadStartupTasks()), services;
+            Print("görevler " + time.ElapsedMilliseconds + " ms");
+            services = await Task.Run(() => new SystemTools().ReadStartupServices());
+            foreach (StartupItem item in tasks.Concat(services)) Print(item.Kind + (item.Enabled ? " " : " (kapalı) ") + (item.Locked ? "[kilitli] " : "") + item.Name + "  -  " + item.Detail);
+            Print(time.ElapsedMilliseconds + " ms");
+            Check.That(services.Count > 0, "hizmetler okunamadı");
+        }
+
+        [Test(Machine = true)]
+        public static async Task The_network_can_be_tested()
+        {
+            SystemTools tools = new SystemTools();
+            NetworkResult result = await Task.Run(() => tools.TestConnection(delegate { }, CancellationToken.None));
+            Print(string.Join(", ", result.Steps.Select(s => s.Name + " " + s.State)) + ": " + result.Summary);
+            Stopwatch time = Stopwatch.StartNew();
+            foreach (DnsServer server in await Task.Run(() => tools.CompareDns(delegate { }, CancellationToken.None))) Print(server.Name + " " + server.TimeText);
+            Print("karşılaştırma " + time.ElapsedMilliseconds + " ms");
+            time.Restart();
+            List<ProgramConnections> programs = await Task.Run(() => tools.ReadConnections());
+            Print(programs.Count + " program, " + programs.Sum(p => p.Connections.Count) + " bağlantı, " + time.ElapsedMilliseconds + " ms, tam ekran " + new WindowsMachine().FullScreen);
+        }
+
+        [Test(Machine = true)]
         public static async Task Junk_and_large_files_can_be_found()
         {
             SystemTools tools = new SystemTools();
             List<JunkItem> junk = await Task.Run(() => tools.FindJunk(3));
             List<LargeFile> large = await Task.Run(() => tools.FindLargeFiles());
-            List<CleanItem> old = await Task.Run(() => tools.FindCleanable());
+            string note = "";
+            List<CleanItem> old = await Task.Run(() => tools.FindCleanable(out note));
+            Check.Equal("", note);
             Print(Format.Bytes(junk.Sum(j => j.Size)) + " artık, " + large.Count + " büyük dosya, " + old.Count + " kopuk cihaz ve eski paket");
         }
     }

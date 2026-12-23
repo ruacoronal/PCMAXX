@@ -15,6 +15,7 @@ namespace PCMAXX
         public long Size;                 // Programın bildirdiği boyut; bilinmiyorsa 0
         public DateTime? Installed;
         public string Command;            // Programın kendi kaldırma komutu
+        public string Folder = "";        // Programın bildirdiği kurulum klasörü
 
         // Kayıt defterindeki yeri. Kullanıcıya kurulan programların kaydını yönetici olmayan
         // yazılımlar da değiştirebildiği için kaldırma komutları yönetici izniyle çalıştırılmaz.

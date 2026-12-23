@@ -47,6 +47,7 @@ namespace PCMAXX
 
         private async Task LoadDefaults()
         {
+            if (tools.OtherAccount) return;
             bool first = defaults == null;
             if (first) AppText.Text = Lang.T("Varsayılan uygulamalar okunuyor.");
             defaultText = Lang.T("Dosyalarınızı ve bağlantılarınızı hangi uygulamanın açtığı.");

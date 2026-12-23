@@ -47,7 +47,7 @@ namespace PCMAXX
         public virtual void OptimizeDisk()
         {
             string output;
-            int code = Shell.Run("defrag.exe", Environment.SystemDirectory.Substring(0, 2) + " /O", out output);
+            int code = platform.Commands.Change("defrag.exe", Environment.SystemDirectory.Substring(0, 2) + " /O", Minutes(240), out output);
             if (code != 0) throw new UserException(Lang.T("Windows diski iyileştiremedi (kod {0}).", code));
         }
 

@@ -25,8 +25,13 @@ namespace PCMAXX
         public string CurrentInf;     // Yerine geçeceği paket; Windows'un kendi sürücüsüyse null
         public bool IsExtension;
         public bool IsFirmware;
+        public bool IsOlder;          // Kurulu sürücü daha yeni tarihli
+        public string DeviceId;       // Güncelleyeceği cihaz; bilinmiyorsa null
         public string LicenseText;    // null: onaylanacak lisans yok
         public object Native;         // Windows Update'in IUpdate nesnesi
+
+        // Aygıt yazılımı ve eski tarihli sürücüler listede durur ama önerilmez, toplu seçime girmez.
+        public bool Recommended { get { return !IsFirmware && !IsOlder; } }
 
         public string Key { get { return (HardwareId ?? "").ToUpperInvariant() + "|" + NewVersion; } }    // Atlanan sürümü tanır
         public string VersionText { get { return Arrow(Current, NewVersion); } }

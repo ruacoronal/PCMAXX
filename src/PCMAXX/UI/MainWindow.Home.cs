@@ -70,7 +70,7 @@ namespace PCMAXX
         private List<Step> Steps()
         {
             string unknown = Lang.T("Detaylı taramada bakılır");
-            int left = updates.Count(u => u.Selectable), problems = inventory.Problems.Count;
+            int left = Recommended, optional = updates.Count(u => u.Selectable) - left, problems = inventory.Problems.Count;
             long junkSize = junk == null ? 0 : junk.Where(j => j.Selected).Sum(j => j.Size);
             long cleanSize = cleanable == null ? 0 : cleanable.Where(c => c.Selected).Sum(c => c.Size);
             int startup = performance == null ? 0 : performance.Startup.Count(s => s.Enabled);
@@ -83,7 +83,7 @@ namespace PCMAXX
                 {
                     Id = "Updates", Title = Lang.T("Güncellemeler"), Open = () => NavUpdates.IsChecked = true, Clip = "updates",
                     Known = scanned && updateFailure == null, Attention = scanned && left > 0,
-                    Text = scanning ? Lang.T("Aranıyor") : updateFailure != null ? Lang.T("Denetlenemedi") : !scanned ? Lang.T("Henüz bakılmadı") : left == 0 ? Lang.T("Sürücüler güncel") : Lang.T("{0} güncelleme hazır", left),
+                    Text = scanning ? Lang.T("Aranıyor") : updateFailure != null ? Lang.T("Denetlenemedi") : !scanned ? Lang.T("Henüz bakılmadı") : left == 0 ? (optional == 0 ? Lang.T("Sürücüler güncel") : Lang.T("Güncel, {0} isteğe bağlı", optional)) : Lang.T("{0} güncelleme hazır", left),
                     Headline = Lang.T("{0} güncelleme var", left), Advice = Lang.T("{0} sürücü tarandı. Güncellemelerin hepsi Windows Update'ten gelir.", inventory.Drivers.Count),
                     First = Lang.T("Önce sürücüleri güncelleyin.")
                 },
@@ -183,7 +183,7 @@ namespace PCMAXX
         private void ShowScanResult(bool celebrate)
         {
             List<Step> todo = Todo();
-            bool anyUpdate = updates.Any(u => u.Selectable);
+            bool anyUpdate = Recommended > 0;
             if (updateFailure != null || (inventoryFailure != null && !anyUpdate))
             {
                 dial.SetMood(Mood.Bad);

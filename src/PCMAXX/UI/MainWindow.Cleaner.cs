@@ -43,7 +43,7 @@ namespace PCMAXX
             CleanAllCheck.Click += delegate
             {
                 bool value = CleanAllCheck.IsChecked == true;
-                foreach (CleanItem item in cleanable) item.Selected = value;
+                foreach (CleanItem item in cleanable) item.Selected = value && !item.Recent;
             };
             OnRowClick<LargeFile>(LargeList, async (file, button) =>
             {
@@ -121,6 +121,7 @@ namespace PCMAXX
 
         private async Task LoadLarge()
         {
+            if (tools.OtherAccount) return;    // Buraya sekmeden başka yollarla da gelinebilir
             readingLarge = true;
             LargeText.Text = Lang.T("Kullanıcı klasörünüzdeki 100 MB'tan büyük dosyalar aranıyor.");
             UpdatePageControls();
@@ -163,15 +164,17 @@ namespace PCMAXX
             DeviceList.ItemsSource = PackageList.ItemsSource = null;
             ShowCleanEmpty("scan", Lang.T("Kopuk cihazlar ve eski sürücü paketleri aranıyor."));
             UpdatePageControls();
-            string error = null;
-            try { cleanable = await Task.Run(() => tools.FindCleanable()); }
+            string error = null, note = "";
+            try { cleanable = await Task.Run(() => tools.FindCleanable(out note)); }
             catch (Exception e) { error = e.Message; }
 
             foreach (CleanItem item in cleanable) item.PropertyChanged += delegate { UpdatePageControls(); };
             DeviceList.ItemsSource = cleanable.Where(i => !i.IsPackage).ToList();
             PackageList.ItemsSource = cleanable.Where(i => i.IsPackage).ToList();
             if (error != null) ShowCleanEmpty("bad", error);
-            else ShowCleanEmpty("good", Lang.T("Temizlenecek bir şey yok."));
+            else ShowCleanEmpty(note == "" ? "good" : "warn", note == "" ? Lang.T("Temizlenecek bir şey yok.") : note);
+            CleanNote.Text = note;
+            CleanNote.Visibility = note != "" && cleanable.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             readingClean = false;
             UpdatePageControls();
             RefreshHome();
@@ -197,36 +200,32 @@ namespace PCMAXX
             if (busy || items.Count == 0) return;
 
             string text = (devices > 0 ? Lang.T("{0} kopuk cihazın kaydı silinecek. Cihazı yeniden takarsanız Windows onu baştan kurar.", devices) + "\n\n" : "")
-                + (packages > 0 ? Lang.T("{0} eski sürücü paketi silinecek. Aygıt Yöneticisi'ndeki \"Sürücüyü geri al\" ile bu sürümlere dönemezsiniz.", packages) : "");
+                + (packages > 0 ? Lang.T("{0} eski sürücü paketi silinecek. Aygıt Yöneticisi'ndeki \"Sürücüyü geri al\" ile bu sürümlere dönemezsiniz.", packages) : "")
+                + (items.Any(i => i.Recent) ? "\n\n" + Lang.T("Son {0} günde değiştirilmiş olanlar silinmeden önce yedek klasörüne kopyalanır.", SystemTools.KeepDays) : "");
             dialogClip = "clean";
             if (!await Confirm(Lang.T("{0} öğe temizlensin mi?", items.Count), text.Trim(), Lang.T("Temizle"))) return;
 
-            bool restorePoint = CleanRestoreCheck.IsChecked == true;
-            if (restorePoint)
-            {
-                string failure = null;
-                await RunTask(Lang.T("Hazırlanıyor"), Lang.T("Geri yükleme noktası oluşturuluyor."), Lang.T("Geri yükleme noktası oluşturulamadı"), () =>
-                {
-                    try { return Tuple.Create(Lang.T("Hazır"), engine.CreateRestorePoint(), false); }
-                    catch (Exception e) { failure = e.Message; throw; }
-                }, null);
-                dialogClip = "warn";
-                if (failure != null && !await Confirm(Lang.T("Geri yükleme noktası olmadan devam edilsin mi?"), failure, Lang.T("Devam et"))) return;
-            }
+            if (CleanRestoreCheck.IsChecked == true && !await MakeRestorePoint()) return;
 
+            bool backup = CleanBackupCheck.IsChecked == true, reboot = false;
             List<string> failed = new List<string>();
             await RunTask(Lang.T("Temizleniyor"), Lang.T("{0} öğe siliniyor.", items.Count), Lang.T("Temizlenemedi"), () =>
             {
                 long freed = 0;
                 foreach (CleanItem item in items)
                 {
-                    try { tools.Remove(item); freed += item.Size; }
+                    try { reboot |= tools.Remove(item, backup, settings.BackupFolder); freed += item.Size; }
+                    catch (CommandStillRunningException e)    // Kalanlara geçilmez
+                    {
+                        int left = items.Count - items.IndexOf(item) - 1;
+                        throw new CommandStillRunningException(item.Name + ": " + e.Message + (left > 0 ? " " + Lang.T("Kalan {0} öğeye dokunulmadı.", left) : ""));
+                    }
                     catch (UserException e) { failed.Add(item.Name + ": " + e.Message); }
                 }
                 int removed = items.Count - failed.Count;
                 if (removed == 0) throw new UserException(string.Join("\n", failed.Take(4)));
                 return Tuple.Create(failed.Count > 0 ? Lang.T("{0} öğe temizlendi, {1} silinemedi", removed, failed.Count) : Lang.T("{0} öğe temizlendi", removed),
-                    failed.Count > 0 ? string.Join("\n", failed.Take(4)) : freed > 0 ? Lang.T("{0} yer açıldı.", Format.Bytes(freed)) : Lang.T("Kopuk cihaz kayıtları silindi."), false);
+                    failed.Count > 0 ? string.Join("\n", failed.Take(4)) : freed > 0 ? Lang.T("{0} yer açıldı.", Format.Bytes(freed)) : Lang.T("Kopuk cihaz kayıtları silindi."), reboot);
             }, "broom");
             await ReadCleanable();
         }
@@ -241,8 +240,8 @@ namespace PCMAXX
             CleanButton.IsEnabled = !busy && !readingClean && elevated && selected > 0;
             CleanButton.ToolTip = hint;
             CleanAllCheck.Visibility = total > 0 ? Visibility.Visible : Visibility.Collapsed;
-            CleanAllCheck.IsChecked = selected == 0 ? false : selected == total ? true : (bool?)null;
-            CleanAllCheck.IsEnabled = CleanRestoreCheck.IsEnabled = !busy;
+            CleanAllCheck.IsChecked = selected == 0 ? false : cleanable.All(i => i.Selected != i.Recent) ? true : (bool?)null;
+            CleanAllCheck.IsEnabled = CleanRestoreCheck.IsEnabled = CleanBackupCheck.IsEnabled = !busy;
             CleanRefresh.IsEnabled = !busy && !readingClean;
             DeviceList.IsHitTestVisible = PackageList.IsHitTestVisible = !busy;
             UpdateJunkControls();

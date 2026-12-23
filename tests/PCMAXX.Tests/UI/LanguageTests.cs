@@ -82,9 +82,22 @@ namespace PCMAXX.Tests
                     window.Click("FullButton");
                     await window.Idle();
                     HashSet<string> left = new HashSet<string>();
-                    foreach (string page in new[] { "Home", "Updates", "Problems", "Drivers", "Backup", "Cleaner", "Apps", "Disk", "Performance", "History", "Settings" })
+                    foreach (string page in new[] { "Home", "Updates", "Problems", "Drivers", "Backup", "Cleaner", "Apps", "Disk", "Performance", "System", "Network", "History", "Settings" })
                     {
                         window.Select("Nav" + page);
+                        foreach (string tab in page == "System" ? new[] { "TabDisks", "TabHardware" } : page == "History" ? new[] { "TabTimeline", "TabCrashes" } : page == "Performance" ? new[] { "TabStartTasks", "TabStartServices" } : new string[0])
+                        {
+                            window.Select(tab);
+                            await window.Idle();
+                            window.Window.UpdateLayout();
+                            foreach (string text in TestWindow.Descendants(window.Window).SelectMany(Texts).Where(IsTurkish)) left.Add(tab + ": " + text);
+                        }
+                        if (page == "Network")
+                            foreach (string button in new[] { "TestButton", "DnsButton", "ConnectionButton" })
+                            {
+                                window.Click(button);
+                                await window.Until(() => window.Enabled("TestButton") && window.Enabled("DnsButton"), "ağ testi bitmedi");
+                            }
                         if (page == "Apps") window.Select("TabDefaults");
                         await window.Idle();
                         window.Window.UpdateLayout();
@@ -104,7 +117,11 @@ namespace PCMAXX.Tests
             {
                 using (TestWindow window = await TestWindow.Ready(settings: settings))
                 {
-                    bool closed = false;
+                    Application.Current.MainWindow = window.Window;
+                    foreach (UpdateItem item in window.Updates) item.Selected = item.IsFirmware;
+                    window.Click("UpdateButton");
+                    await window.Idle();
+                    bool closed = false, rebooted = false;
                     window.Window.Closed += delegate { closed = true; };
                     window.Select("NavSettings");
                     window.Select("Language_English");
@@ -114,6 +131,13 @@ namespace PCMAXX.Tests
                     Check.Equal(LanguageChoice.English, settings.Language);
                     Check.Equal(true, next.Language_English.IsChecked);
                     Check.Equal("Restart", (string)next.RestartButton.Content);
+                    Check.That(Application.Current.MainWindow == next, "beklenmeyen hatalar yeni pencerede yakalanır");
+                    next.Reboot = () => rebooted = true;
+                    window.Tools.Fake.Machine.OnBattery = true;
+                    TestWindow.Press(next.RestartButton);
+                    Check.That(next.Dialog.IsVisible && next.DialogTitle.Text == "Plug in the charger first", "bekleyen aygıt yazılımı unutulmaz: " + next.DialogTitle.Text);
+                    TestWindow.Press(next.DialogOk);
+                    Check.That(!rebooted, "pille yeniden başlatılmaz");
                     next.Close();
                 }
             }

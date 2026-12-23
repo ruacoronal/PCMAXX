@@ -22,6 +22,9 @@ namespace PCMAXX
         public Func<string, string> PickFolder;                     // açıklama -> seçilen klasör
         public Func<string, string> PickFile;                       // önerilen ad -> seçilen yol
         public bool Busy { get { return busy; } }
+        internal bool Working { get { return working || commandGuarded; } }    // Bilgisayar kapatılmamalı
+
+        internal Action Reboot;
 
         private readonly Engine engine;
         private readonly SystemTools tools;
@@ -33,7 +36,7 @@ namespace PCMAXX
         private Inventory inventory = new Inventory();
         private HardwareInfo hardwareInfo = new HardwareInfo();
         private bool busy;
-        private bool rebootNeeded;
+        private bool rebootNeeded, closeAnyway;
 
         public MainWindow(Engine engine, SystemTools tools, SystemMonitor monitor, Settings settings, bool elevated)
         {
@@ -60,7 +63,7 @@ namespace PCMAXX
             {
                 { NavHome, HomePage }, { NavUpdates, UpdatesPage }, { NavDrivers, DriversPage }, { NavBackup, BackupPage },
                 { NavProblems, ProblemsPage }, { NavCleaner, CleanerPage }, { NavApps, AppsPage }, { NavDisk, DiskPage },
-                { NavPerformance, PerformancePage }, { NavHistory, HistoryPage }, { NavSettings, SettingsPage }
+                { NavPerformance, PerformancePage }, { NavSystem, SystemPage }, { NavNetwork, NetworkPage }, { NavHistory, HistoryPage }, { NavSettings, SettingsPage }
             };
             foreach (RadioButton nav in pages.Keys)
             {
@@ -82,6 +85,8 @@ namespace PCMAXX
             InitializeDefaults();
             InitializeDisk();
             InitializePerformance();
+            InitializeSystem();
+            InitializeNetwork();
             InitializeHistory();
             InitializeSettings();
             InitializeSetup();
@@ -90,6 +95,9 @@ namespace PCMAXX
             Loaded += async delegate
             {
                 Task hardware = ShowHardware();
+                ShowInterrupted();
+                if (tools.FirmwarePending && !rebootNeeded) ShowRestart();    // Program kapanıp açılmış, bilgisayar yeniden başlatılmamış
+                if (settings.CheckVersion) CheckVersion(false);
                 if (settings.ScanAtStart) await Scan(false);
                 else ShowIdle();
                 await hardware;
@@ -99,6 +107,9 @@ namespace PCMAXX
             {
                 if (diskCancel != null) diskCancel.Cancel();
                 if (duplicateCancel != null) duplicateCancel.Cancel();
+                if (speedCancel != null) speedCancel.Cancel();
+                if (networkCancel != null) networkCancel.Cancel();
+                StopWatching();    // Komut sürüyorsa işareti kalır; sonraki açılış kaldığı yerden bekler
             };
             UpdateControls();
         }
@@ -118,6 +129,9 @@ namespace PCMAXX
             };
             RestartButton.Click += async delegate { await Restart(); };
             ElevatePanel.Visibility = elevated ? Visibility.Collapsed : Visibility.Visible;
+            Reboot = () => Start("shutdown.exe", "/r /t 5");
+            AccountPanel.Visibility = tools.OtherAccount ? Visibility.Visible : Visibility.Collapsed;
+            if (tools.AccountUnknown) AccountText.Text = Lang.T("Oturumu açan hesap anlaşılamadı. Yanlış kişinin dosyalarına dokunmamak için kişisel dosyalara ve ayarlara bakan yerler kapalı.");
             ElevateButton.Click += delegate { if (!busy && Program.Elevate()) Close(); };
         }
 
@@ -221,9 +235,26 @@ namespace PCMAXX
 
         private async Task Restart()
         {
-            dialogClip = "work";
-            if (!busy && await Confirm(Lang.T("Bilgisayar yeniden başlatılsın mı?"), Lang.T("Açık işlerinizi kaydedin."), Lang.T("Yeniden başlat")))
-                Start("shutdown.exe", "/r /t 5");
+            if (busy || await LacksPower()) return;
+            bool running = tools.CommandRunning;
+            dialogClip = running ? "warn" : "work";
+            string text = (running ? Platform.StillRunningText + "\n\n" : "") + Lang.T("Açık işlerinizi kaydedin.");
+            if (!await Confirm(Lang.T("Bilgisayar yeniden başlatılsın mı?"), text, Lang.T("Yeniden başlat"))) return;
+            if (await LacksPower()) return;    // Fiş, soru açıkken çekilmiş olabilir
+            if (commandGuarded)    // Uyarıyı okuyup yine de istedi; koruma kendi isteğini durdurmasın
+            {
+                commandGuarded = false;
+                Guard();
+            }
+            Reboot();
+        }
+
+        // Aygıt yazılımı yeniden başlatırken yazılır; pil o sırada biterse bilgisayar bir daha açılmayabilir.
+        private async Task<bool> LacksPower()
+        {
+            if (!tools.FirmwarePending || !tools.OnBattery) return false;
+            await AskForPower(Lang.T("Aygıt yazılımı yeniden başlatırken kurulacak. Pil biterse bilgisayar bir daha açılmayabilir."));
+            return true;
         }
 
         private void Start(string file, string arguments)
@@ -247,7 +278,7 @@ namespace PCMAXX
         // Düğmelerin ve yazıların o anki duruma uyması için her değişiklikten sonra çağrılır.
         private void UpdateControls()
         {
-            int selectable = updates.Count(u => u.Selectable);
+            int recommended = Recommended, chosen = updates.Count(u => u.Selectable && u.Recommended && u.Selected);
             int selected = updates.Count(u => u.Selectable && u.Selected);
 
             ChoosePrimary();    // Seçim listeden değiştikçe ana düğmenin işi de değişir
@@ -267,8 +298,8 @@ namespace PCMAXX
 
             UpdateList.IsHitTestVisible = !busy;
             SelectAllCheck.Visibility = updates.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            SelectAllCheck.IsEnabled = !busy && selectable > 0;
-            SelectAllCheck.IsChecked = selected == 0 ? false : selected == selectable ? true : (bool?)null;
+            SelectAllCheck.IsEnabled = !busy && (recommended > 0 || selected > 0);
+            SelectAllCheck.IsChecked = selected == 0 ? false : selected == chosen && chosen == recommended ? true : (bool?)null;
             UpdateButton.Content = selected == 0 ? Lang.T("Seçilenleri güncelle") : Lang.T("Seçilen {0} sürücüyü güncelle", selected);
             UpdateButton.IsEnabled = !busy && elevated && selected > 0;
             UpdateButton.ToolTip = ElevationHint;
@@ -287,9 +318,26 @@ namespace PCMAXX
             UpdateDriverControls();
             UpdateAppControls();
             UpdateSetupControls();
+            UpdateAccountControls();
             UpdateDiskControls();
             UpdatePerformanceControls();
+            UpdateSystemControls();
+            UpdateMaintenanceControls();
             UpdateHome();
+        }
+
+        // Yönetici izni başka bir hesapla verildiyse kişisel dosyalara ve ayarlara bakan yerler kapanır:
+        // o hesabın dosyalarını gösterir, kullanıcınınkileri göstermezlerdi.
+        private void UpdateAccountControls()
+        {
+            if (!tools.OtherAccount) return;
+            string hint = tools.AccountUnknown ? Lang.T("Oturumu açan hesap anlaşılamadığı için kapalı.") : Lang.T("Yönetici izni başka bir hesapla verildiği için kapalı.");
+            foreach (FrameworkElement part in new FrameworkElement[] { TabLarge, TabDuplicates, TabDefaults, ScheduleChoices, MaintenanceSwitch, MaintenanceChoices, CardLarge })
+            {
+                part.IsEnabled = false;
+                part.ToolTip = hint;
+                ToolTipService.SetShowOnDisabled(part, true);
+            }
         }
 
         // Yönetici olmadan kapalı kalan düğmelerin açıklaması
@@ -301,7 +349,16 @@ namespace PCMAXX
         private async void KeepOpenWhileBusy(object sender, CancelEventArgs e)
         {
             // Tarama yarıda kesilebilir; kurulum, yedek ve yükleme kesilmemeli.
-            if (!busy || scanning) return;
+            if (!busy || scanning)
+            {
+                if (!commandGuarded || closeAnyway) return;
+                e.Cancel = true;
+                dialogClip = "warn";
+                if (!await Confirm(Lang.T("Program kapatılsın mı?"), Platform.StillRunningText + "\n\n" + Lang.T("Program kapanırsa bilgisayarın uyuması ve kapanması engellenmez."), Lang.T("Kapat"))) return;
+                closeAnyway = true;
+                await Dispatcher.BeginInvoke(new Action(Close));    // Kapanma sorusu sürerken Close çağrılamaz
+                return;
+            }
             e.Cancel = true;
             await Ask("work", Lang.T("İşlem sürüyor"), Lang.T("Sürücüler zarar görmesin diye program iş bitmeden kapatılamaz."), Lang.T("Tamam"), false);
         }

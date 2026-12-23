@@ -42,7 +42,7 @@ namespace PCMAXX
                 Flags = allowUndo | noConfirmation | silent | warnIfPermanent
             };
             int error = NativeMethods.SHFileOperation(ref operation);
-            if (error != 0 || operation.Aborted || File.Exists(path)) throw new UserException(Lang.T("Dosya taşınamadı. Başka bir program kullanıyor olabilir."));
+            if (error != 0 || operation.Aborted || File.Exists(path) || Directory.Exists(path)) throw new UserException(Lang.T("Dosya taşınamadı. Başka bir program kullanıyor olabilir."));
         }
     }
 }

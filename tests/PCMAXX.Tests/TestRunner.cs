@@ -39,9 +39,12 @@ namespace PCMAXX.Tests
             Lang.Use(arguments.Contains("--english") ? LanguageChoice.English : LanguageChoice.Turkish);
 
             int failures = 0;
+            bool finished = false;
             Application application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            Program.Protect(application);    // Programın kendi hata yakalaması ve kapanma engeli denensin
             application.DispatcherUnhandledException += (sender, e) =>
             {
+                if (Expected != null && e.Handled) { Expected.Add(e.Exception); return; }
                 failures++;
                 Console.WriteLine("  YAKALANMAYAN HATA " + e.Exception);
                 e.Handled = true;
@@ -59,10 +62,14 @@ namespace PCMAXX.Tests
                     failures++;
                     Console.WriteLine(e);
                 }
+                finished = true;
                 application.Shutdown(failures == 0 ? 0 : 1);
             };
-            return application.Run();
+            int code = application.Run();
+            return finished ? code : 1;    // Testler bitmeden kapanan program başarılı sayılmasın
         }
+
+        public static List<Exception> Expected;    // Verilirse programın yakaladığı hatalar buraya yazılır, testi düşürmez
 
         private static async Task<int> RunAll(string filter, bool machine)
         {

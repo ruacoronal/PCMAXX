@@ -33,7 +33,14 @@ namespace PCMAXX
             DriverRollBack.Click += async delegate
             {
                 await ChangeDriver(Lang.T("Önceki sürücüye dönülsün mü?"), Lang.T("Windows'un sakladığı bir önceki sürücü yeniden kurulacak. Bu sırada cihaz kısa süre çalışmayabilir."), Lang.T("Geri al"),
-                    Lang.T("Sürücü geri alınıyor"), Lang.T("Sürücü geri alınamadı"), Lang.T("Önceki sürücüye dönüldü"), d => tools.RollBack(d));
+                    Lang.T("Sürücü geri alınıyor"), Lang.T("Sürücü geri alınamadı"), Lang.T("Önceki sürücüye dönüldü"), d =>
+                    {
+                        bool reboot = tools.RollBack(d);
+                        // Sorun çıkaran sürüm sonraki taramada yeniden önerilmesin
+                        Dispatcher.Invoke(new Action(delegate { settings.SkipVersion(d.DeviceId, d.Name, d.Version); }));
+                        return reboot;
+                    }, true);
+                ShowSettings();
             };
             DriverRestart.Click += async delegate
             {
@@ -122,14 +129,27 @@ namespace PCMAXX
             DriverPanel.Visibility = Visibility.Collapsed;
         }
 
-        private async Task ChangeDriver(string question, string text, string okText, string title, string failure, string success, Func<DriverItem, bool> work)
+        private async Task ChangeDriver(string question, string text, string okText, string title, string failure, string success, Func<DriverItem, bool> work, bool replaces = false)
         {
             DriverItem driver = openDriver;
-            dialogClip = "work";
-            if (driver == null || busy || !await Confirm(question, driver.Name + "\n\n" + text, okText)) return;
+            if (driver == null || busy || WaitsForCommand()) return;
+            bool firmware = replaces && driver.IsFirmware;    // Sürücüsü değişen aygıt yazılımı, yeniden başlatırken yazılır
+            if (firmware && tools.OnBattery)
+            {
+                await AskForFirmwarePower();
+                return;
+            }
+            dialogClip = firmware ? "warn" : "work";
+            if (!await Confirm(question, driver.Name + "\n\n" + (firmware ? FirmwareWarning + "\n\n" : "") + text, okText) || busy) return;
             await RunTask(title, driver.Name, failure, () =>
             {
+                RequirePower(firmware);
                 bool reboot = work(driver);
+                if (firmware)
+                {
+                    tools.SetFirmwarePending();
+                    reboot = true;
+                }
                 return Tuple.Create(success, driver.Name + (reboot ? ". " + Lang.T("Tamamlanması için bilgisayarı yeniden başlatın.") : ""), reboot);
             }, "drivers");
             await RefreshInventory();

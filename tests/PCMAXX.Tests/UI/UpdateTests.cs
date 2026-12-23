@@ -13,6 +13,7 @@ namespace PCMAXX.Tests
                 window.Click("PrimaryButton");
                 await window.Until(() => window.Shows("Dialog"), "onay penceresi açılmadı");
                 Check.Equal("3 sürücü güncellensin mi?", window.Text("DialogTitle"));
+                Check.Contains(FakeEngine.Graphics, window.Text("DialogText"));
                 window.Click("DialogCancel");
                 await window.Idle();
                 Check.That(!window.Shows("Dialog") && window.Engine.Installed.Count == 0, "vazgeçince kurulmaz");

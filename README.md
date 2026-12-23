@@ -11,37 +11,55 @@
 | **Updates** | Finds and installs drivers from Windows Update. Creates a restore point first and can back up the old driver. Versions you don't want can be skipped. |
 | **Troubleshooter** | Shows why a device is not working and tries to repair it. Quick repairs for sound, internet, Bluetooth, printers and Windows Update. |
 | **Installed drivers** | Rolls back or backs up a driver, restarts or disables a device, saves an HTML report. |
-| **Backup** | Copies all third-party drivers to a folder and restores them from there. |
+| **Backup** | Copies all third-party drivers to a folder and restores them from there. Lists the backups in the backup folder chosen in Settings; others can be restored by picking their folder. |
 | **Cleaner** | Cleans browser and Windows leftovers, disconnected devices, old driver packages, large files and duplicates. |
-| **Apps** | Sorts installed programs by size and date and runs their own uninstallers. Shows which app opens your links and files, and takes you to the right page of Windows Settings to change it. |
+| **Apps** | Sorts installed programs by size and date and runs their own uninstallers. Afterwards it shows folders that may have been left behind. Shows which app opens your links and files, and takes you to the right page of Windows Settings to change it. |
 | **Disk analysis** | Shows what takes up space as a treemap and a list. |
-| **Performance** | Live processor, memory and network charts, battery and drive health, power mode, startup programs. |
+| **Performance** | Live processor, memory and network charts, battery and drive health, power mode. Startup programs, scheduled tasks and services from other publishers can be turned off and back on. |
+| **System information** | Processor, motherboard, BIOS, memory modules and free slots, graphics, displays and disks. Disk temperature, remaining life and an optional speed test. Can be copied or saved as HTML; serial numbers stay hidden unless you ask. |
+| **Network** | Checks the router, the internet, DNS and websites separately, compares DNS servers and shows which program is connected where. |
+| **History** | What was done, which driver changed to which version and when, and blue screens and crashes with a plain explanation. |
 
-The **quick scan** only checks drivers, the **full scan** checks everything. `Ctrl+K` finds any page or action.
+The **quick scan** only checks drivers, the **full scan** checks everything. `Ctrl+K` finds any page or action. **Weekly maintenance**, off by default, scans the drivers and cleans only the harmless sections you choose. It never installs drivers and does not run on battery or in full screen.
 
 | | |
 |---|---|
 | ![Disk analysis](docs/en/disk.png) | ![Duplicate files](docs/en/yinelenenler.png) |
+| ![System information](docs/en/sistem.png) | ![Crash history](docs/en/cokmeler.png) |
 | ![Apps](docs/en/apps.png) | ![Dark theme](docs/en/koyu-performance.png) |
 
 ## Requirements
 
 - 64-bit Windows 10 (1903) or Windows 11
+- Windows 10 version 2004 or later to repair, disable or remove devices
 - .NET Framework 4.8, which comes with these Windows versions
-- Administrator permission to install, delete and repair. Without it the program opens read-only.
+- Administrator permission to install, restore, repair and remove drivers and devices, and to turn scheduled tasks and services off or on. Without it those actions are turned off, but the program can still scan, delete your own leftover files, move files and backups to the Recycle Bin and start the uninstallers of other programs.
 
 The interface is in English and Turkish. It follows the Windows language: Turkish if Windows is Turkish, English otherwise. You can change it in Settings.
 
 `PCMAXX.exe` runs without installing. `PCMAXX-Setup.exe` is the same file: because of its name it opens the setup window, which installs PCMAXX to Program Files and adds it to the Start menu and the Windows program list. Neither is digitally signed, so Windows SmartScreen may show a warning.
 
+To install and remove without a window, as administrator:
+
+```powershell
+Start-Process .\PCMAXX-Setup.exe "/kur /sessiz" -Wait -PassThru
+Start-Process "$env:ProgramFiles\PCMAXX\PCMAXX.exe" "/kaldir /sessiz" -Wait -PassThru
+```
+
+Add `/ayarlarisil` when removing to delete the settings too. This only works with the signed-in user's own account; with another account, such as SYSTEM, nothing is removed and 1625 is returned. Exit codes: 0 done, 740 needs administrator, 1618 PCMAXX is open: when removing, any copy in your session, including a portable one, and the installed copy in any session; when installing, the installed copy (the background scan is closed automatically and does not count), 1625 the user's settings cannot be reached, 1638 a newer version is installed, 1603 error.
+
 ## Safety and privacy
 
 - Drivers only come from Windows Update. The program has no server of its own and collects no usage data.
-- It asks before deleting. Large and duplicate files go to the Recycle Bin, and at least one copy of every duplicate stays.
+- It only checks for a new PCMAXX version if you want it to. It then reads just the latest version number from GitHub.
+- The Network page sends requests only when you start a test: to your router, your DNS servers, 1.1.1.1 or 8.8.8.8, Microsoft's connection check page, and for the comparison also to the Cloudflare, Google, Quad9 and OpenDNS servers.
+- Causes of crashes are likelihoods based on what Windows recorded, not certainties.
+- It asks before deleting, except for weekly maintenance if you turn it on. Large and duplicate files go to the Recycle Bin, and at least one copy of every duplicate stays.
 - **The other sections of the cleaner delete permanently.** That is why cookies, history and the Recycle Bin are not preselected.
 - It does not touch saved passwords, follow folder links or delete files of a running browser.
 - There is no registry cleaner or "RAM booster". Neither has a measurable benefit.
-- Settings and history are stored in `%LOCALAPPDATA%\PCMAXX\ayarlar.xml`.
+- Settings and history are stored in `%LOCALAPPDATA%\PCMAXX\ayarlar.xml`, and a log of the commands that were run in `kayit.txt` and the driver versions seen by the scans in `suruculer.xml` next to it. None of them leave the computer.
+- The original start type of a service you turn off is kept in the registry under `HKLM\SOFTWARE\PCMAXX.KapatilanHizmetler`. It stays there if you remove PCMAXX, so turn services back on first if you want them as they were.
 
 Changing drivers always carries some risk. Keep the restore point option on and back up important files separately.
 

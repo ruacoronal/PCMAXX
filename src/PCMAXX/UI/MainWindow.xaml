@@ -60,6 +60,9 @@
           <RadioButton x:Name="NavSettings" DockPanel.Dock="Bottom" Style="{StaticResource Nav}" Margin="0,8,0,0">
             <DockPanel><Image Source="{DynamicResource Icon.settings}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Ayarlar'}" VerticalAlignment="Center"/></DockPanel>
           </RadioButton>
+          <Border x:Name="AccountPanel" DockPanel.Dock="Bottom" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="14,12" Visibility="Collapsed">
+            <TextBlock x:Name="AccountText" Text="{l:T 'Yönetici izni başka bir hesapla verildi. Kişisel dosyalara ve ayarlara bakan yerler bu yüzden kapalı.'}" FontSize="12" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+          </Border>
           <Border x:Name="ElevatePanel" DockPanel.Dock="Bottom" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="14,12" Visibility="Collapsed">
             <StackPanel>
               <TextBlock Text="{l:T 'Kurma ve onarma için yönetici izni gerekir.'}" FontSize="12" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
@@ -106,6 +109,12 @@
             <TextBlock Text="{l:T 'Sistem'}" Style="{StaticResource NavGroup}"/>
             <RadioButton x:Name="NavPerformance" Style="{StaticResource Nav}">
               <DockPanel><Image Source="{DynamicResource Icon.gauge}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Performans'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+            <RadioButton x:Name="NavSystem" Style="{StaticResource Nav}">
+              <DockPanel><Image Source="{DynamicResource Icon.laptop}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Sistem bilgisi'}" VerticalAlignment="Center"/></DockPanel>
+            </RadioButton>
+            <RadioButton x:Name="NavNetwork" Style="{StaticResource Nav}">
+              <DockPanel><Image Source="{DynamicResource Icon.network}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Ağ'}" VerticalAlignment="Center"/></DockPanel>
             </RadioButton>
             <RadioButton x:Name="NavHistory" Style="{StaticResource Nav}">
               <DockPanel><Image Source="{DynamicResource Icon.history}" Style="{StaticResource NavIcon}"/><TextBlock Text="{l:T 'Geçmiş'}" VerticalAlignment="Center"/></DockPanel>
@@ -317,7 +326,7 @@
               </StackPanel>
             </DockPanel>
           </Border>
-          <CheckBox x:Name="SelectAllCheck" DockPanel.Dock="Top" Content="{l:T 'Tümünü seç'}" Margin="17,0,0,12" HorizontalAlignment="Left"/>
+          <CheckBox x:Name="SelectAllCheck" DockPanel.Dock="Top" Content="{l:T 'Önerilenlerin hepsini seç'}" Margin="17,0,0,12" HorizontalAlignment="Left"/>
           <DockPanel DockPanel.Dock="Bottom" Margin="0,16,8,0" LastChildFill="False">
             <CheckBox x:Name="RestorePointCheck" Style="{StaticResource Switch}" IsChecked="True"
                       Content="{l:T 'Önce geri yükleme noktası oluştur'}"/>
@@ -401,8 +410,10 @@
                 <CheckBox x:Name="CleanAllCheck" Content="{l:T 'Tümünü seç'}" Margin="15,0,0,0" VerticalAlignment="Center"/>
                 <Button x:Name="CleanRefresh" DockPanel.Dock="Right" Content="{l:T 'Yeniden ara'}"/>
               </DockPanel>
+              <TextBlock x:Name="CleanNote" DockPanel.Dock="Top" Foreground="{DynamicResource NoteText}" TextWrapping="Wrap" Margin="15,0,8,10" Visibility="Collapsed"/>
               <DockPanel DockPanel.Dock="Bottom" Margin="0,16,8,0" LastChildFill="False">
                 <CheckBox x:Name="CleanRestoreCheck" Style="{StaticResource Switch}" Content="{l:T 'Önce geri yükleme noktası oluştur'}"/>
+                <CheckBox x:Name="CleanBackupCheck" Style="{StaticResource Switch}" Content="{l:T 'Paketleri silmeden önce yedekle'}" Margin="22,0,0,0"/>
                 <Button x:Name="CleanButton" DockPanel.Dock="Right" Style="{StaticResource Solid}"/>
               </DockPanel>
               <Grid>
@@ -495,6 +506,17 @@
               </DockPanel>
             </Border>
           </DockPanel>
+          <Border x:Name="LeftoverPanel" DockPanel.Dock="Top" Style="{StaticResource Panel}" Visibility="Collapsed"><StackPanel>
+            <DockPanel Margin="0,0,0,8">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                <Button x:Name="LeftoverClose" Content="{l:T 'Yerinde bırak'}" Margin="0,0,10,0"/>
+                <Button x:Name="LeftoverButton" Content="{l:T 'Seçilenleri kutuya taşı'}"/>
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center"><TextBlock x:Name="LeftoverTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock Text="{l:T 'Adı bu programla aynı olan klasörler. İçinde ayarlarınız ya da kayıtlarınız olabilir; seçtikleriniz Geri Dönüşüm Kutusu\'na taşınır.'}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel>
+            </DockPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="160" Focusable="False"><ItemsControl x:Name="LeftoverList" ItemTemplate="{StaticResource LeftoverRow}" Focusable="False"/></ScrollViewer>
+          </StackPanel></Border>
           <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
             <ItemsControl x:Name="AppList" ItemTemplate="{StaticResource AppRow}" Focusable="False"/>
           </ScrollViewer>
@@ -619,8 +641,13 @@
               </Border>
               <Border Style="{StaticResource Panel}">
                 <StackPanel>
-                  <TextBlock Text="{l:T 'Başlangıç programları'}" FontSize="16" FontWeight="SemiBold"/>
-                  <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6" Text="{l:T 'Kapattığınız program Windows ile birlikte açılmaz, kendiniz açtığınızda yine çalışır.'}"/>
+                  <TextBlock Text="{l:T 'Başlangıç'}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                  <Border HorizontalAlignment="Left" Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" Margin="0,0,0,10"><StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="TabStartPrograms" Style="{StaticResource Segment}" GroupName="Startup" Content="{l:T 'Programlar'}" IsChecked="True"/>
+              <RadioButton x:Name="TabStartTasks" Style="{StaticResource Segment}" GroupName="Startup" Content="{l:T 'Zamanlanmış görevler'}"/>
+              <RadioButton x:Name="TabStartServices" Style="{StaticResource Segment}" GroupName="Startup" Content="{l:T 'Hizmetler'}"/>
+            </StackPanel></Border>
+                  <TextBlock x:Name="StartupText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6" AutomationProperties.LiveSetting="Polite"/>
                   <ItemsControl x:Name="StartupList" ItemTemplate="{StaticResource StartupRow}" Focusable="False"/>
                 </StackPanel>
               </Border>
@@ -711,10 +738,96 @@
           </Grid>
         </DockPanel>
 
+        <!-- Sistem bilgisi -->
+        <DockPanel x:Name="SystemPage" Margin="22,0,22,24" Visibility="Collapsed">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,8,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="InfoCopy" Content="{l:T 'Kopyala'}" Margin="0,0,10,0"/>
+              <Button x:Name="InfoSave" Content="{l:T 'Rapor kaydet'}" Margin="0,0,10,0"/>
+              <Button x:Name="InfoRefresh" Content="{l:T 'Yenile'}"/>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="{l:T 'Sistem bilgisi'}" Style="{StaticResource PageTitle}"/>
+              <TextBlock x:Name="InfoText" Style="{StaticResource PageText}" Margin="0,2,0,0" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+          </DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,8,0">
+            <CheckBox x:Name="SecretCheck" DockPanel.Dock="Right" Style="{StaticResource Switch}" Content="{l:T 'Seri numaralarını göster'}" VerticalAlignment="Top"/>
+            <Border DockPanel.Dock="Top" HorizontalAlignment="Left" Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" Margin="0,0,0,14"><StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="TabHardware" Style="{StaticResource Segment}" GroupName="System" Content="{l:T 'Donanım'}" IsChecked="True"/>
+              <RadioButton x:Name="TabDisks" Style="{StaticResource Segment}" GroupName="System" Content="{l:T 'Diskler'}"/>
+            </StackPanel></Border>
+          </DockPanel>
+          <Grid>
+            <ScrollViewer x:Name="HardwareTab" VerticalScrollBarVisibility="Auto" Focusable="False">
+              <Grid Margin="0,0,-2,0">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ItemsControl x:Name="InfoLeft" ItemTemplate="{StaticResource InfoCard}" Focusable="False" VerticalAlignment="Top"/>
+                <ItemsControl x:Name="InfoRight" Grid.Column="1" ItemTemplate="{StaticResource InfoCard}" Focusable="False" VerticalAlignment="Top"/>
+              </Grid>
+            </ScrollViewer>
+            <ScrollViewer x:Name="DisksTab" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed"><StackPanel>
+              <ItemsControl x:Name="DiskDetailList" ItemTemplate="{StaticResource DiskCard}" Focusable="False"/>
+              <Border Style="{StaticResource Panel}"><DockPanel>
+                <Border Style="{StaticResource IconTile}" Margin="0,0,14,0"><Image Source="{DynamicResource Icon.gauge}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+                <Button x:Name="SpeedButton" DockPanel.Dock="Right" Content="{l:T 'Testi başlat'}" MinWidth="120" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Hız testi'}" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SpeedText" Text="{l:T 'Windows\'un kurulu olduğu diske 1 GB\'lık geçici bir dosya yazar, okur ve siler. SSD ömründen 1 GB\'lık yazma harcar; en az 5 GB boş yer ister.'}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                  <ProgressBar x:Name="SpeedBar" Maximum="1" Margin="0,10,0,0" Visibility="Collapsed" AutomationProperties.Name="{l:T 'Hız testinin ilerlemesi'}"/>
+                  <ItemsControl x:Name="SpeedResults" ItemTemplate="{StaticResource FactTile}" Focusable="False" Margin="0,10,0,0" Visibility="Collapsed"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl></StackPanel>
+              </DockPanel></Border>
+            </StackPanel></ScrollViewer>
+          </Grid>
+        </DockPanel>
+
+        <!-- Ağ -->
+        <DockPanel x:Name="NetworkPage" Margin="22,0,22,24" Visibility="Collapsed">
+          <TextBlock DockPanel.Dock="Top" Text="{l:T 'Ağ'}" Style="{StaticResource PageTitle}"/>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}" Text="{l:T 'Buradaki testler yalnızca siz başlatınca istek gönderir, hiçbir ayarı değiştirmez.'}"/>
+          <Border DockPanel.Dock="Top" HorizontalAlignment="Left" Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" Margin="0,0,0,14"><StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="TabTest" Style="{StaticResource Segment}" GroupName="Network" Content="{l:T 'Bağlantı testi'}" IsChecked="True"/>
+              <RadioButton x:Name="TabDns" Style="{StaticResource Segment}" GroupName="Network" Content="{l:T 'DNS karşılaştırması'}"/>
+              <RadioButton x:Name="TabConnections" Style="{StaticResource Segment}" GroupName="Network" Content="{l:T 'Açık bağlantılar'}"/>
+            </StackPanel></Border>
+          <Grid>
+            <ScrollViewer x:Name="TestTab" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel>
+              <Border Style="{StaticResource Panel}"><DockPanel>
+                <Border Style="{StaticResource IconTile}" Margin="0,0,14,0"><Image Source="{DynamicResource Icon.network}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+                <Button x:Name="TestButton" DockPanel.Dock="Right" Content="{l:T 'Testi başlat'}" MinWidth="120" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Bağlantı testi'}" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="TestText" Text="{l:T 'Yönlendiriciye, DNS sunucunuza, 1.1.1.1 ya da 8.8.8.8 adresine ve Microsoft\'un bağlantı denetimi sayfasına bakar.'}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/></StackPanel>
+              </DockPanel></Border>
+              <ItemsControl x:Name="TestList" ItemTemplate="{StaticResource StepRow}" Focusable="False"/>
+            </StackPanel></ScrollViewer>
+            <ScrollViewer x:Name="DnsTab" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed"><StackPanel>
+              <Border Style="{StaticResource Panel}"><DockPanel>
+                <Border Style="{StaticResource IconTile}" Margin="0,0,14,0"><Image Source="{DynamicResource Icon.globe}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+                <Button x:Name="DnsButton" DockPanel.Dock="Right" Content="{l:T 'Karşılaştır'}" MinWidth="120" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'DNS karşılaştırması'}" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="DnsText" Text="{l:T 'Kullandığınız sunucuya ve Cloudflare, Google, Quad9, OpenDNS sunucularına beş bilinen sitenin adını sorar, yanıt sürelerini ölçer.'}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                  <ProgressBar x:Name="DnsBar" Maximum="1" Margin="0,10,0,0" Visibility="Collapsed" AutomationProperties.Name="{l:T 'Karşılaştırmanın ilerlemesi'}"/></StackPanel>
+              </DockPanel></Border>
+              <ItemsControl x:Name="DnsList" ItemTemplate="{StaticResource DnsRow}" Focusable="False"/>
+            </StackPanel></ScrollViewer>
+            <ScrollViewer x:Name="ConnectionsTab" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed"><StackPanel>
+              <Border Style="{StaticResource Panel}"><DockPanel>
+                <Border Style="{StaticResource IconTile}" Margin="0,0,14,0"><Image Source="{DynamicResource Icon.apps}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+                <Button x:Name="ConnectionButton" DockPanel.Dock="Right" Content="{l:T 'Listele'}" MinWidth="120" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Açık bağlantılar'}" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="ConnectionText" Text="{l:T 'Hangi programın hangi adrese bağlı olduğunu Windows\'tan okur. Adreslere istek göndermez.'}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/></StackPanel>
+              </DockPanel></Border>
+              <ItemsControl x:Name="ConnectionList" ItemTemplate="{StaticResource ConnectionRow}" Focusable="False"/>
+            </StackPanel></ScrollViewer>
+          </Grid>
+        </DockPanel>
+
         <!-- Geçmiş -->
         <DockPanel x:Name="HistoryPage" Margin="22,0,22,24" Visibility="Collapsed">
           <TextBlock DockPanel.Dock="Top" Text="{l:T 'Geçmiş'}" Style="{StaticResource PageTitle}"/>
-          <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}" Text="{l:T 'Kurulan sürücüler ve bu programla yapılan işlemler.'}"/>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}" Text="{l:T 'Yapılan işlemler, değişen sürücüler ve bilgisayarın çökmeleri.'}"/>
+          <Border DockPanel.Dock="Top" HorizontalAlignment="Left" Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" Margin="0,0,0,14"><StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="TabActions" Style="{StaticResource Segment}" GroupName="History" Content="{l:T 'İşlemler'}" IsChecked="True"/>
+              <RadioButton x:Name="TabTimeline" Style="{StaticResource Segment}" GroupName="History" Content="{l:T 'Sürücü değişiklikleri'}"/>
+              <RadioButton x:Name="TabCrashes" Style="{StaticResource Segment}" GroupName="History" Content="{l:T 'Çökmeler'}"/>
+            </StackPanel></Border>
+          <Grid>
+          <DockPanel x:Name="ActionsTab">
           <Border DockPanel.Dock="Top" Style="{StaticResource Panel}"><DockPanel>
             <Border Style="{StaticResource IconTile}" Margin="0,0,14,0"><Image Source="{DynamicResource Icon.restore}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
             <Button x:Name="SystemRestoreButton" DockPanel.Dock="Right" Content="{l:T 'Sistem Geri Yükleme'}" VerticalAlignment="Center" Margin="16,0,0,0"/>
@@ -725,6 +838,20 @@
               <ItemsControl x:Name="HistoryList" ItemTemplate="{StaticResource HistoryRow}" Focusable="False"><ItemsControl.GroupStyle><StaticResource ResourceKey="Groups"/></ItemsControl.GroupStyle></ItemsControl>
             </ScrollViewer>
             <TextBlock x:Name="HistoryEmpty" Text="{l:T 'Henüz bir işlem yok.'}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+          </Grid>
+          </DockPanel>
+          <DockPanel x:Name="TimelineTab" Visibility="Collapsed">
+            <TextBlock x:Name="TimelineText" DockPanel.Dock="Top" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="2,0,8,10" AutomationProperties.LiveSetting="Polite"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+              <ItemsControl x:Name="TimelineList" ItemTemplate="{StaticResource HistoryRow}" Focusable="False"><ItemsControl.GroupStyle><StaticResource ResourceKey="Groups"/></ItemsControl.GroupStyle></ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+          <DockPanel x:Name="CrashesTab" Visibility="Collapsed">
+            <TextBlock x:Name="CrashText" DockPanel.Dock="Top" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="2,0,8,10" AutomationProperties.LiveSetting="Polite"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+              <ItemsControl x:Name="CrashList" ItemTemplate="{StaticResource CrashRow}" Focusable="False"><ItemsControl.GroupStyle><StaticResource ResourceKey="Groups"/></ItemsControl.GroupStyle></ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
           </Grid>
         </DockPanel>
 
@@ -760,9 +887,22 @@
                   <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Açılışta tara'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Program açılınca hızlı tarama kendiliğinden başlar.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
                 </DockPanel></Border>
                 <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12"><DockPanel>
-                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><Border Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><RadioButton x:Name="Schedule_Off" Style="{StaticResource Segment}" GroupName="Schedule" Content="{l:T 'Kapalı'}"/><RadioButton x:Name="Schedule_Daily" Style="{StaticResource Segment}" GroupName="Schedule" Content="{l:T 'Her gün'}"/><RadioButton x:Name="Schedule_Weekly" Style="{StaticResource Segment}" GroupName="Schedule" Content="{l:T 'Her hafta'}"/></StackPanel></Border></ContentControl>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><Border x:Name="ScheduleChoices" Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><RadioButton x:Name="Schedule_Off" Style="{StaticResource Segment}" GroupName="Schedule" Content="{l:T 'Kapalı'}"/><RadioButton x:Name="Schedule_Daily" Style="{StaticResource Segment}" GroupName="Schedule" Content="{l:T 'Her gün'}"/><RadioButton x:Name="Schedule_Weekly" Style="{StaticResource Segment}" GroupName="Schedule" Content="{l:T 'Her hafta'}"/></StackPanel></Border></ContentControl>
                   <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Otomatik tarama'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Program kapalıyken de bakar, yeni sürücü çıkınca bildirim gösterir. Kendiliğinden kurmaz.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
                 </DockPanel></Border>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><CheckBox x:Name="MaintenanceSwitch" Style="{StaticResource Switch}" AutomationProperties.Name="{l:T 'Haftalık bakım'}"/></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Haftalık bakım'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Haftada bir sürücüleri tarar ve aşağıda seçtiklerinizi temizler. Pilde, tam ekranda ve PCMAXX açıkken beklemede kalır. Sürücü kurmaz.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+                <Border x:Name="MaintenanceChoices" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12"><StackPanel>
+                  <TextBlock Text="{l:T 'Bakımda temizlenecekler'}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                  <WrapPanel>
+                    <CheckBox x:Name="Maintenance_Gecici" Content="{l:T 'Geçici dosyalar'}" Margin="0,0,22,4"/>
+                    <CheckBox x:Name="Maintenance_Internet" Content="{l:T 'Windows internet önbelleği'}" Margin="0,0,22,4"/>
+                    <CheckBox x:Name="Maintenance_HataRaporu" Content="{l:T 'Hata raporları'}" Margin="0,0,22,4"/>
+                    <CheckBox x:Name="Maintenance_Tarayici" Content="{l:T 'Kapalı tarayıcıların önbelleği'}" Margin="0,0,22,4"/>
+                  </WrapPanel>
+                </StackPanel></Border>
                 <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,0" Padding="0,12"><DockPanel>
                   <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><CheckBox x:Name="FirmwareSwitch" Style="{StaticResource Switch}" AutomationProperties.Name="{l:T 'Aygıt yazılımlarını göster'}"/></ContentControl>
                   <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Aygıt yazılımlarını göster'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'BIOS gibi güncellemeler. Listede hep seçili olmadan gelir. Sonraki taramada geçerli olur.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
@@ -810,19 +950,28 @@
                 </DockPanel></Border>
               </StackPanel></Border>
               <TextBlock Text="{l:T 'Hakkında'}" Style="{StaticResource Section}"/>
-              <Border Style="{StaticResource Panel}" Padding="20,14"><DockPanel>
+              <Border Style="{StaticResource Panel}" Padding="20,4"><StackPanel>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12"><DockPanel>
+                  <ContentControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Focusable="False"><CheckBox x:Name="VersionSwitch" Style="{StaticResource Switch}" AutomationProperties.Name="{l:T 'Açılışta yeni sürüme bak'}"/></ContentControl>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Açılışta yeni sürüme bak'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'GitHub\'daki son PCMAXX sürümünün numarasını okur. Bilgisayarınız hakkında bir şey göndermez, kendiliğinden kurmaz.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel></Border>
+                <DockPanel Margin="0,14">
                 <Image Source="{DynamicResource Icon.logo}" Style="{StaticResource Img}" Width="48" Height="48" Margin="0,0,14,0"/>
-                <Button x:Name="ResetButton" DockPanel.Dock="Right" Content="{l:T 'Ayarları sıfırla'}" VerticalAlignment="Center"/>
-                <Button x:Name="LicenseButton" DockPanel.Dock="Right" Content="{l:T 'Lisanslar'}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Wordmark}" FontSize="17" HorizontalAlignment="Left"><Run Text="PC"/><Run Text="MAXX" Foreground="{DynamicResource AccentText}"/></TextBlock><TextBlock x:Name="VersionText" Foreground="{DynamicResource Muted}" FontSize="12.5"/></StackPanel>
-              </DockPanel></Border>
+                <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Wordmark}" FontSize="17" HorizontalAlignment="Left"><Run Text="PC"/><Run Text="MAXX" Foreground="{DynamicResource AccentText}"/></TextBlock><TextBlock x:Name="VersionText" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/></StackPanel>
+                </DockPanel>
+                <WrapPanel Margin="0,0,0,6">
+                  <Button x:Name="VersionButton" Content="{l:T 'Yeni sürüme bak'}" Margin="0,0,10,8"/>
+                  <Button x:Name="JournalButton" Content="{l:T 'Kayıt dosyası'}" ToolTip="{l:T 'Çalıştırılan Windows komutları ve hatalar. Yalnızca bu bilgisayarda durur.'}" Margin="0,0,10,8"/>
+                  <Button x:Name="LicenseButton" Content="{l:T 'Lisanslar'}" Margin="0,0,10,8"/>
+                  <Button x:Name="ResetButton" Content="{l:T 'Ayarları sıfırla'}" Margin="0,0,10,8"/>
+                </WrapPanel></StackPanel></Border>
               <TextBlock Text="{l:T 'Kısayollar: Ctrl+K komut arar, F5 hızlı, Ctrl+F5 detaylı tarar, Ctrl+F sürücülerde ya da uygulamalarda arar, Ctrl+1–9 sayfaları açar.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="4,2,0,8" TextWrapping="Wrap"/>
             </StackPanel>
           </ScrollViewer>
         </DockPanel>
 
         <!-- Yedekleme -->
-        <StackPanel x:Name="BackupPage" Margin="22,0,30,24" Visibility="Collapsed">
+        <ScrollViewer x:Name="BackupPage" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed"><StackPanel Margin="22,0,30,24">
           <TextBlock Text="{l:T 'Yedekleme'}" Style="{StaticResource PageTitle}"/>
           <TextBlock Style="{StaticResource PageText}" Text="{l:T 'Format atmadan önce sürücülerinizi bir klasöre kaydedin, sonra oradan geri yükleyin.'}"/>
           <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="18"
@@ -850,7 +999,10 @@
               </StackPanel>
             </DockPanel>
           </Border>
-        </StackPanel>
+          <TextBlock Text="{l:T 'Eldeki yedekler'}" Style="{StaticResource Section}"/>
+          <TextBlock x:Name="BackupsText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="4,0,0,10"/>
+          <ItemsControl x:Name="BackupList" ItemTemplate="{StaticResource BackupRow}" Focusable="False"/>
+        </StackPanel></ScrollViewer>
       </Grid>
       </DockPanel>
     </Grid>
@@ -894,7 +1046,7 @@
         <StackPanel>
           <Image x:Name="DialogIcon" Style="{StaticResource Img}" Width="104" Height="104" HorizontalAlignment="Center" Margin="0,0,0,8"/>
           <TextBlock x:Name="DialogTitle" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
-          <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" Margin="0,8,0,22" Focusable="False">
+          <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" Margin="0,8,0,22" Focusable="False">
             <TextBlock x:Name="DialogText" TextWrapping="Wrap" LineHeight="21"/>
           </ScrollViewer>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

@@ -13,8 +13,16 @@ namespace PCMAXX.Tests
         public bool AllGood;                 // Kapalıyken Intel güncellemesi kurulamaz
         public bool Empty;                   // Güncelleme ve sorunlu cihaz yok
         public bool SearchFails, ReadFails, RestoreFails, NeedsReboot, WifiDisabled;
+        public bool RestoreStops;            // Yükleme sırasında bir komut takılır
+        public bool FirmwareDriver;          // Kurulu sürücüler arasında bir aygıt yazılımı da var
+        public Action OnRestore;             // Yedek yüklenirken
+        public Action OnSearch;              // Windows Update aranırken
+        public Action<UpdateItem> OnInstall; // İndirme başlamadan hemen önce
         public int RestorePoints;
+        public string Restored;
         public readonly List<string> Installed = new List<string>();
+
+        public FakeEngine() : base(FakePlatform.WithoutDisk().Platform) { }
 
         private void Work(int milliseconds)
         {
@@ -32,15 +40,34 @@ namespace PCMAXX.Tests
             }
             if (ReadFails) throw new UserException("Cihazlar okunamadı.");
             inventory.Drivers.Add(new DriverItem { Name = "INTEL Wi-Fi", Provider = "Intel", Version = "23.1.0.1", Date = new DateTime(2025, 1, 1), Category = "Ağ", DeviceId = "NET", DeviceClass = "Net", Inf = "oem27.inf", Signer = "Microsoft Windows Hardware Compatibility Publisher", HardwareId = "PCI\\VEN_8086&DEV_51F0" });
-            inventory.Drivers.Add(new DriverItem { Name = Graphics, Provider = "NVIDIA", Version = "32.0.15.6094", Date = new DateTime(2025, 1, 10), Category = "Ekran kartı", DeviceId = "GPU", DeviceClass = "Display", Inf = "oem11.inf", Signer = "Microsoft Windows Hardware Compatibility Publisher", HardwareId = "PCI\\VEN_10DE&DEV_2786" });
+            inventory.Drivers.Add(new DriverItem { Name = Graphics, Provider = "NVIDIA", Version = "32.0.15.6094", Date = new DateTime(2025, 1, 10), Category = "Ekran kartı", DeviceId = "GPU", Service = "nvlddmkm", DeviceClass = "Display", Inf = "oem11.inf", Signer = "Microsoft Windows Hardware Compatibility Publisher", HardwareId = "PCI\\VEN_10DE&DEV_2786" });
             inventory.Drivers.Add(new DriverItem { Name = Audio, Provider = "Realtek", Version = "6.0.9700.1", Date = new DateTime(2026, 6, 1), Category = "Ses", DeviceId = "AUDIO" });
             inventory.Drivers.Add(new DriverItem { Name = "Disk", Provider = "Microsoft", Version = "10.0", Category = "Depolama", DeviceId = "DISK" });
+            if (FirmwareDriver) inventory.Drivers.Add(new DriverItem { Name = "Sistem Aygıt Yazılımı", Provider = "Lenovo", Version = "1.21", Date = new DateTime(2025, 1, 1), Category = "Aygıt yazılımı", DeviceId = "UEFI\\RES_1", DeviceClass = "Firmware", Inf = "oem50.inf" });
             inventory.DeviceByHardwareId["PCI\\VEN_10DE&DEV_2786"] = "GPU";
             inventory.DeviceByHardwareId["HDAUDIO\\REALTEK"] = "AUDIO";
             inventory.DeviceByHardwareId["PCI\\VEN_8086&DEV_51F0"] = "NET";
-            if (!Empty) inventory.Problems.Add(new ProblemItem { Name = (Lang.IsEnglish ? "SM Bus Controller" : "SM Bus Denetleyicisi"), Explanation = Lang.T("{0} (Kod {1})", Lang.T("Sürücüsü kurulu değil"), 28), HardwareId = "PCI\\VEN_8086&DEV_51A3" });
+            if (!Empty) inventory.Problems.Add(new ProblemItem { Name = (Lang.IsEnglish ? "SM Bus Controller" : "SM Bus Denetleyicisi"), Explanation = Lang.T("{0} (Kod {1})", Lang.T("Sürücüsü kurulu değil"), 28), HardwareId = "PCI\\VEN_8086&DEV_51A3", DeviceId = "PCI\\SMBUS", DeviceClass = "", Code = 28 });
             if (WifiDisabled) inventory.Problems.Add(new ProblemItem { Name = "INTEL Wi-Fi", Explanation = "Devre dışı bırakılmış (Kod 22)", HardwareId = "PCI", DeviceId = "NET", Code = 22 });
             return inventory;
+        }
+
+        public int Recorded;                 // Zaman çizelgesine yazılan tarama sayısı
+        public bool TimelineFails;
+
+        public override void RecordDrivers(Inventory inventory) { Recorded++; }
+
+        public override DriverTimeline ReadTimeline()
+        {
+            if (TimelineFails) throw new UserException("Sürücü geçmişi okunamadı.");
+            DriverTimeline timeline = new DriverTimeline();
+            if (Recorded == 0) return timeline;
+            timeline.Last = DateTime.Now.AddMinutes(-3);
+            timeline.Previous = DateTime.Now.AddDays(-7);
+            timeline.Changes.Add(new DriverChange { Date = DateTime.Today.AddDays(-2).AddHours(14.2), Exact = true, Latest = true, DeviceId = "GPU", Name = Graphics, Provider = "NVIDIA", Category = "Ekran kartı", Old = "32.0.15.5585", New = "32.0.15.6094" });
+            timeline.Changes.Add(new DriverChange { Date = DateTime.Today.AddDays(-3).AddHours(9), Latest = true, DeviceId = "AUDIO", Name = Audio, Provider = "Realtek", Category = "Ses", Old = "6.0.9800.1", New = "6.0.9700.1" });
+            timeline.Changes.Add(new DriverChange { Date = new DateTime(2026, 9, 14, 11, 30, 0), Exact = true, DeviceId = "NET", Name = "INTEL Wi-Fi", Provider = "Intel", Category = "Ağ", New = "23.1.0.1" });
+            return timeline;
         }
 
         public override HardwareInfo ReadHardware()
@@ -51,6 +78,7 @@ namespace PCMAXX.Tests
         public override List<UpdateItem> SearchUpdates()
         {
             Work(20);
+            if (OnSearch != null) OnSearch();
             if (SearchFails) throw new UserException(ExplainUpdateError(unchecked((int)0x8024402C)));
             if (Empty) return new List<UpdateItem>();
             return new List<UpdateItem>
@@ -74,6 +102,7 @@ namespace PCMAXX.Tests
         public override bool Install(UpdateItem item, Action<ItemState> progress)
         {
             progress(ItemState.Downloading);
+            if (OnInstall != null) OnInstall(item);
             Work(5);
             progress(ItemState.Installing);
             Work(8);
@@ -94,6 +123,22 @@ namespace PCMAXX.Tests
         public override List<HistoryEntry> ReadRestorePoints()
         {
             return new List<HistoryEntry> { new HistoryEntry { Date = DateTime.Now.AddDays(-2), Title = "Nokta" } };
+        }
+
+        public override RestoreResult Restore(string folder, Action<int, int> progress)
+        {
+            progress(1, 2);
+            Restored = folder;
+            if (OnRestore != null) OnRestore();
+            RestoreResult result = new RestoreResult { Installed = 1, Kept = 1, Reboot = NeedsReboot };
+            if (!AllGood) result.Failed.Add("bozuk.inf (kod 13).");
+            if (RestoreStops)
+            {
+                result.Failed.Add("takılan.inf: hâlâ sürüyor");
+                result.Stopped = result.Reboot = true;
+                result.Untried = 7;
+            }
+            return result;
         }
 
         public override int Backup(string folder)

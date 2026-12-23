@@ -30,6 +30,7 @@ namespace PCMAXX
 
         private async Task FindDuplicates()
         {
+            if (tools.OtherAccount) return;
             CancellationTokenSource cancel = duplicateCancel = new CancellationTokenSource();
             duplicates = null;
             DuplicateList.ItemsSource = null;
@@ -108,7 +109,7 @@ namespace PCMAXX
                     : !any ? Lang.T("Kullanıcı klasörünüzde 1 MB'tan büyük yinelenen dosya yok.")
                     : selected > 0 ? Lang.T("{0} kopya seçili, {1}.", selected, Format.Bytes(size)) : duplicates.Count == ShownGroups ? Lang.T("{0} en büyük dosyanın kopyası var.", duplicates.Count) : Lang.T("{0} dosyanın kopyası var.", duplicates.Count);
             DuplicateStart.Content = searching ? Lang.T("Durdur") : duplicates == null ? Lang.T("Ara") : Lang.T("Yeniden ara");
-            DuplicateStart.IsEnabled = !busy;
+            DuplicateStart.IsEnabled = !busy && !tools.OtherAccount;
             DuplicateSelect.Visibility = DuplicateButton.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
             DuplicateSelect.Content = selected > 0 ? Lang.T("Seçimi kaldır") : Lang.T("En eskiler kalsın, kopyaları seç");
             DuplicateSelect.IsEnabled = !busy;

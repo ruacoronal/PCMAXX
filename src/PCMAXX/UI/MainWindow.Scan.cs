@@ -77,7 +77,7 @@ namespace PCMAXX
             };
             ticker.Start();
 
-            Task others = full ? Task.WhenAll(ReadJunk(), ReadCleanable(), ReadPerformance(), ReadLarge()) : Task.FromResult(true);
+            Task others = full ? Task.WhenAll(ReadJunk(), ReadCleanable(), ReadPerformance(), tools.OtherAccount ? Task.FromResult(true) : ReadLarge()) : Task.FromResult(true);
             Task<Inventory> inventoryTask = Task.Run(() => engine.ReadInventory(names.Enqueue));
             Task<List<UpdateItem>> updateTask = Task.Run(() => engine.SearchUpdates());
 
@@ -90,6 +90,8 @@ namespace PCMAXX
             }
             inventoryDone = true;
             ShowInventory(inventoryFailure);
+            Inventory read = inventory;
+            Task record = inventoryFailure == null ? Task.Run(() => engine.RecordDrivers(read)) : Task.FromResult(true);
 
             if (await Task.WhenAny(updateTask, scanCancelled.Task) == scanCancelled.Task) { ScanStopped(ticker); return; }
             try { updates = await updateTask; }
@@ -102,6 +104,8 @@ namespace PCMAXX
                 if (await Task.WhenAny(others, scanCancelled.Task) == scanCancelled.Task) { ScanStopped(ticker); return; }
             }
             await others;
+            await record;
+            timeline = null;
             dial.Gauge.Set(1, 450);
             if (Motion.Enabled) await Task.Delay(500);    // Kadran dolarken
 
@@ -110,7 +114,7 @@ namespace PCMAXX
             foreach (UpdateItem item in updates) item.PropertyChanged += OnItemChanged;
             UpdateList.ItemsSource = updates;
             if (NavUpdates.IsChecked == true) EnterRows(UpdateList);
-            UpdatesCount.Text = updateFailure == null ? updates.Count.ToString(Lang.Culture) : "";
+            UpdatesCount.Text = updateFailure == null ? Recommended.ToString(Lang.Culture) : "";
             UpdatesEmptyText.Text = updateFailure ?? Lang.T("Windows Update'te bu bilgisayar için yeni sürücü yok.");
             UpdatesEmptyIcon.Source = Clips.Still(updateFailure == null ? "good" : "bad");
             UpdatesEmpty.Visibility = updates.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -142,6 +146,7 @@ namespace PCMAXX
 
         private void ShowInventory(string error)
         {
+            timeline = null;    // Sayfa açılınca yeniden okunur
             int problems = inventory.Problems.Count;
             ProblemList.ItemsSource = inventory.Problems;
             ProblemsCount.Text = error == null ? problems.ToString(Lang.Culture) : "";
@@ -156,7 +161,15 @@ namespace PCMAXX
         {
             if (busy) return;
             Inventory fresh;
-            try { fresh = await Task.Run(() => engine.ReadInventory(delegate { })); }
+            try
+            {
+                fresh = await Task.Run(() =>
+                {
+                    Inventory found = engine.ReadInventory(delegate { });
+                    engine.RecordDrivers(found);
+                    return found;
+                });
+            }
             catch (Exception) { return; }    // Eldeki liste kalır; bir sonraki tarama hatayı gösterir
             if (busy) return;
             inventory = fresh;

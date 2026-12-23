@@ -1,8 +1,13 @@
 ﻿using System;
+using System.ComponentModel;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
 using System.Security;
+using System.Text;
 using Microsoft.Win32;
 
 namespace PCMAXX
@@ -116,6 +121,58 @@ namespace PCMAXX
             })) { }
         }
 
+        // Kurulu programın bu süreçten başka bir kopyası, herhangi bir oturumda açık mı
+        public bool IsOpen() { return OpenCopies().Count > 0; }
+
+        // Otomatik taramanın penceresi olmayan kopyası on dakika tepside bekler; kullanıcı onu kapatamaz.
+        public void CloseBackground()
+        {
+            foreach (int id in OpenCopies().Where(BackgroundSignal.Ask).ToList())
+                try
+                {
+                    using (Process process = Process.GetProcessById(id))
+                        Journal.Write("Arka plan taraması kapatıldı: " + process.WaitForExit(5000));
+                }
+                catch (ArgumentException) { }    // Kapanmış
+                catch (Win32Exception) { }
+        }
+
+        private List<int> OpenCopies()
+        {
+            List<int> open = new List<int>();
+            try { Process.EnterDebugMode(); }    // Başka kullanıcının süreçleri ancak böyle okunur
+            catch (Win32Exception) { }           // Yönetici değiliz
+            try
+            {
+                using (Process self = Process.GetCurrentProcess())
+                    foreach (Process other in Process.GetProcessesByName(Name))
+                        using (other)
+                            if (other.Id != self.Id && RunsFrom(other.Id, Target)) open.Add(other.Id);
+                return open;
+            }
+            finally
+            {
+                try { Process.LeaveDebugMode(); }
+                catch (Win32Exception) { }
+            }
+        }
+
+        // Yeri okunamayan bir PCMAXX kurulu olan sayılır.
+        private static bool RunsFrom(int id, string file)
+        {
+            const uint queryLimited = 0x1000;
+            const int gone = 87;
+            IntPtr process = NativeMethods.OpenProcess(queryLimited, false, (uint)id);
+            if (process == IntPtr.Zero) return Marshal.GetLastWin32Error() != gone;    // Bu sırada kapanmış olabilir
+            try
+            {
+                StringBuilder path = new StringBuilder(1024);
+                uint size = (uint)path.Capacity;
+                return !NativeMethods.QueryFullProcessImageName(process, 0, path, ref size) || SamePath(path.ToString(), file);
+            }
+            finally { NativeMethods.CloseHandle(process); }
+        }
+
         public static bool SamePath(string first, string second)
         {
             return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), StringComparison.OrdinalIgnoreCase);
@@ -132,7 +189,7 @@ namespace PCMAXX
                 using (FileStream to = File.Create(fresh))
                     from.CopyTo(to);
                 if (!File.Exists(Target)) File.Move(fresh, Target);
-                else if (IsInUse(Target)) throw new UserException(Lang.T("Kurulu PCMAXX açık. Kapatıp yeniden deneyin."));
+                else if (IsInUse(Target)) throw new ProgramOpenException();
                 else File.Replace(fresh, Target, null);
             }
             finally { DeleteFile(fresh); }
@@ -167,6 +224,7 @@ namespace PCMAXX
                     key.SetValue("InstallDate", DateTime.Today.ToString("yyyyMMdd", CultureInfo.InvariantCulture));
                     key.SetValue("EstimatedSize", (int)(new FileInfo(Target).Length / 1024), RegistryValueKind.DWord);
                     key.SetValue("UninstallString", "\"" + Target + "\" " + Program.RemoveArgument);
+                    key.SetValue("QuietUninstallString", "\"" + Target + "\" " + Program.RemoveArgument + " " + Program.SilentArgument);
                     key.SetValue("URLInfoAbout", "https://github.com/ruacoronal/PCMAXX");
                     key.SetValue("NoModify", 1, RegistryValueKind.DWord);
                     key.SetValue("NoRepair", 1, RegistryValueKind.DWord);

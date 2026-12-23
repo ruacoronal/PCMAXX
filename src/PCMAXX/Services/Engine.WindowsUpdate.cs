@@ -77,12 +77,22 @@ namespace PCMAXX
                 string deviceId;
                 DriverItem driver = null;
                 if (inventory.DeviceByHardwareId.TryGetValue(update.HardwareId, out deviceId))
+                {
+                    update.DeviceId = deviceId;
                     byDevice.TryGetValue(deviceId, out driver);
+                }
 
                 // Windows Update çoğu cihaz için yalnızca "OtherHardware" der.
                 if (driver != null && update.Category == Format.Category(null)) update.Category = driver.Category;
 
-                bool older = false;
+                // Aygıt yazılımı da "OtherHardware" diye gelebilir. Seçilmeden önce tanınmazsa pil denetimi ve uyarı atlanırdı.
+                if (IsFirmware(update, driver))
+                {
+                    update.IsFirmware = true;
+                    update.Category = Format.Category("Firmware");
+                }
+
+                bool older = false, byVersion = false;
                 if (update.IsExtension)
                 {
                     // Ek paket asıl sürücünün yerine geçmez, sürümleri karşılaştırılamaz.
@@ -93,23 +103,40 @@ namespace PCMAXX
                     update.Current = driver.Version;
                     update.CurrentDate = driver.Date;
                     if (driver.Inf.StartsWith("oem", StringComparison.OrdinalIgnoreCase)) update.CurrentInf = driver.Inf;
-                    older = Format.IsRealDate(update.NewDate) && Format.IsRealDate(driver.Date)
-                        && update.NewDate.Value.Date < driver.Date.Value.Date;
+                    int order = Format.IsRealDate(update.NewDate) && Format.IsRealDate(driver.Date) ? update.NewDate.Value.Date.CompareTo(driver.Date.Value.Date) : 0;
+                    byVersion = order == 0 && CanCompareVersions(update, driver);
+                    older = byVersion ? SystemTools.CompareVersions(update.NewVersion, driver.Version) < 0 : order < 0;
                 }
                 else
                 {
                     update.Current = "";
                 }
 
-                update.Selected = !update.IsFirmware && !older;
-                if (older) update.Status = Lang.T("Kurulu olan daha yeni tarihli");
+                update.IsOlder = older;
+                update.Selected = update.Recommended;
+                if (older) update.Status = byVersion ? Lang.T("Kurulu sürüm daha yeni") : Lang.T("Kurulu olan daha yeni tarihli");
                 else if (update.IsFirmware) update.Status = Lang.T("Aygıt yazılımı: isterseniz seçin");
             }
+        }
+
+        private static bool IsFirmware(UpdateItem update, DriverItem driver)
+        {
+            const string root = @"UEFI\";
+            return update.IsFirmware || (driver != null && driver.IsFirmware)
+                || (update.HardwareId ?? "").StartsWith(root, StringComparison.OrdinalIgnoreCase) || (update.DeviceId ?? "").StartsWith(root, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Windows'un kendi sürücüleri Windows'un sürüm numarasını taşır; üreticininkiyle karşılaştırılamaz.
+        private static bool CanCompareVersions(UpdateItem update, DriverItem driver)
+        {
+            Version version;
+            return update.CurrentInf != null && Version.TryParse(update.NewVersion, out version) && Version.TryParse(driver.Version, out version);
         }
 
         // İndirir ve kurar. Yeniden başlatma gerekiyorsa true döner.
         public virtual bool Install(UpdateItem item, Action<ItemState> progress)
         {
+            platform.RequireIdle();
             try
             {
                 dynamic update = item.Native;

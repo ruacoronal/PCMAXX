@@ -126,6 +126,7 @@ namespace PCMAXX.Tests
         {
             if (Find<UIElement>("Dialog").Visibility == Visibility.Visible) Press(Find<Button>("DialogCancel"));
             Window.Close();
+            Tools.Fake.Commands.Done();    // Sahte araçlar hiç komut çalıştırmamalı
         }
     }
 }

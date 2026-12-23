@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -13,7 +15,16 @@ namespace PCMAXX
     {
         private readonly ClipPlayer dialogPlayer;
         private TaskCompletionSource<bool> dialogResult;
+        private bool working;                  // Yarıda kesilmemesi gereken bir iş sürüyor
         private string dialogClip = "warn";    // Confirm penceresinde oynayacak animasyon
+
+        // İşi bitmiş görünen ama arkada süren Windows komutu
+        internal TimeSpan CommandWait = TimeSpan.FromMinutes(30);      // Takılıp kalan bir komut bilgisayarı sonsuza dek açık tutmasın
+        internal TimeSpan CommandCheck = TimeSpan.FromSeconds(2);
+        private DispatcherTimer commandTimer;                          // null: süren komut yok
+        private Stopwatch commandTime;
+        private string workTitle, commandTitle;
+        private bool commandGuarded;                                   // Süre dolmadı, bilgisayar kapanmamalı
 
         private void InitializeDialogs()
         {
@@ -36,6 +47,117 @@ namespace PCMAXX
         private async Task RunTask(string title, string text, string failure, Func<Tuple<string, string, bool>> work, string icon)
         {
             if (busy) return;
+            BeginWork(title);
+            try { await RunTaskCore(title, text, failure, work, icon); }
+            finally { EndWork(); }
+        }
+
+        // İş sürerken bilgisayar kendiliğinden uyumaz, Windows'un kapanması da Program.Protect içinde durdurulur.
+        // Kapağın kapanması ya da güç düğmesi engellenemez; iş yarıda kalırsa sonraki açılışta söylenir.
+        private void BeginWork(string title)
+        {
+            working = true;
+            workTitle = title;
+            settings.BeginWork(title);
+            tools.KeepAwake(new WindowInteropHelper(this).Handle, title);
+        }
+
+        private void EndWork()
+        {
+            working = false;
+            if (tools.CommandRunning)
+            {
+                if (commandTimer == null) WatchCommand(workTitle, Stopwatch.StartNew(), true);
+                else settings.BeginWork(commandTitle);    // Bu arada yapılan başka iş, işareti kendi adıyla değiştirmişti
+                Guard();
+                return;
+            }
+            StopWatching();
+            settings.EndWork();
+            tools.AllowSleep(new WindowInteropHelper(this).Handle);
+        }
+
+        // Komut bitene kadar uyku ve kapanma koruması ile "yarıda kaldı" işareti yerinde kalır.
+        private void WatchCommand(string title, Stopwatch time, bool guarded)
+        {
+            commandTitle = title;
+            commandTime = time;
+            commandGuarded = guarded;
+            settings.BeginWork(title);
+            commandTimer = new DispatcherTimer { Interval = CommandCheck };
+            commandTimer.Tick += delegate { CheckCommand(); };
+            commandTimer.Start();
+        }
+
+        private void StopWatching()
+        {
+            if (commandTimer != null) commandTimer.Stop();
+            commandTimer = null;
+            commandGuarded = false;
+        }
+
+        private void Guard()
+        {
+            IntPtr handle = new WindowInteropHelper(this).Handle;
+            if (commandGuarded) tools.KeepAwake(handle, commandTitle);
+            else tools.AllowSleep(handle);
+        }
+
+        private void CheckCommand()
+        {
+            if (!tools.CommandRunning)
+            {
+                StopWatching();
+                if (working) return;    // Süren işin kendi koruması var
+                settings.EndWork();
+                Guard();
+                if (!busy) ShowNotice("check", Lang.T("Süren sürücü işi bitti"), Lang.T("Tamamlanması için bilgisayarı yeniden başlatın."));
+            }
+            else if (commandGuarded && commandTime.Elapsed > CommandWait)
+            {
+                Journal.Write("Windows komutu " + CommandWait.TotalMinutes + " dakikadır bitmedi, bilgisayar artık uyuyabilir ve kapanabilir");
+                commandGuarded = false;    // İşaret kalır: iş gerçekten bitmedi
+                if (!working) Guard();
+            }
+        }
+
+        // Süren bir sürücü işinin üstüne yenisi başlatılmaz.
+        private bool WaitsForCommand()
+        {
+            if (!tools.CommandRunning) return false;
+            ShowNotice("warning", Lang.T("Bir sürücü işi hâlâ sürüyor"), Platform.StillRunningText);
+            return true;
+        }
+
+        private void ShowInterrupted()
+        {
+            if (commandTimer != null) return;    // Dil değişti: komut önceki pencereden devralındı
+            string title = settings.TakeInterrupted();
+            if (title != null)
+            {
+                string text = Lang.T("{0} bitmeden program ya da bilgisayar kapanmış. Bir cihaz çalışmıyorsa detaylı tarama yapın.", title);
+                ShowNotice("warning", Lang.T("Son işlem yarıda kaldı"), text);
+                AddHistory("warning", Lang.T("Son işlem yarıda kaldı"), text, true);
+            }
+            if (!WaitsForCommand()) return;
+            WatchCommand(title ?? Lang.T("Sürücü güncelleme"), Stopwatch.StartNew(), true);
+            Guard();
+        }
+
+        // Beklenmeyen bir hatadan sonra program açık kalır. Süren bir kurulum varsa ona dokunulmaz.
+        public void ShowFailure(Exception error)
+        {
+            if (busy && !working)
+            {
+                scanning = installing = false;
+                dial.Rest();
+                SetBusy(false, PrimaryAction.Scan);
+            }
+            ShowNotice("error", Lang.T("Beklenmeyen bir hata oldu"), error.Message + " " + Lang.T("Ayrıntısı Ayarlar sayfasındaki kayıt dosyasında."));
+        }
+
+        private async Task RunTaskCore(string title, string text, string failure, Func<Tuple<string, string, bool>> work, string icon)
+        {
             PrimaryAction before = primary;
             waitLabel = Lang.T("Bekleyin");
             SetBusy(true, PrimaryAction.None);
@@ -47,7 +169,12 @@ namespace PCMAXX
             Tuple<string, string, bool> result;
             bool succeeded = true;
             try { result = await Task.Run(work); }
-            catch (Exception e) { result = Tuple.Create(failure, e.Message, false); succeeded = false; }
+            catch (Exception e)
+            {
+                if (!(e is UserException)) Journal.Write(title, e);
+                result = Tuple.Create(failure, e.Message, e is CommandStillRunningException);
+                succeeded = false;
+            }
 
             TaskBar.IsIndeterminate = false;
             TaskBar.Visibility = Visibility.Collapsed;
@@ -75,6 +202,7 @@ namespace PCMAXX
         private Task<bool> Ask(string clip, string title, string text, string okText, bool cancellable)
         {
             CloseDialog(false);
+            bool cautious = cancellable && (clip == "clean" || clip == "warn");    // Silen ve riskli işlerde Enter vazgeçer
             dialogResult = new TaskCompletionSource<bool>();
             dialogPlayer.Play(clip, 0);
             // Arkadaki sayfa buzlu cam gibi bulanıklaşır.
@@ -85,7 +213,7 @@ namespace PCMAXX
             DialogCancel.Visibility = cancellable ? Visibility.Visible : Visibility.Collapsed;
             Dialog.Visibility = Visibility.Visible;
             Motion.Enter(DialogBox);
-            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(delegate { DialogOk.Focus(); }));
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(delegate { (cautious ? DialogCancel : DialogOk).Focus(); }));
             return dialogResult.Task;
         }
 

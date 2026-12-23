@@ -24,8 +24,8 @@ namespace PCMAXX.Tests
                 CheckBox first = (CheckBox)window.Row("StartupList", 0);
                 first.IsChecked = false;
                 TestWindow.Press(first);
+                await window.Until(() => window.Text("StartupValue") == "2 program", "başlangıç programı kapanmadı");
                 Check.Equal("başlangıç Adobe Creative Cloud False", window.Tools.Calls.Last());
-                Check.Equal("2 program", window.Text("StartupValue"));
 
                 window.Tools.PowerFails = true;
                 window.Select("PowerSaver");

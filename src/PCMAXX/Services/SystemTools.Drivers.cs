@@ -12,7 +12,7 @@ namespace PCMAXX
     // Tek bir sürücüyle yapılan işlemler
     public partial class SystemTools
     {
-        // Kapatılırsa bilgisayarın kullanılamaz hale gelebileceği türler
+        // Kapatılırsa ya da silinirse bilgisayarın kullanılamaz hale gelebileceği türler
         private static readonly HashSet<string> Essential = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "System", "Computer", "Processor", "Firmware", "DiskDrive", "SCSIAdapter", "HDC", "Volume", "Display",
@@ -27,6 +27,7 @@ namespace PCMAXX
         {
             const int nothingToRestore = 259;
             const uint withoutWindows = 1;
+            platform.RequireIdle();
             IntPtr set = NativeMethods.SetupDiCreateDeviceInfoList(IntPtr.Zero, IntPtr.Zero);
             if (set == new IntPtr(-1)) throw new Win32Exception();
             try
@@ -48,17 +49,15 @@ namespace PCMAXX
 
         public virtual bool SetEnabled(DriverItem driver, bool enabled)
         {
-            string output;
-            int code = Shell.Run("pnputil.exe", (enabled ? "/enable-device \"" : "/disable-device \"") + driver.DeviceId + "\"", out output);
-            if (code != 0 && code != 3010) throw new UserException(Lang.T("Windows izin vermedi (kod {0}).", code));
-            return code == 3010;
+            int code = RunDevice((enabled ? "/enable-device \"" : "/disable-device \"") + driver.DeviceId + "\"");
+            if (code != 0 && code != NeedsReboot) throw new UserException(Lang.T("Windows izin vermedi (kod {0}).", code));
+            return code == NeedsReboot;
         }
 
         public virtual void RestartDevice(DriverItem driver)
         {
-            string output;
-            int code = Shell.Run("pnputil.exe", "/restart-device \"" + driver.DeviceId + "\"", out output);
-            if (code == 3010) throw new UserException(Lang.T("Cihaz kullanımda. Bunun yerine bilgisayarı yeniden başlatın."));
+            int code = RunDevice("/restart-device \"" + driver.DeviceId + "\"");
+            if (code == NeedsReboot) throw new UserException(Lang.T("Cihaz kullanımda. Bunun yerine bilgisayarı yeniden başlatın."));
             if (code != 0) throw new UserException(Lang.T("Windows cihazı yeniden başlatmadı (kod {0}).", code));
         }
 
@@ -66,11 +65,14 @@ namespace PCMAXX
         public virtual string BackupPackage(string inf, string name, string parent)
         {
             string safe = new string(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? ' ' : c).ToArray()).Trim(' ', '.');
-            string folder = Path.Combine(parent, DateTime.Now.ToString("yyyy-MM-dd HHmm", CultureInfo.InvariantCulture) + " " + safe);
+            string folder = Path.Combine(parent, platform.Clock.Now.ToString("yyyy-MM-dd HHmm", CultureInfo.InvariantCulture) + " " + safe);
             Directory.CreateDirectory(folder);
+            BackupMark.Clear(folder);
             string output;
-            int code = Shell.Run("pnputil.exe", "/export-driver " + inf + " \"" + folder + "\"", out output);
+            int code = platform.Commands.Run("pnputil.exe", "/export-driver " + inf + " \"" + folder + "\"", Minutes(15), out output);
             if (code != 0) throw new UserException(Lang.T("Sürücü yedeklenemedi (kod {0}).", code));
+            if (!Directory.EnumerateFiles(folder, "*.inf", SearchOption.AllDirectories).Any()) throw new UserException(Lang.T("Windows sürücüyü kopyalamadı, yedek klasörü boş."));
+            BackupMark.Write(folder, platform.Clock.Now);
             return folder;
         }
     }

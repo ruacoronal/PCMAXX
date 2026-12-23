@@ -13,6 +13,7 @@
 - **Paket yok.** NuGet bağımlılığı eklemeyin.
 - `Services` arayüzü bilmez. Kullanıcının göreceği hatalar `UserException` ile, ne yapılacağını söyleyen bir cümleyle bildirilir.
 - Bilgisayarı değiştiren her yöntem `virtual` olmalı ve `tests/PCMAXX.Tests/Fakes` içinde karşılığı bulunmalı.
+- Windows komutları, hizmetler, zamanlanmış görevler, olay günlüğü ve WMI kayıtları, diskler, ağ, saat ve özel klasörler yalnızca `Platform` üzerinden kullanılır. Testlerdeki `FakePlatform` beklenmeyen her komutta testi düşürür. Yalnızca okuyan komutlar `Commands.Run` ile çalışır, süre dolunca durdurulur; sistemi değiştirenler `Commands.Change` ile çalışır ve yarıda kesilmez.
 - Dile duyarlı karşılaştırmalara dikkat: Türkçede `I` ile `i` ayrı harflerdir. Teknik metinlerde `Ordinal` ya da `CultureInvariant` kullanın.
 - Sınıf ve yöntem adları İngilizce, açıklamalar Türkçedir.
 

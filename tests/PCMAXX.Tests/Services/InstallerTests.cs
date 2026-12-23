@@ -58,6 +58,12 @@ namespace PCMAXX.Tests
                 Check.That(!IsMarked(state.Path), "internet işareti kurulu dosyaya geçmez");
                 Check.That(File.Exists(place.Folder.At(@"Menü\PCMAXX.lnk")) && File.Exists(place.Folder.At(@"Masaüstü\PCMAXX.lnk")), "kısayollar");
                 Check.Equal<object>("\"" + state.Path + "\" /kaldir", place.Value(@"Uninstall\PCMAXX", "UninstallString"));
+                string[] quiet = ((string)place.Value(@"Uninstall\PCMAXX", "QuietUninstallString")).Split(new[] { "\" " }, StringSplitOptions.None);
+                Check.Equal("\"" + state.Path, quiet[0]);
+                FakeTools tools = new FakeTools { Installed = state };
+                Check.That(Program.IsSilent(quiet[1].Split(' ')), "Windows'un sessiz kaldırması pencere açmaz");
+                Check.Equal(0, Program.RunSilently(quiet[1].Split(' '), tools, new Settings(null), true, false));
+                Check.Sequence(tools.Calls, "zamanla Off", "bakım False", "pcmaxx kaldır");
                 Check.Equal<object>(4, place.Value(@"Uninstall\PCMAXX", "EstimatedSize"));
                 Check.Equal<object>(state.Path, place.Value(@"App Paths\PCMAXX.exe", ""));
 
@@ -90,11 +96,13 @@ namespace PCMAXX.Tests
                 string source = Path.Combine(Environment.SystemDirectory, "ping.exe");
                 place.Installer.Install(source, "1.0.0", false);
                 string target = place.Installer.Target;
+                Check.That(!place.Installer.IsOpen(), "henüz açık değil");
                 using (Process running = Process.Start(new ProcessStartInfo(target, "-n 30 127.0.0.1") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true }))
                 {
                     try
                     {
-                        Check.Contains("açık", Check.Throws<UserException>(() => place.Installer.Install(source, "2.0.0", false)).Message);
+                        Check.That(place.Installer.IsOpen(), "açık kopya görülür");
+                        Check.Contains("açık", Check.Throws<ProgramOpenException>(() => place.Installer.Install(source, "2.0.0", false)).Message);
                         Check.Equal("1.0.0", place.Installer.Read().Version);
                         Check.Equal(1, Directory.GetFiles(Path.GetDirectoryName(target)).Length, "yarım dosya kalmaz");
 
@@ -110,6 +118,34 @@ namespace PCMAXX.Tests
                 Check.That(!File.Exists(target), "kapanınca silinir");
                 await Task.Delay(500);
                 Check.That(File.Exists(place.Folder.At(@"Program\kullanicinin.txt")), "başka dosyaya dokunulmaz");
+            }
+        }
+
+        // Taramanın yerine geçen ping, kendi olayı istenince kapatılır; olayı olmayan kopya pencerelidir.
+        [Test]
+        public static async Task Only_the_background_scan_is_closed()
+        {
+            using (Place place = new Place())
+            {
+                place.Installer.Install(Path.Combine(Environment.SystemDirectory, "ping.exe"), "1.0.0", false);
+                using (Process running = Process.Start(new ProcessStartInfo(place.Installer.Target, "-n 30 127.0.0.1") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true }))
+                {
+                    try
+                    {
+                        place.Installer.CloseBackground();
+                        Check.That(!running.HasExited && place.Installer.IsOpen(), "pencereli kopyaya dokunulmaz");
+                        using (BackgroundSignal signal = new BackgroundSignal(running.Id))
+                        {
+                            Check.That(!signal.Wanted, "istenmeden kapanmaz");
+                            signal.WhenWanted(() => running.Kill());
+                            place.Installer.CloseBackground();
+                            Check.That(signal.Wanted && running.HasExited && !place.Installer.IsOpen(), "kapanması beklenir");
+                        }
+                        Check.That(!BackgroundSignal.Ask(running.Id), "biten taramanın olayı kalmaz");
+                    }
+                    finally { if (!running.HasExited) running.Kill(); }
+                }
+                for (int i = 0; i < 50 && !place.Installer.Remove(); i++) await Task.Delay(100);
             }
         }
 

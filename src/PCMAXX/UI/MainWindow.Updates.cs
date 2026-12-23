@@ -29,7 +29,7 @@ namespace PCMAXX
             SelectAllCheck.Click += delegate
             {
                 bool value = SelectAllCheck.IsChecked == true;
-                foreach (UpdateItem item in updates.Where(u => u.Selectable)) item.Selected = value;
+                foreach (UpdateItem item in updates.Where(u => u.Selectable)) item.Selected = value && item.Recommended;
             };
         }
 
@@ -53,6 +53,9 @@ namespace PCMAXX
             return updates.Where(u => u.Selected && u.Selectable).ToList();
         }
 
+        // Başlıkta ve kartta sayılanlar. Aygıt yazılımı ve eski tarihli sürücüler listede durur ama sayılmaz.
+        private int Recommended { get { return updates.Count(u => u.Selectable && u.Recommended); } }
+
         private void StopInstall()
         {
             stopRequested = true;
@@ -62,12 +65,22 @@ namespace PCMAXX
 
         private async Task Install(List<UpdateItem> items)
         {
-            if (busy || items.Count == 0) return;
+            if (busy || items.Count == 0 || WaitsForCommand()) return;
 
-            string question = Lang.T("Bu sırada ekran kısa süre kararabilir, ağ veya ses kesilebilir. Açık işlerinizi kaydedin.");
-            if (System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Offline)
-                question += "\n\n" + Lang.T("Bilgisayar pille çalışıyor. Başlamadan önce şarja takın.");
-            dialogClip = "updates";
+            bool battery = tools.OnBattery, firmware = items.Any(u => u.IsFirmware), older = items.Any(u => u.IsOlder);
+            if (battery && firmware)    // Yarıda kesilen bir aygıt yazılımı bilgisayarı açılmaz hale getirebilir
+            {
+                await AskForPower(Lang.T("Aygıt yazılımı pille güncellenmez: bilgisayar yarıda kapanırsa bir daha açılmayabilir. Şarja takın ya da aygıt yazılımının seçimini kaldırın."));
+                return;
+            }
+            List<string> parts = new List<string>();    // Uyarılar listeden önce: uzun listede kaydırmadan görünsünler
+            if (firmware) parts.Add(FirmwareWarning);
+            if (older) parts.Add(Lang.T("Kurulu sürücüden daha eski bir sürücü seçtiniz."));
+            if (battery) parts.Add(Lang.T("Bilgisayar pille çalışıyor. Başlamadan önce şarja takın."));
+            if (items.Count > 1) parts.Add(Names(items));
+            parts.Add(Lang.T("Bu sırada ekran kısa süre kararabilir, ağ veya ses kesilebilir. Açık işlerinizi kaydedin."));
+            string question = string.Join("\n\n", parts);
+            dialogClip = firmware || older ? "warn" : "updates";
             if (!await Confirm(items.Count == 1 ? Lang.T("{0} güncellensin mi?", items[0].Name) : Lang.T("{0} sürücü güncellensin mi?", items.Count), question, Lang.T("Güncelle"))) return;
 
             foreach (UpdateItem item in items.Where(u => u.LicenseText != null).ToList())
@@ -79,6 +92,40 @@ namespace PCMAXX
             }
             if (busy || items.Count == 0) return;
 
+            BeginWork(Lang.T("Sürücü güncelleme"));
+            try { await InstallItems(items); }
+            finally { EndWork(); }
+        }
+
+        private Task<bool> AskForPower(string text)
+        {
+            return Ask("warn", Lang.T("Önce şarja takın"), text, Lang.T("Tamam"), false);
+        }
+
+        // Seçimi olmayan işlerde: yedekten yükleme ve geri alma
+        private Task<bool> AskForFirmwarePower()
+        {
+            return AskForPower(Lang.T("Aygıt yazılımı pille değiştirilmez: bilgisayar yarıda kapanırsa bir daha açılmayabilir. Şarja takıp yeniden deneyin."));
+        }
+
+        private static string FirmwareWarning { get { return Lang.T("Aygıt yazılımı güncellenirken bilgisayarı kapatmayın. Bu güncelleme geri alınamayabilir."); } }
+
+        // Fiş, onaydan sonra ya da uzun bir indirme sırasında çekilmiş olabilir.
+        private void RequirePower(bool firmware)
+        {
+            if (firmware && tools.OnBattery) throw new UserException(Lang.T("Bilgisayar pile geçtiği için kurulmadı. Şarja takıp yeniden deneyin."));
+        }
+
+        private static string Names(List<UpdateItem> items)
+        {
+            const int shown = 8;
+            IEnumerable<string> lines = items.Take(shown).Select(u => "•  " + u.Name
+                + (u.IsFirmware ? " (" + Lang.T("aygıt yazılımı") + ")" : u.IsOlder ? " (" + Lang.T("daha eski") + ")" : ""));
+            return string.Join("\n", lines) + (items.Count > shown ? "\n" + Lang.T("ve {0} sürücü daha", items.Count - shown) : "");
+        }
+
+        private async Task InstallItems(List<UpdateItem> items)
+        {
             NavUpdates.IsChecked = true;
             waitLabel = Lang.T("Hazırlanıyor");
             SetBusy(true, PrimaryAction.None);
@@ -119,6 +166,8 @@ namespace PCMAXX
             OnProgress(dial.Gauge.Value);
             int done = 0, succeeded = 0;
             bool reboot = false;
+            List<string> troubled = new List<string>();    // Kuruldu ama cihazı bozulanlar
+            List<string> reasons = new List<string>();     // Kurulamayanlar ve nedenleri
             foreach (UpdateItem item in items)
             {
                 if (stopRequested) break;
@@ -145,23 +194,39 @@ namespace PCMAXX
                 item.Status = "";
                 try
                 {
+                    uint? problem = 0;
                     bool needsReboot = await Task.Run(() =>
                     {
+                        bool worked = current.DeviceId != null && tools.DeviceProblem(current.DeviceId) == 0;
                         if (settings.BackupBeforeUpdate && current.CurrentInf != null)    // Yedek alınamazsa sürücü değiştirilmez
                             tools.BackupPackage(current.CurrentInf, current.Name, settings.BackupFolder);
-                        return engine.Install(current, report);
+                        const uint restart = 14;    // Aygıt Yöneticisi: yeniden başlatınca çalışacak
+                        RequirePower(current.IsFirmware);
+                        bool restartNeeded = engine.Install(current, state =>
+                        {
+                            if (state == ItemState.Installing) RequirePower(current.IsFirmware);    // İndirme bitti, kurulum başlamak üzere
+                            report(state);
+                        });
+                        if (current.IsFirmware) tools.SetFirmwarePending();    // Yeniden başlatırken yazılacak
+                        if (worked && !restartNeeded) problem = tools.WaitForDevice(current.DeviceId);
+                        return restartNeeded || problem == restart;
                     });
                     reboot |= needsReboot;
                     succeeded++;
                     item.Selectable = false;
                     item.Selected = false;
-                    item.State = ItemState.Done;
-                    item.Status = needsReboot ? Lang.T("Kuruldu, yeniden başlatın") : Lang.T("Kuruldu");
+                    bool broken = !needsReboot && problem != 0;
+                    if (broken) troubled.Add(item.Name);
+                    item.State = broken ? ItemState.Failed : ItemState.Done;
+                    item.Status = needsReboot ? Lang.T("Kuruldu, yeniden başlatın") : !broken ? Lang.T("Kuruldu")
+                        : problem == null ? Lang.T("Kuruldu ama cihaz artık görünmüyor") : Lang.T("Kuruldu ama cihaz çalışmıyor (kod {0})", problem);
                 }
                 catch (Exception e)
                 {
                     item.State = ItemState.Failed;
                     item.Status = e.Message;
+                    reasons.Add(item.Name + ": " + e.Message);
+                    Journal.Write("Kurulamadı: " + item.Name + " " + item.NewVersion + ": " + e.Message, e is UserException ? null : e);
                 }
                 done++;
                 dial.Gauge.Set((double)done / total, 500);
@@ -172,20 +237,22 @@ namespace PCMAXX
             dial.Rest();
             if (reboot) ShowRestart();
             int failed = done - succeeded;
-            int left = updates.Count(u => u.Selectable);
+            int left = Recommended;
             UpdatesCount.Text = left.ToString(Lang.Culture);
             SetBusy(false, reboot ? PrimaryAction.Restart : left > 0 ? PrimaryAction.Update : PrimaryAction.Scan);
 
-            string clip = failed == 0 ? "good" : succeeded == 0 ? "bad" : "warn";
+            string clip = failed == 0 && troubled.Count == 0 ? "good" : succeeded == 0 ? "bad" : "warn";
             string title = failed > 0 ? Lang.T("{0} sürücü güncellendi, {1} kurulamadı", succeeded, failed) : Lang.T("{0} sürücü güncellendi", succeeded);
             string text = ((stopRequested && done < items.Count ? Lang.T("İşlem durduruldu.") + " " : "")
+                + (troubled.Count > 0 ? Lang.T("Güncellemeden sonra çalışmayan cihaz: {0}. Sürücüler sayfasında cihazı açıp önceki sürücüye dönebilirsiniz.", string.Join(", ", troubled)) + " " : "")
                 + (failed > 0 ? Lang.T("Nedenleri güncellemeler listesinde yazıyor.") + " " : "")
                 + (reboot ? Lang.T("Tamamlanması için bilgisayarı yeniden başlatın.") + " " : "") + restorePoint).Trim();
-            dial.SetMood(failed == 0 ? Mood.Good : succeeded == 0 ? Mood.Bad : Mood.Attention);
+            dial.SetMood(clip == "good" ? Mood.Good : succeeded == 0 ? Mood.Bad : Mood.Attention);
             SetDial(clip, 1, "");
             Show(title, text);
             ShowStrip(clip, title, text, false);
-            if (failed == 0 && succeeded > 0)    // Sorun varsa nedenlerin yazdığı listede kalınır
+            if (troubled.Count > 0 || failed > 0) AddHistory("drivers", title, (text + "\n" + string.Join("\n", reasons)).Trim(), true);
+            if (clip == "good" && succeeded > 0)    // Sorun varsa nedenlerin yazdığı listede kalınır
             {
                 NavHome.IsChecked = true;
                 dial.Celebrate();
@@ -205,7 +272,7 @@ namespace PCMAXX
             SaveSettings();
             updates = updates.Where(u => u != item).ToList();
             UpdateList.ItemsSource = updates;
-            UpdatesCount.Text = updates.Count(u => u.Selectable).ToString(Lang.Culture);
+            UpdatesCount.Text = Recommended.ToString(Lang.Culture);
             UpdatesEmpty.Visibility = updates.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             UpdatesEmptyText.Text = Lang.T("Kalan güncellemeleri atladınız. Ayarlar sayfasından geri alabilirsiniz.");
             UpdatesEmptyIcon.Source = Clips.Still("good");

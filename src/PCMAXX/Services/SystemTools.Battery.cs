@@ -11,7 +11,7 @@ namespace PCMAXX
     // Pil sağlığı. Kapasiteleri yalnızca Windows'un pil raporu her bilgisayarda verir.
     public partial class SystemTools
     {
-        private static BatteryInfo ReadBattery()
+        private BatteryInfo ReadBattery()
         {
             PowerStatus status = SystemInformation.PowerStatus;
             if ((status.BatteryChargeStatus & BatteryChargeStatus.NoSystemBattery) != 0) return null;
@@ -21,10 +21,11 @@ namespace PCMAXX
             try
             {
                 string output;
-                if (Shell.Run("powercfg.exe", "/batteryreport /xml /output \"" + file + "\"", out output) == 0) battery = ParseBatteryReport(XElement.Load(file));
+                if (platform.Commands.Run("powercfg.exe", "/batteryreport /xml /output \"" + file + "\"", Minutes(1), out output) == 0) battery = ParseBatteryReport(XElement.Load(file));
             }
             catch (IOException) { }
             catch (XmlException) { }
+            catch (UserException) { }    // Rapor zamanında hazırlanmadı
             finally { File.Delete(file); }
 
             battery = battery ?? new BatteryInfo();

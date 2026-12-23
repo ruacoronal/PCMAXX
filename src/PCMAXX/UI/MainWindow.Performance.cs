@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -22,7 +23,11 @@ namespace PCMAXX
 
         private void InitializePerformance()
         {
-            NavPerformance.Checked += async delegate { await ReadPerformance(); };
+            NavPerformance.Checked += async delegate
+            {
+                startupTasks = startupServices = null;    // Başka bir program bu arada değiştirmiş olabilir
+                await ReadPerformance();
+            };
             DiskButton.Click += async delegate
             {
                 await RunTask(Lang.T("Disk iyileştiriliyor"), Lang.T("Diskin türüne göre birkaç dakika sürebilir."), Lang.T("Disk iyileştirilemedi"), () =>
@@ -34,6 +39,9 @@ namespace PCMAXX
             PowerSaver.Checked += async delegate { await SetPower(PowerMode.Saver); };
             PowerBalanced.Checked += async delegate { await SetPower(PowerMode.Balanced); };
             PowerPerformance.Checked += async delegate { await SetPower(PowerMode.Performance); };
+            TabStartPrograms.Checked += delegate { ShowStartup(); };
+            TabStartTasks.Checked += delegate { ShowStartup(); };
+            TabStartServices.Checked += delegate { ShowStartup(); };
             StartupList.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnStartupClick));
             ProcessorChart.Children.Add(processorChart);
             MemoryChart.Children.Add(memoryChart);
@@ -74,8 +82,41 @@ namespace PCMAXX
             if (performance.Disks != "") DiskText.Text = performance.Disks;
             FreeValue.Text = Lang.T("{0} boş", Format.Bytes(performance.DiskFree));
             ShowBattery(performance.Battery);
-            StartupList.ItemsSource = performance.Startup;
+            ShowStartup();
             ShowStartupCount();
+        }
+
+        private List<StartupItem> startupTasks, startupServices;    // null: henüz okunmadı
+        private bool changingStartup;
+
+        // Görevler ve hizmetler ancak sekmesi açılınca okunur.
+        private async void ShowStartup()
+        {
+            bool tasks = TabStartTasks.IsChecked == true, services = TabStartServices.IsChecked == true;
+            string needed = elevated ? "" : " " + Lang.T("Değiştirmek için programı yönetici olarak açın.");
+            StartupText.Text = tasks ? Lang.T("Programların kurduğu görevler. Windows'unkiler gösterilmez. Kapattığınız görevi buradan yeniden açabilirsiniz.") + needed
+                : services ? Lang.T("Başka yayıncıların, kendiliğinden başlayan hizmetleri. Kapattığınız hizmet çalışıyorsa durdurulmaz; bundan sonra yalnızca programı gerek duyunca başlar.") + needed
+                : Lang.T("Kapattığınız program Windows ile birlikte açılmaz, kendiniz açtığınızda yine çalışır.");
+            if (!tasks && !services) StartupList.ItemsSource = performance == null ? null : performance.Startup;
+            else if ((tasks ? startupTasks : startupServices) != null) StartupList.ItemsSource = tasks ? startupTasks : startupServices;
+            else
+            {
+                StartupList.ItemsSource = null;
+                List<StartupItem> found;
+                string error = null;
+                try { found = await Task.Run(() => tasks ? tools.ReadStartupTasks() : tools.ReadStartupServices()); }
+                catch (Exception e)
+                {
+                    found = new List<StartupItem>();
+                    error = e.Message;
+                }
+                if (tasks) startupTasks = found; else startupServices = found;
+                if ((tasks ? TabStartTasks : TabStartServices).IsChecked != true) return;    // Bu arada başka sekmeye geçildi
+                StartupList.ItemsSource = found;
+                if (error != null) StartupText.Text = error;
+                else if (found.Count == 0) StartupText.Text = tasks ? Lang.T("Başka programların kurduğu görev yok.") : Lang.T("Kendiliğinden başlayan, başka yayıncılara ait hizmet yok.");
+            }
+            UpdatePerformanceControls();
         }
 
         private void ShowBattery(BatteryInfo battery)
@@ -122,10 +163,22 @@ namespace PCMAXX
             CheckBox box = e.OriginalSource as CheckBox;
             StartupItem item = box == null ? null : box.DataContext as StartupItem;
             if (item == null) return;
+            if (changingStartup) { box.IsChecked = item.Enabled; return; }    // Önceki değişiklik sürüyor
+            bool wanted = box.IsChecked == true;
+            if (item.Kind == StartupKind.Service && !wanted)
+            {
+                box.IsChecked = true;    // Onaylanana kadar eski halinde görünür
+                dialogClip = "warn";
+                if (!await Confirm(Lang.T("{0} kendiliğinden başlamasın mı?", item.Name), Lang.T("Donanım ve güncelleme hizmetleri kapanınca bazı özellikler çalışmayabilir. Buradan yeniden açabilirsiniz."), Lang.T("Kapat")) || busy) return;
+            }
             string error = null;
-            try { tools.SetStartup(item, box.IsChecked == true); }
+            changingStartup = true;
+            try { await Task.Run(() => tools.SetStartup(item, wanted)); }
             catch (Exception x) { error = x.Message; }
+            changingStartup = false;
             box.IsChecked = item.Enabled;
+            if (error == null && item.Kind != StartupKind.Program)
+                AddHistory("component", item.Enabled ? Lang.T("{0} yeniden açıldı", item.Name) : Lang.T("{0} kapatıldı", item.Name), item.Kind == StartupKind.Task ? Lang.T("Zamanlanmış görev") : Lang.T("Hizmet"), false);
             ShowStartupCount();
             RefreshHome();
             if (error != null) await Ask("warn", Lang.T("{0} değiştirilemedi", item.Name), error, Lang.T("Tamam"), false);
@@ -157,7 +210,7 @@ namespace PCMAXX
         private void UpdatePerformanceControls()
         {
             PowerPanel.IsEnabled = !busy && performance != null && performance.Power != PowerMode.Unsupported;
-            StartupList.IsEnabled = !busy;
+            StartupList.IsEnabled = !busy && (elevated || TabStartPrograms.IsChecked == true);
             DiskButton.IsEnabled = !busy && elevated;
             DiskButton.ToolTip = ElevationHint;
         }

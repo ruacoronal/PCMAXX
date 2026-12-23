@@ -11,36 +11,54 @@
 | **Güncellemeler** | Sürücüleri Windows Update'ten bulur ve kurar. Önce geri yükleme noktası oluşturur, isterseniz eski sürücüyü de yedekler. İstemediğiniz sürümü atlayabilirsiniz. |
 | **Sorun giderici** | Çalışmayan cihazları nedeniyle gösterir ve onarmayı dener. Ses, internet, Bluetooth, yazıcı ve Windows Update için hızlı onarım sunar. |
 | **Kurulu sürücüler** | Sürücüyü geri alır, yedekler, cihazı yeniden başlatır ya da devre dışı bırakır. HTML rapor kaydeder. |
-| **Yedekleme** | Üçüncü taraf sürücülerin hepsini bir klasöre kopyalar ve oradan geri yükler. |
+| **Yedekleme** | Üçüncü taraf sürücülerin hepsini bir klasöre kopyalar ve oradan geri yükler. Ayarlar'da seçili yedek klasöründeki yedekleri listeler; başka yerdekiler klasörü seçilerek yüklenir. |
 | **Temizleyici** | Tarayıcı ve Windows artıklarını, kopuk cihazları, eski sürücü paketlerini, büyük ve yinelenen dosyaları temizler. |
-| **Uygulamalar** | Kurulu programları boyuta ve tarihe göre sıralar, kendi kaldırıcılarıyla kaldırır. Bağlantı ve dosyalarınızı hangi uygulamanın açtığını gösterir, değiştirmek için Windows Ayarları'nın ilgili sayfasını açar. |
+| **Uygulamalar** | Kurulu programları boyuta ve tarihe göre sıralar, kendi kaldırıcılarıyla kaldırır. Ardından geride kalmış olabilecek klasörleri gösterir. Bağlantı ve dosyalarınızı hangi uygulamanın açtığını gösterir, değiştirmek için Windows Ayarları'nın ilgili sayfasını açar. |
 | **Disk analizi** | Hangi klasörün ne kadar yer kapladığını harita ve liste olarak gösterir. |
-| **Performans** | Canlı işlemci, bellek ve ağ grafikleri, pil ve disk sağlığı, güç modu, başlangıç programları. |
+| **Performans** | Canlı işlemci, bellek ve ağ grafikleri, pil ve disk sağlığı, güç modu. Başlangıç programları, zamanlanmış görevler ve başka yayıncıların hizmetleri kapatılıp yeniden açılabilir. |
+| **Sistem bilgisi** | İşlemci, anakart, BIOS, bellek modülleri ve boş yuvalar, ekran kartı, ekranlar ve diskler. Disklerin sıcaklığı, kalan ömrü ve isteğe bağlı hız testi. Kopyalanabilir ya da HTML olarak kaydedilebilir; seri numaraları istenmedikçe gizlidir. |
+| **Ağ** | Yönlendiriciyi, interneti, DNS'i ve web sitelerini ayrı ayrı dener, DNS sunucularını karşılaştırır, hangi programın nereye bağlı olduğunu gösterir. |
+| **Geçmiş** | Yapılan işlemler, hangi sürücünün ne zaman hangi sürüme geçtiği, mavi ekranlar ve çökmeler sade açıklamalarıyla. |
 
-**Hızlı tarama** yalnızca sürücülere bakar, **detaylı tarama** bütün konuları denetler. `Ctrl+K` ile bütün sayfa ve işlemler aranabilir.
+**Hızlı tarama** yalnızca sürücülere bakar, **detaylı tarama** bütün konuları denetler. `Ctrl+K` ile bütün sayfa ve işlemler aranabilir. Kapalı gelen **haftalık bakım**, sürücüleri tarar ve yalnızca seçtiğiniz zararsız bölümleri temizler. Sürücü kurmaz, pilde ve tam ekranda çalışmaz.
 
 | | |
 |---|---|
 | ![Disk analizi](docs/tr/disk.png) | ![Yinelenen dosyalar](docs/tr/yinelenenler.png) |
+| ![Sistem bilgisi](docs/tr/sistem.png) | ![Çökme geçmişi](docs/tr/cokmeler.png) |
 | ![Uygulamalar](docs/tr/apps.png) | ![Koyu tema](docs/tr/koyu-performance.png) |
 
 ## Gereksinimler
 
 - Windows 10 (1903) ya da Windows 11, 64 bit
+- Cihaz onarma, devre dışı bırakma ve silme için Windows 10 sürüm 2004 ya da daha yenisi
 - .NET Framework 4.8 (bu Windows sürümlerinde yüklü gelir)
 - Türkçe ve İngilizce. Dil Windows'a göre seçilir: Türkçeyse Türkçe, başka bir dilse İngilizce. Ayarlar'dan da değiştirilebilir.
-- Kurma, silme ve onarma için yönetici izni. İzin verilmezse program yalnızca okuyan haliyle açılır.
+- Sürücü ve cihazları kurmak, geri yüklemek, onarmak ve kaldırmak, zamanlanmış görev ve hizmetleri kapatıp açmak için yönetici izni. İzin verilmezse bu işlemler kapalı kalır; tarama, kendi artık dosyalarınızı silme, dosya ve yedekleri Geri Dönüşüm Kutusu'na taşıma ve başka programların kaldırıcısını açma çalışır.
 
 `PCMAXX.exe` kurulmadan çalışır. `PCMAXX-Setup.exe` aynı dosyadır: adı sayesinde kurulum penceresiyle açılır, PCMAXX'i Program Files'a kurar, Başlat menüsüne ve Windows'un program listesine ekler. İkisi de dijital olarak imzalı olmadığı için Windows SmartScreen uyarı gösterebilir.
+
+Pencere açmadan kurmak ve kaldırmak için yönetici olarak:
+
+```powershell
+Start-Process .\PCMAXX-Setup.exe "/kur /sessiz" -Wait -PassThru
+Start-Process "$env:ProgramFiles\PCMAXX\PCMAXX.exe" "/kaldir /sessiz" -Wait -PassThru
+```
+
+Kaldırırken `/ayarlarisil` eklenirse ayarlar da silinir. Bu yalnızca oturumu açan kullanıcının kendi hesabıyla olur; SYSTEM gibi başka bir hesapla hiçbir şey kaldırılmaz ve 1625 döner. Çıkış kodları: 0 tamam, 740 yönetici izni gerekli, 1618 PCMAXX açık: kaldırırken bu oturumdaki herhangi bir kopya (kurulmadan açılan da) ve başka oturumlardaki kurulu kopya, kurarken kurulu kopya (arka plan taraması kendiliğinden kapatılır, sayılmaz), 1625 kullanıcının ayarlarına ulaşılamıyor, 1638 daha yenisi kurulu, 1603 hata.
 
 ## Güvenlik ve gizlilik
 
 - Sürücüler yalnızca Windows Update'ten gelir. Programın kendi sunucusu yoktur ve kullanım verisi toplamaz.
-- Silmeden önce onay ister. Büyük ve yinelenen dosyalar Geri Dönüşüm Kutusu'na gider, her yinelenen dosyadan en az bir kopya bırakılır.
+- Yeni PCMAXX sürümüne ancak siz isterseniz bakar. O zaman GitHub'dan yalnızca son sürüm numarasını okur.
+- Ağ sayfası yalnızca siz bir test başlatınca istek gönderir: yönlendiricinize, DNS sunucularınıza, 1.1.1.1 ya da 8.8.8.8 adresine, Microsoft'un bağlantı denetimi sayfasına; karşılaştırmada ayrıca Cloudflare, Google, Quad9 ve OpenDNS sunucularına.
+- Çökmelerin nedenleri kesin değildir, Windows'un yazdıklarına dayanan olasılıklardır.
+- Silmeden önce onay ister; açtıysanız haftalık bakım bunun dışındadır. Büyük ve yinelenen dosyalar Geri Dönüşüm Kutusu'na gider, her yinelenen dosyadan en az bir kopya bırakılır.
 - **Temizleyicinin öbür bölümleri kalıcı olarak siler.** Çerezler, geçmiş ve Geri Dönüşüm Kutusu bu yüzden seçili gelmez.
 - Kayıtlı parolalara dokunmaz, klasör bağlantılarını izlemez, açık tarayıcının dosyalarını silmez.
 - Kayıt defteri temizliği ve "RAM hızlandırma" yoktur. İkisinin de ölçülebilir bir yararı olmaz.
-- Ayarlar ve işlem geçmişi `%LOCALAPPDATA%\PCMAXX\ayarlar.xml` dosyasında durur.
+- Ayarlar ve işlem geçmişi `%LOCALAPPDATA%\PCMAXX\ayarlar.xml` dosyasında, çalıştırılan komutların kaydı yanındaki `kayit.txt` dosyasında, taramalarda görülen sürücü sürümleri `suruculer.xml` dosyasında durur. Hiçbiri bilgisayardan çıkmaz.
+- Kapattığınız hizmetin eski başlangıç türü kayıt defterinde `HKLM\SOFTWARE\PCMAXX.KapatilanHizmetler` altında saklanır. PCMAXX kaldırılınca da orada kalır; eski hallerini istiyorsanız hizmetleri önce yeniden açın.
 
 Sürücü değiştirmek her zaman bir miktar risk taşır. Geri yükleme noktası seçeneğini açık bırakın ve önemli dosyalarınızı ayrıca yedekleyin.
 

@@ -9,6 +9,7 @@ namespace PCMAXX
     public sealed class JunkItem : SelectableItem
     {
         public JunkKind Kind;
+        public string Id = "";                     // Yalnızca zamanlanmış bakımın temizleyebildiği bölümlerde dolu, bkz. Settings.SafeJunk
         public string Group { get; set; }
         public string Name { get; set; }
         public string Note { get; set; }

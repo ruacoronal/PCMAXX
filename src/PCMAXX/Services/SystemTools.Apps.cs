@@ -22,7 +22,7 @@ namespace PCMAXX
             List<InstalledApp> apps = new List<InstalledApp>();
             AddApps(apps, RegistryHive.LocalMachine, RegistryView.Registry64);
             AddApps(apps, RegistryHive.LocalMachine, RegistryView.Registry32);
-            AddApps(apps, RegistryHive.CurrentUser, RegistryView.Registry64);
+            if (!OtherAccount) AddApps(apps, RegistryHive.CurrentUser, RegistryView.Registry64);
             return apps.GroupBy(a => a.Name + "|" + a.Version + "|" + a.Command, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
         }
 
@@ -58,6 +58,7 @@ namespace PCMAXX
                 Publisher = (key.GetValue("Publisher") as string ?? "").Trim(),
                 Version = (key.GetValue("DisplayVersion") as string ?? "").Trim(),
                 Command = command,
+                Folder = Environment.ExpandEnvironmentVariables(key.GetValue("InstallLocation") as string ?? "").Trim().Trim('"').TrimEnd('\\'),
                 Installed = ParseInstallDate(key.GetValue("InstallDate") as string)
             };
             object size = key.GetValue("EstimatedSize");

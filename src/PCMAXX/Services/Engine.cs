@@ -12,18 +12,25 @@ namespace PCMAXX
     // Buradaki yöntemler uzun sürebilir; arayüz onları arka planda çağırır.
     public partial class Engine
     {
+        private readonly Platform platform;
+
+        public Engine() : this(new Platform()) { }
+        public Engine(Platform platform) { this.platform = platform; }
+
         // onDevice, okunan her cihazın adıyla çağrılır.
         public virtual Inventory ReadInventory(Action<string> onDevice)
         {
             Inventory inventory = new Inventory();
+            Dictionary<string, string> services = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (ManagementBaseObject device in Wmi.Query(
-                "SELECT DeviceID, Name, HardwareID, CompatibleID, ConfigManagerErrorCode, PNPClass FROM Win32_PnPEntity"))
+                "SELECT DeviceID, Name, HardwareID, CompatibleID, ConfigManagerErrorCode, PNPClass, Service FROM Win32_PnPEntity"))
             {
                 string id = device["DeviceID"] as string;
                 if (id == null) continue;
                 string deviceName = device["Name"] as string;
                 inventory.DeviceCount++;
+                services[id] = device["Service"] as string ?? "";
                 if (!string.IsNullOrEmpty(deviceName)) onDevice(deviceName);
                 string[] hardwareIds = device["HardwareID"] as string[] ?? new string[0];
                 string[] compatibleIds = device["CompatibleID"] as string[] ?? new string[0];
@@ -50,8 +57,11 @@ namespace PCMAXX
                 string version = driver["DriverVersion"] as string;
                 string name = driver["DeviceName"] as string;
                 if (string.IsNullOrEmpty(version) || string.IsNullOrEmpty(name)) continue;
+                string service;
+                if (!services.TryGetValue(driver["DeviceID"] as string ?? "", out service)) service = "";
                 inventory.Drivers.Add(new DriverItem
                 {
+                    Service = service,
                     Name = name,
                     Provider = driver["DriverProviderName"] as string ?? "",
                     Version = version,

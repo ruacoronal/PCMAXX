@@ -10,7 +10,7 @@ namespace PCMAXX.Tests
         {
             using (TestWindow window = await TestWindow.Ready())
             {
-                Check.Equal("5 güncelleme var", window.Text("Headline"));
+                Check.Equal("3 güncelleme var", window.Text("Headline"));
                 Check.Equal("Güncelle", window.Text("DialLabel"));
                 Check.Equal("3 sürücü", window.Text("DialNote"));
                 Check.Equal("1 sorunlu cihaz", window.Text("HomeProblems"));
@@ -56,7 +56,6 @@ namespace PCMAXX.Tests
             {
                 window.Click("FullButton");
                 await window.Idle();
-                foreach (UpdateItem update in window.Updates) update.Selected = true;
                 window.Click("PrimaryButton");
                 await window.Idle();
 
