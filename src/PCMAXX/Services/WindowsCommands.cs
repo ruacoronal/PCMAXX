@@ -110,8 +110,9 @@ namespace PCMAXX
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,
-                StandardOutputEncoding = Encoding.GetEncoding(NativeMethods.GetOEMCP())
+                StandardOutputEncoding = Path.IsPathRooted(program) ? Encoding.UTF8 : Encoding.GetEncoding(NativeMethods.GetOEMCP())    // winget UTF-8 yazar
             };
+            program = Path.GetFileName(program);
             string command = program + " " + arguments;
             Stopwatch time = Stopwatch.StartNew();
             Process process = Process.Start(start);

@@ -213,7 +213,7 @@
           </StackPanel>
 
           <StackPanel Grid.Column="1" Grid.RowSpan="3" VerticalAlignment="Center" Margin="18,0,0,8">
-            <Button x:Name="CardUpdates" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+            <Button x:Name="CardUpdates" Style="{StaticResource CardButton}" Margin="0,0,0,4">
               <DockPanel>
                 <Grid Margin="0,0,11,0">
                   <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.sync}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
@@ -222,7 +222,7 @@
                 <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Güncellemeler'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomeUpdates" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
               </DockPanel>
             </Button>
-            <Button x:Name="CardProblems" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+            <Button x:Name="CardProblems" Style="{StaticResource CardButton}" Margin="0,0,0,4">
               <DockPanel>
                 <Grid Margin="0,0,11,0">
                   <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.repair}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
@@ -231,7 +231,16 @@
                 <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Sorun giderici'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomeProblems" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
               </DockPanel>
             </Button>
-            <Button x:Name="CardJunk" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+            <Button x:Name="CardApps" Style="{StaticResource CardButton}" Margin="0,0,0,4">
+              <DockPanel>
+                <Grid Margin="0,0,11,0">
+                  <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.apps}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+                  <Border x:Name="BadgeApps" Width="16" Height="16" CornerRadius="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-3" Visibility="Collapsed"><TextBlock Style="{StaticResource Icon}" FontSize="10" FontWeight="Bold" Foreground="White"/></Border>
+                </Grid>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Program güncellemeleri'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomeApps" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+              </DockPanel>
+            </Button>
+            <Button x:Name="CardJunk" Style="{StaticResource CardButton}" Margin="0,0,0,4">
               <DockPanel>
                 <Grid Margin="0,0,11,0">
                   <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.broom}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
@@ -240,7 +249,7 @@
                 <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Gereksiz dosyalar'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomeJunk" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
               </DockPanel>
             </Button>
-            <Button x:Name="CardClean" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+            <Button x:Name="CardClean" Style="{StaticResource CardButton}" Margin="0,0,0,4">
               <DockPanel>
                 <Grid Margin="0,0,11,0">
                   <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.drivers}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
@@ -249,7 +258,7 @@
                 <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Eski sürücüler'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomeClean" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
               </DockPanel>
             </Button>
-            <Button x:Name="CardLarge" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+            <Button x:Name="CardLarge" Style="{StaticResource CardButton}" Margin="0,0,0,4">
               <DockPanel>
                 <Grid Margin="0,0,11,0">
                   <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.document}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
@@ -258,7 +267,7 @@
                 <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Büyük dosyalar'}" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="HomeLarge" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
               </DockPanel>
             </Button>
-            <Button x:Name="CardPerformance" Style="{StaticResource CardButton}" Margin="0,0,0,8">
+            <Button x:Name="CardPerformance" Style="{StaticResource CardButton}" Margin="0,0,0,4">
               <DockPanel>
                 <Grid Margin="0,0,11,0">
                   <Border Style="{StaticResource IconTile}" Width="38" Height="38"><Image Source="{DynamicResource Icon.gauge}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
@@ -484,6 +493,7 @@
           <Border DockPanel.Dock="Top" HorizontalAlignment="Left" Background="{DynamicResource GrooveFill}" CornerRadius="12" Padding="3" Margin="0,0,0,14">
             <StackPanel Orientation="Horizontal">
               <RadioButton x:Name="TabPrograms" Style="{StaticResource Segment}" GroupName="Apps" Content="{l:T 'Kurulu programlar'}" IsChecked="True"/>
+              <RadioButton x:Name="TabAppUpdates" Style="{StaticResource Segment}" GroupName="Apps" Content="{l:T 'Program güncellemeleri'}"/>
               <RadioButton x:Name="TabDefaults" Style="{StaticResource Segment}" GroupName="Apps" Content="{l:T 'Varsayılan uygulamalar'}"/>
             </StackPanel>
           </Border>
@@ -520,6 +530,21 @@
           <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
             <ItemsControl x:Name="AppList" ItemTemplate="{StaticResource AppRow}" Focusable="False"/>
           </ScrollViewer>
+          </DockPanel>
+          <DockPanel x:Name="AppUpdatesTab" Visibility="Collapsed">
+            <Border DockPanel.Dock="Top" Style="{StaticResource Panel}"><DockPanel>
+              <Border Style="{StaticResource IconTile}" Margin="0,0,14,0"><Image Source="{DynamicResource Icon.sync}" Style="{StaticResource Img}" Width="24" Height="24"/></Border>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                <Button x:Name="AppUpdateStop" Content="{l:T 'Durdur'}" MinWidth="120" Visibility="Collapsed"/>
+                <Button x:Name="AppUpdateButton" Style="{StaticResource Solid}" Content="{l:T 'Güncelle'}" MinWidth="120"/>
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center"><TextBlock x:Name="AppUpdateTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock x:Name="AppUpdateText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel>
+            </DockPanel></Border>
+            <CheckBox x:Name="AppUpdateAll" DockPanel.Dock="Top" Content="{l:T 'Tümünü seç'}" Margin="17,0,0,10" HorizontalAlignment="Left" Visibility="Collapsed"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+              <ItemsControl x:Name="AppUpdateList" ItemTemplate="{StaticResource AppUpdateRow}" Focusable="False"/>
+            </ScrollViewer>
           </DockPanel>
           <ScrollViewer x:Name="DefaultsTab" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed">
             <ItemsControl x:Name="DefaultList" ItemTemplate="{StaticResource DefaultRow}" Focusable="False"/>

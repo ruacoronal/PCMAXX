@@ -58,7 +58,7 @@ namespace PCMAXX.Tests
         public bool StillRunning { get; set; }
 
         // Sistemi değiştiren komutlar Change ile çalışmalıdır; Run süre dolunca onları yarıda keserdi.
-        private static readonly string[] changing = { "/add-driver", "/delete-driver", "/enable-device", "/disable-device", "/restart-device", "/remove-device", "/scan-devices", "/flushdns", "/O" };
+        private static readonly string[] changing = { "/add-driver", "/delete-driver", "/enable-device", "/disable-device", "/restart-device", "/remove-device", "/scan-devices", "/flushdns", "/O", "--accept-package-agreements" };
 
         public int Run(string program, string arguments, TimeSpan limit, out string output) { return Next(program, arguments, false, out output); }
         public int Change(string program, string arguments, TimeSpan limit, out string output) { return Next(program, arguments, true, out output); }
@@ -184,6 +184,7 @@ namespace PCMAXX.Tests
         public bool RestartPending { get; set; }
         public bool OnBattery { get; set; }
         public bool FullScreen { get; set; }
+        public string WingetPath { get; set; }
         public AccountMatch Account { get; set; }
         public bool FirmwarePending { get; set; }
         public void SetFirmwarePending() { FirmwarePending = true; }

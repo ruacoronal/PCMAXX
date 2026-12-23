@@ -27,6 +27,8 @@ namespace PCMAXX.Tests
         {
             string prefix = theme == ThemeChoice.Dark ? "koyu-" : "";
             FakeTools tools = new FakeTools { Pace = 40 };
+            tools.AppUpdates.AddRange(FakeTools.SampleUpdates());
+            tools.OnUpdateApp = update => { if (update.Id == "Mozilla.Firefox") throw new UserException(Lang.T("Program açık. Kapatıp yeniden deneyin.")); return false; };
             using (TestWindow window = new TestWindow(new FakeEngine { AllGood = true, Pace = 40 }, tools, new Settings(null) { Theme = theme, BackupFolder = Lang.IsEnglish ? @"D:\Driver Backups" : @"D:\Sürücü Yedekleri" }, true, true))
             {
                 await window.Idle();
@@ -115,6 +117,19 @@ namespace PCMAXX.Tests
                 Shot(window, prefix + "varsayilanlar");
                 window.Select("TabPrograms");
                 tools.Leftovers = new System.Collections.Generic.List<Leftover> { new Leftover { Path = @"C:\Program Files\Blender Foundation\Blender", Size = 48000000, Selected = true }, new Leftover { Path = @"C:\Users\ornek\AppData\Roaming\Blender", Size = 2100000 } };
+                window.Select("TabAppUpdates");
+                await Task.Delay(900);
+                Shot(window, prefix + "program-guncelle");
+                window.Click("AppUpdateButton");
+                await Task.Delay(900);
+                Shot(window, prefix + "program-onay");
+                window.Click("DialogOk");
+                await Task.Delay(500);
+                Shot(window, prefix + "program-suruyor");
+                await window.Idle();
+                await Task.Delay(700);
+                Shot(window, prefix + "program-bitti");
+                window.Select("TabPrograms");
                 TestWindow.Press(window.Row("AppList", 0));
                 await Task.Delay(500);
                 window.Click("DialogOk");

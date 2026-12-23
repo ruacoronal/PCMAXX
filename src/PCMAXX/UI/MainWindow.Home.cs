@@ -75,6 +75,7 @@ namespace PCMAXX
             long cleanSize = cleanable == null ? 0 : cleanable.Where(c => c.Selected).Sum(c => c.Size);
             int startup = performance == null ? 0 : performance.Startup.Count(s => s.Enabled);
             double free = performance == null || performance.DiskSize <= 0 ? 1 : (double)performance.DiskFree / performance.DiskSize;
+            int newApps = appUpdates == null ? 0 : appUpdates.Count(u => u.Selectable);
             bool full = free < 0.1, failing = performance != null && performance.DiskWarning;
 
             return new List<Step>
@@ -93,6 +94,13 @@ namespace PCMAXX
                     Known = scanned && inventoryFailure == null, Attention = scanned && problems > 0,
                     Text = scanning ? Lang.T("Cihazlar denetleniyor") : inventoryFailure != null ? Lang.T("Okunamadı") : !scanned ? Lang.T("Henüz bakılmadı") : problems == 0 ? Lang.T("Cihazlar çalışıyor") : Lang.T("{0} sorunlu cihaz", problems),
                     Headline = Lang.T("{0} cihazda sorun var", problems), Advice = Lang.T("Sorun gidericiyi deneyebilirsiniz."), First = Lang.T("Önce sorunlu cihazı onarmayı deneyin.")
+                },
+                new Step
+                {
+                    Id = "Apps", Title = Lang.T("Program güncellemeleri"), Open = OpenAppUpdates, Clip = "updates",
+                    Known = appUpdates != null && !readingAppUpdates, Attention = !readingAppUpdates && newApps > 0,
+                    Text = readingAppUpdates ? Lang.T("Aranıyor") : appUpdateFailure != null ? Lang.T("Denetlenemedi") : appUpdates == null ? unknown : newApps == 0 ? Lang.T("Programlar güncel") : Lang.T("{0} yeni sürüm", newApps),
+                    Headline = Lang.T("{0} programın yeni sürümü var", newApps), Advice = Lang.T("Hangilerinin güncelleneceğini Uygulamalar sayfasında seçersiniz."), First = Lang.T("Önce programlarınızı güncelleyin.")
                 },
                 new Step
                 {
@@ -133,6 +141,12 @@ namespace PCMAXX
         {
             tab.IsChecked = true;
             NavCleaner.IsChecked = true;
+        }
+
+        private void OpenAppUpdates()
+        {
+            TabAppUpdates.IsChecked = true;
+            NavApps.IsChecked = true;
         }
 
         // Arızalanan disk her şeyden önce gelir.
@@ -195,7 +209,7 @@ namespace PCMAXX
                 dial.SetMood(Mood.Good);
                 SetDial("good", 1, "");
                 if (celebrate) dial.Celebrate();
-                if (fullScan) Show(Lang.T("Bilgisayarınız iyi durumda"), Lang.T("Sürücüler, cihazlar, gereksiz dosyalar ve performans denetlendi."));
+                if (fullScan) Show(Lang.T("Bilgisayarınız iyi durumda"), Lang.T("Sürücüler, cihazlar, programlar, gereksiz dosyalar ve performans denetlendi."));
                 else Show(Lang.T("Sürücüleriniz güncel"), Lang.T("{0} sürücü tarandı ve bütün cihazlar düzgün çalışıyor.", inventory.Drivers.Count));
             }
             else

@@ -123,6 +123,10 @@ namespace PCMAXX
         public static extern int GetExtendedTcpTable(IntPtr table, ref int size, bool sort, int family, int what, int reserved);
         [DllImport("shell32.dll")]
         public static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint flags, IntPtr token, out IntPtr path);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        public static extern int GetPackagesByPackageFamily(string family, ref uint count, [Out] IntPtr[] names, ref uint length, IntPtr buffer);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        public static extern int GetPackagePathByFullName(string name, ref uint length, StringBuilder path);
         [DllImport("shell32.dll")]
         public static extern int SHQueryUserNotificationState(out int state);
 

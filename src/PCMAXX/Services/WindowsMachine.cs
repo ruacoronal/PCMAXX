@@ -23,6 +23,46 @@ namespace PCMAXX
             this.firmwareKey = firmwareKey;
         }
 
+        // Kullanıcının klasöründeki "winget" kısayolu değil, WindowsApps altındaki asıl dosya: kısayolun yerine başka bir dosya
+        // konabilirdi ve PCMAXX onu yönetici izniyle çalıştırırdı.
+        public string WingetPath
+        {
+            get
+            {
+                string name = NewestPackage("Microsoft.DesktopAppInstaller_8wekyb3d8bbwe");
+                if (name == null) return null;
+                uint length = 0;
+                NativeMethods.GetPackagePathByFullName(name, ref length, null);
+                StringBuilder folder = new StringBuilder((int)length + 1);
+                if (length == 0 || NativeMethods.GetPackagePathByFullName(name, ref length, folder) != 0) return null;
+                string path = Path.Combine(folder.ToString(), "winget.exe");
+                return File.Exists(path) ? path : null;
+            }
+        }
+
+        private static string NewestPackage(string family)
+        {
+            uint count = 0, length = 0;
+            NativeMethods.GetPackagesByPackageFamily(family, ref count, null, ref length, IntPtr.Zero);
+            if (count == 0) return null;
+            IntPtr[] names = new IntPtr[count];
+            IntPtr buffer = System.Runtime.InteropServices.Marshal.AllocHGlobal((int)length * 2);
+            try
+            {
+                if (NativeMethods.GetPackagesByPackageFamily(family, ref count, names, ref length, buffer) != 0) return null;    // Bu arada değişmiş
+                return names.Take((int)count).Select(n => System.Runtime.InteropServices.Marshal.PtrToStringUni(n)).OrderByDescending(PackageVersion).FirstOrDefault();
+            }
+            finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(buffer); }
+        }
+
+        // "Microsoft.DesktopAppInstaller_1.30.319.0_x64__8wekyb3d8bbwe"
+        private static Version PackageVersion(string name)
+        {
+            Version version;
+            string[] parts = name.Split('_');
+            return parts.Length > 1 && Version.TryParse(parts[1], out version) ? version : new Version(0, 0);
+        }
+
         public bool FullScreen
         {
             get

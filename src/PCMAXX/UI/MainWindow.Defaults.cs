@@ -36,11 +36,17 @@ namespace PCMAXX
 
         private async void ShowAppsTab()
         {
-            bool programs = TabPrograms.IsChecked == true;
+            bool programs = TabPrograms.IsChecked == true, updated = TabAppUpdates.IsChecked == true;
             ProgramsTab.Visibility = StoreAppsButton.Visibility = programs ? Visibility.Visible : Visibility.Collapsed;
-            DefaultsTab.Visibility = DefaultsSettings.Visibility = programs ? Visibility.Collapsed : Visibility.Visible;
-            Motion.Enter(programs ? (FrameworkElement)ProgramsTab : DefaultsTab);
+            AppUpdatesTab.Visibility = updated ? Visibility.Visible : Visibility.Collapsed;
+            DefaultsTab.Visibility = DefaultsSettings.Visibility = programs || updated ? Visibility.Collapsed : Visibility.Visible;
+            Motion.Enter(programs ? ProgramsTab : updated ? AppUpdatesTab : (FrameworkElement)DefaultsTab);
             if (programs) FilterApps();
+            else if (updated)
+            {
+                AppText.Text = Lang.T("Kurulu programlarınızın yeni sürümleri.");
+                if (appUpdates == null) await ReadAppUpdates();
+            }
             else if (defaults == null) await ReadDefaults();
             else AppText.Text = defaultText;
         }

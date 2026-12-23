@@ -111,7 +111,7 @@ namespace PCMAXX
                 if (working) return;    // Süren işin kendi koruması var
                 settings.EndWork();
                 Guard();
-                if (!busy) ShowNotice("check", Lang.T("Süren sürücü işi bitti"), Lang.T("Tamamlanması için bilgisayarı yeniden başlatın."));
+                if (!busy) ShowNotice("check", Lang.T("Süren kurulum bitti"), Lang.T("Tamamlanması için bilgisayarı yeniden başlatın."));
             }
             else if (commandGuarded && commandTime.Elapsed > CommandWait)
             {
@@ -121,11 +121,11 @@ namespace PCMAXX
             }
         }
 
-        // Süren bir sürücü işinin üstüne yenisi başlatılmaz.
+        // Süren bir kurulumun üstüne yenisi başlatılmaz.
         private bool WaitsForCommand()
         {
             if (!tools.CommandRunning) return false;
-            ShowNotice("warning", Lang.T("Bir sürücü işi hâlâ sürüyor"), Platform.StillRunningText);
+            ShowNotice("warning", Lang.T("Bir kurulum hâlâ sürüyor"), Platform.StillRunningText);
             return true;
         }
 

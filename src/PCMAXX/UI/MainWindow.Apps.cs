@@ -22,7 +22,7 @@ namespace PCMAXX
         {
             NavApps.Checked += async delegate { if (apps == null) await ReadApps(); };
             AppSearch.TextChanged += delegate { FilterApps(); };
-            AppRefresh.Click += async delegate { await (TabDefaults.IsChecked == true ? ReadDefaults() : ReadApps()); };
+            AppRefresh.Click += async delegate { await (TabDefaults.IsChecked == true ? ReadDefaults() : TabAppUpdates.IsChecked == true ? ReadAppUpdates() : ReadApps()); };
             StoreAppsButton.Click += delegate { Start("..\\explorer.exe", "ms-settings:appsfeatures"); };
             foreach (RadioButton sort in new[] { AppSort_Name, AppSort_Size, AppSort_Date })
             {
@@ -40,7 +40,7 @@ namespace PCMAXX
         private async Task LoadApps()
         {
             readingApps = true;
-            AppText.Text = Lang.T("Programlar okunuyor.");
+            if (TabPrograms.IsChecked == true) AppText.Text = Lang.T("Programlar okunuyor.");
             UpdateAppControls();
             string error = null;
             try { apps = await Task.Run(() => tools.ReadApps()); }
@@ -51,6 +51,7 @@ namespace PCMAXX
             }
             readingApps = false;
             FilterApps();
+            ShowAppIcons();
             if (error != null && TabPrograms.IsChecked == true) AppText.Text = error;
             UpdateAppControls();
             EnterRows(AppList);
@@ -169,7 +170,8 @@ namespace PCMAXX
         {
             LeftoverButton.IsEnabled = !busy && leftovers.Any(f => f.Selected);
             LeftoverList.IsEnabled = !busy;
-            AppRefresh.IsEnabled = !readingApps && !uninstalling;
+            UpdateAppUpdateControls();
+            AppRefresh.IsEnabled = !readingApps && !uninstalling && !updatingApps;
             AppList.IsEnabled = !busy && !readingApps && !uninstalling;
         }
     }

@@ -51,7 +51,7 @@ namespace PCMAXX.Tests
                 window.Tools.Fake.Commands.StillRunning = false;
                 await window.Until(() => !window.Window.Working, "koruma kalkmadı");
                 Check.That(SafetyTests.ComputerFree(window) && !File.Exists(mark), "bitince her şey serbest");
-                Check.Equal("Süren sürücü işi bitti", window.Text("TaskTitle"));
+                Check.Equal("Süren kurulum bitti", window.Text("TaskTitle"));
             }
         }
 
@@ -84,7 +84,7 @@ namespace PCMAXX.Tests
                     window.Window.Close();
                     await Task.Delay(100);
                     Check.That(!closed && window.Window.Working, "vazgeçince açık kalır");
-                    Check.Contains("Program kapatılsın mı?|Windows'un başlattığı", window.Asked.Last());
+                    Check.Contains("Program kapatılsın mı?|Arka planda başlamış bir kurulum", window.Asked.Last());
                     window.Answer = question => true;
                     window.Window.Close();
                     await window.Until(() => closed, "kapanmadı");
@@ -138,7 +138,7 @@ namespace PCMAXX.Tests
                 window.Tools.Fake.Commands.StillRunning = true;
                 Action<string> refused = what =>
                 {
-                    Check.Equal("Bir sürücü işi hâlâ sürüyor", window.Text("TaskTitle"), what);
+                    Check.Equal("Bir kurulum hâlâ sürüyor", window.Text("TaskTitle"), what);
                     Check.That(window.Asked.Count == 0 && window.Engine.Installed.Count == 0 && window.Engine.Restored == null && window.Tools.Calls.Count == 0, what + " başlamaz");
                     window.Find<TextBlock>("TaskTitle").Text = "";
                 };

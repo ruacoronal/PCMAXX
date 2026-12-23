@@ -166,6 +166,15 @@ namespace PCMAXX.Tests
             Print(programs.Count + " program, " + programs.Sum(p => p.Connections.Count) + " bağlantı, " + time.ElapsedMilliseconds + " ms, tam ekran " + new WindowsMachine().FullScreen);
         }
 
+        [Test(Machine = true)]
+        public static async Task Program_updates_can_be_found()
+        {
+            Print(new WindowsMachine().WingetPath ?? "winget yok");
+            Stopwatch time = Stopwatch.StartNew();
+            foreach (AppUpdate update in await Task.Run(() => new SystemTools().FindAppUpdates())) Print(update.Name + "  " + update.Id + "  " + update.VersionText);
+            Print(time.ElapsedMilliseconds + " ms");
+        }
+
         // Kurulu programların hiçbirinin klasörü "kalan" sayılmamalı. Yalnızca okunur.
         [Test(Machine = true)]
         public static async Task Installed_programs_have_no_leftovers()

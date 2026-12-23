@@ -85,6 +85,7 @@ namespace PCMAXX
             InitializeDefaults();
             InitializeDisk();
             InitializePerformance();
+            InitializeAppUpdates();
             InitializeSystem();
             InitializeNetwork();
             InitializeHistory();

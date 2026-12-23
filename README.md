@@ -13,7 +13,7 @@
 | **Installed drivers** | Rolls back or backs up a driver, restarts or disables a device, saves an HTML report. |
 | **Backup** | Copies all third-party drivers to a folder and restores them from there. Lists the backups in the backup folder chosen in Settings; others can be restored by picking their folder. |
 | **Cleaner** | Cleans browser and Windows leftovers, disconnected devices, old driver packages, large files and duplicates. |
-| **Apps** | Sorts installed programs by size and date and runs their own uninstallers. Afterwards it shows folders that may have been left behind. Shows which app opens your links and files, and takes you to the right page of Windows Settings to change it. |
+| **Apps** | Finds new versions of installed programs with Microsoft's winget and updates the ones you choose. Sorts programs by size and date and runs their own uninstallers. Afterwards it shows folders that may have been left behind. Shows which app opens your links and files, and takes you to the right page of Windows Settings to change it. |
 | **Disk analysis** | Shows what takes up space as a treemap and a list. |
 | **Performance** | Live processor, memory and network charts, battery and drive health, power mode. Startup programs, scheduled tasks and services from other publishers can be turned off and back on. |
 | **System information** | Processor, motherboard, BIOS, memory modules and free slots, graphics, displays and disks. Disk temperature, remaining life and an optional speed test. Can be copied or saved as HTML; serial numbers stay hidden unless you ask. |
@@ -50,7 +50,8 @@ Add `/ayarlarisil` when removing to delete the settings too. This only works wit
 
 ## Safety and privacy
 
-- Drivers only come from Windows Update. The program has no server of its own and collects no usage data.
+- Drivers only come from Windows Update. PCMAXX has no server of its own and collects no usage data.
+- Program updates use Microsoft's winget. When you open that tab or run a full scan, winget reads its list of versions from Microsoft; when you update, it downloads the installer from the maker's address in that list and checks it before installing. This needs winget ("App Installer" from the Microsoft Store). PCMAXX cannot go back to the old version of a program.
 - It only checks for a new PCMAXX version if you want it to. It then reads just the latest version number from GitHub.
 - The Network page sends requests only when you start a test: to your router, your DNS servers, 1.1.1.1 or 8.8.8.8, Microsoft's connection check page, and for the comparison also to the Cloudflare, Google, Quad9 and OpenDNS servers.
 - Causes of crashes are likelihoods based on what Windows recorded, not certainties.

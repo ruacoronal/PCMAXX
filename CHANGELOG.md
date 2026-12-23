@@ -4,6 +4,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [6.5.0] - 2026-12-23
+
+### Added
+- Program updates on the Apps page: finds new versions of installed programs with Microsoft's winget and updates the ones you choose, one by one. Shows why a program could not be updated, and can be stopped after the running installation. Installers are downloaded from their makers and checked by winget before they are installed.
+- The full scan also looks for new versions of programs, with a card on the overview.
+
 ## [6.4.1] - 2026-12-23
 
 ### Fixed

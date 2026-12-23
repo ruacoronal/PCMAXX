@@ -342,6 +342,36 @@ namespace PCMAXX.Tests
             if (OnUninstall != null) OnUninstall(app); else Apps.Remove(app);
         }
 
+        // -------------------------------------------- Program güncellemeleri
+
+        public readonly List<AppUpdate> AppUpdates = new List<AppUpdate>();
+        public string AppUpdatesFail;
+        public Func<AppUpdate, bool> OnUpdateApp = update => false;    // Yeniden başlatma gerekiyor mu
+
+        public static List<AppUpdate> SampleUpdates()
+        {
+            return new List<AppUpdate>
+            {
+                new AppUpdate { Id = "BlenderFoundation.Blender", Name = "Blender", Version = "4.3.2", NewVersion = "4.4.0" }, new AppUpdate { Id = "Mozilla.Firefox", Name = "Mozilla Firefox (x64)", Version = "145.0", NewVersion = "146.0.1" },
+                new AppUpdate { Id = "Microsoft.PowerToys", Name = "PowerToys (Preview) x64", Version = "0.102.3290.0", NewVersion = "0.103.3551" }, new AppUpdate { Id = "VideoLAN.VLC", Name = "VLC media player", Version = "3.0.21", NewVersion = "3.0.23" }
+            };
+        }
+
+        public override List<AppUpdate> FindAppUpdates()
+        {
+            Log("program ara");
+            Work(3);
+            if (AppUpdatesFail != null) throw new UserException(AppUpdatesFail);
+            return AppUpdates.ToList();
+        }
+
+        public override bool UpdateApp(AppUpdate update)
+        {
+            Work(8);
+            Log("güncelle " + update.Id);
+            return OnUpdateApp(update);
+        }
+
         public List<Leftover> Leftovers = new List<Leftover>();
         public string LeftoverStays;    // Kutuya taşınamayan klasör
 

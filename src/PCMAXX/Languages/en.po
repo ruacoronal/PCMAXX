@@ -1099,8 +1099,8 @@ msgstr "Could not read the installed drivers"
 msgid "Bilgisayarınız iyi durumda"
 msgstr "Your computer is in good shape"
 
-msgid "Sürücüler, cihazlar, gereksiz dosyalar ve performans denetlendi."
-msgstr "Drivers, devices, unnecessary files and performance were checked."
+msgid "Sürücüler, cihazlar, programlar, gereksiz dosyalar ve performans denetlendi."
+msgstr "Drivers, devices, programs, unnecessary files and performance were checked."
 
 msgid "Sürücüleriniz güncel"
 msgstr "Your drivers are up to date"
@@ -2404,8 +2404,8 @@ msgstr "The settings cannot be deleted: the program is running with another acco
 msgid "Bilgisayar pile geçtiği için kurulmadı. Şarja takıp yeniden deneyin."
 msgstr "Not installed because the computer switched to battery power. Plug in the charger and try again."
 
-msgid "Windows'un başlattığı bir sürücü işi hâlâ sürüyor. Birkaç dakika bekleyin; yarıda kesilirse cihaz çalışmayabilir."
-msgstr "A driver operation started by Windows is still running. Wait a few minutes; if it is interrupted, the device may stop working."
+msgid "Arka planda başlamış bir kurulum hâlâ sürüyor. Birkaç dakika bekleyin; yarıda kesilirse cihaz ya da program çalışmayabilir."
+msgstr "An installation started in the background is still running. Wait a few minutes; if it is cut short, the device or program may not work."
 
 msgid "Aygıt yazılımı yeniden başlatırken kurulacak. Pil biterse bilgisayar bir daha açılmayabilir."
 msgstr "The firmware will be installed during the restart. If the battery runs out, the computer may not start again."
@@ -2428,11 +2428,11 @@ msgstr "This folder is not marked as a completed PCMAXX backup. It may have been
 msgid "{0} paket eklendi, {1} pakete geçilmedi."
 msgstr "{0} {0:package was|packages were} added, {1} {1:was|were} not tried."
 
-msgid "Süren sürücü işi bitti"
-msgstr "The driver operation has finished"
+msgid "Süren kurulum bitti"
+msgstr "The running installation has finished"
 
-msgid "Bir sürücü işi hâlâ sürüyor"
-msgstr "A driver operation is still running"
+msgid "Bir kurulum hâlâ sürüyor"
+msgstr "An installation is still running"
 
 msgid "Program kapatılsın mı?"
 msgstr "Close the program?"
@@ -3159,3 +3159,138 @@ msgstr "Without its update task a program may stay out of date. Do not turn off 
 
 msgid "Haftalık bakım yeni yere taşınamadı, Ayarlar'dan yeniden açın."
 msgstr "Weekly maintenance could not be moved to the new location; turn it on again in Settings."
+
+msgid "Program başka bir hesapla çalışıyor. Programlarınızı güncellemek için PCMAXX'i kendi hesabınızla açın."
+msgstr "PCMAXX is running with another account. To update your programs, open PCMAXX with your own account."
+
+msgid "Programları güncellemek için Microsoft'un winget aracı gerekir. Microsoft Store'dan \"Uygulama Yükleyicisi\"ni kurup yeniden deneyin."
+msgstr "Updating programs needs Microsoft's winget tool. Install \"App Installer\" from the Microsoft Store and try again."
+
+msgid "Program güncellemelerine bakılamadı."
+msgstr "Program updates could not be checked."
+
+msgid "winget'in yanıtı anlaşılamadı."
+msgstr "The answer from winget could not be understood."
+
+msgid "Programın kimliği geçersiz: {0}"
+msgstr "The program has an invalid ID: {0}"
+
+msgid "Program açık. Kapatıp yeniden deneyin."
+msgstr "The program is open. Close it and try again."
+
+msgid "Başka bir kurulum sürüyor. Bitince yeniden deneyin."
+msgstr "Another installation is running. Try again when it has finished."
+
+msgid "Diskte yeterli yer yok."
+msgstr "There is not enough space on the disk."
+
+msgid "İndirilemedi. İnternet bağlantınızı denetleyip yeniden deneyin."
+msgstr "The download failed. Check your internet connection and try again."
+
+msgid "İndirilen dosya beklenenle aynı değil, bu yüzden kurulmadı. Birkaç gün sonra yeniden deneyin."
+msgstr "The downloaded file is not the expected one, so it was not installed. Try again in a few days."
+
+msgid "Önce bilgisayarı yeniden başlatın, sonra yeniden deneyin."
+msgstr "Restart the computer first, then try again."
+
+msgid "Kurulum iptal edildi."
+msgstr "The installation was cancelled."
+
+msgid "Kuruluşunuzun ilkeleri bu kurulumu engelliyor."
+msgstr "Your organization's policies block this installation."
+
+msgid "Yönetici izni gerekiyor. PCMAXX'i yönetici olarak açın."
+msgstr "Administrator permission is required. Open PCMAXX as administrator."
+
+msgid "Bu programın kurulumu yönetici izniyle çalışmıyor. Programı kendi içinden güncelleyin."
+msgstr "The installer of this program does not run with administrator permission. Update the program from within itself."
+
+msgid "Yeni sürüm bu bilgisayara ya da programın kurulma biçimine uymuyor. Programı kendi içinden güncelleyin."
+msgstr "The new version does not fit this computer or the way the program was installed. Update the program from within itself."
+
+msgid "winget'in kaynak koşulları henüz kabul edilmemiş. Terminalde bir kez \"winget upgrade\" yazıp onaylayın."
+msgstr "The terms of the winget source have not been accepted yet. Type \"winget upgrade\" in a terminal once and accept them."
+
+msgid "Kurulum hata verdi (kod {0})."
+msgstr "The installation failed (code {0})."
+
+msgid "ve {0} program daha"
+msgstr "and {0} more {0:program|programs}"
+
+msgid "Bu programları önce kapatın ve işlerinizi kaydedin; kimi kurulumlar açık programı kendisi kapatır. Eski sürüme PCMAXX ile dönülemez."
+msgstr "Close these programs and save your work first; some installers close an open program themselves. PCMAXX cannot go back to the old version."
+
+msgid "Devam ederseniz bu programların lisans koşullarını kabul etmiş olursunuz."
+msgstr "By continuing, you accept the license terms of these programs."
+
+msgid "Windows her program için ayrı izin isteyebilir."
+msgstr "Windows may ask for permission separately for each program."
+
+msgid "{0} program güncellensin mi?"
+msgstr "Update {0} {0:program|programs}?"
+
+msgid "Programlar güncelleniyor"
+msgstr "Updating programs"
+
+msgid "Programlar güncellenemedi"
+msgstr "The programs could not be updated"
+
+msgid "Güncelleniyor"
+msgstr "Updating"
+
+msgid "Güncellendi, yeniden başlatın"
+msgstr "Updated, restart the computer"
+
+msgid "Güncellendi"
+msgstr "Updated"
+
+msgid "Program güncellemesi durduruldu"
+msgstr "Updating programs was stopped"
+
+msgid "{0} program güncellendi, {1} güncellenemedi"
+msgstr "{0} {0:program|programs} updated, {1} failed"
+
+msgid "{0} program güncellendi"
+msgstr "{0} {0:program|programs} updated"
+
+msgid "Yeni sürümler aranıyor"
+msgstr "Looking for new versions"
+
+msgid "Yeni sürümlere bakılamadı"
+msgstr "New versions could not be checked"
+
+msgid "Programlarınız güncel"
+msgstr "Your programs are up to date"
+
+msgid "{0} programın yeni sürümü var"
+msgstr "{0} {0:program has|programs have} a new version"
+
+msgid "Sürümler Microsoft'un winget kaynağından okunur. Kurulum dosyaları yapımcıların kendi sitelerinden iner ve kurulmadan önce denetlenir. Yalnızca Microsoft Store'dan gelen uygulamalar burada görünmez."
+msgstr "Versions are read from Microsoft's winget source. The installers are downloaded from the makers' own sites and checked before they are installed. Apps that come only from the Microsoft Store are not shown here."
+
+msgid "Güncelle ({0})"
+msgstr "Update ({0})"
+
+msgid "Kurulu programlarınızın yeni sürümleri."
+msgstr "New versions of your installed programs."
+
+msgid "Program güncellemeleri"
+msgstr "Program updates"
+
+msgid "Programlar güncel"
+msgstr "Programs are up to date"
+
+msgid "{0} yeni sürüm"
+msgstr "{0} new {0:version|versions}"
+
+msgid "Hangilerinin güncelleneceğini Uygulamalar sayfasında seçersiniz."
+msgstr "You choose which ones to update on the Apps page."
+
+msgid "Önce programlarınızı güncelleyin."
+msgstr "Update your programs first."
+
+msgid "Programları güncelle"
+msgstr "Update programs"
+
+msgid "winget yeni sürüm yükselt uygulama"
+msgstr "winget new version upgrade app"

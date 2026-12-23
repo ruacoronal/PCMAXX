@@ -27,12 +27,12 @@ namespace PCMAXX
             if (Commands.StillRunning) throw new CommandStillRunningException(StillRunningText);
         }
 
-        public static string StillRunningText { get { return Lang.T("Windows'un başlattığı bir sürücü işi hâlâ sürüyor. Birkaç dakika bekleyin; yarıda kesilirse cihaz çalışmayabilir."); } }
+        public static string StillRunningText { get { return Lang.T("Arka planda başlamış bir kurulum hâlâ sürüyor. Birkaç dakika bekleyin; yarıda kesilirse cihaz ya da program çalışmayabilir."); } }
     }
 
     public interface ICommands
     {
-        // İkisi de System32'deki bir programı çalıştırır ve çıkış kodunu döndürür.
+        // İkisi de System32'deki ya da tam yolu verilen bir programı çalıştırır ve çıkış kodunu döndürür.
         // Run yalnızca okuyan komutlar içindir: süre aşılırsa komut durdurulur, UserException verilir.
         int Run(string program, string arguments, TimeSpan limit, out string output);
         // Change sistemi değiştirenler içindir: süre aşılırsa komut yarıda kesilmez, CommandStillRunningException verilir.
@@ -99,6 +99,7 @@ namespace PCMAXX
         void AllowSleep(IntPtr window);
         bool FirmwarePending { get; }               // PCMAXX'in eklediği aygıt yazılımı yeniden başlatırken yazılacak
         void SetFirmwarePending();                  // Yeniden başlatınca kendiliğinden silinir
+        string WingetPath { get; }                  // Microsoft'un program yükleyicisi; kurulu değilse null
         bool FullScreen { get; }                    // Oyun, sunu ya da film ekranın tamamını kaplıyor
     }
 

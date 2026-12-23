@@ -4,6 +4,12 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [6.5.0] - 2026-12-23
+
+### Eklendi
+- Uygulamalar sayfasında program güncellemeleri: kurulu programların yeni sürümlerini Microsoft'un winget aracıyla bulur ve seçtiklerinizi sırayla günceller. Güncellenemeyenlerin nedenini gösterir, süren kurulum bitince durdurulabilir. Kurulum dosyaları yapımcılarından iner ve winget kurmadan önce onları denetler.
+- Detaylı tarama programların yeni sürümlerine de bakar; genel bakışta kartı vardır.
+
 ## [6.4.1] - 2026-12-23
 
 ### Düzeltildi

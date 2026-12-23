@@ -323,6 +323,35 @@
     </Border>
   </DataTemplate>
 
+  <DataTemplate x:Key="AppUpdateRow">
+    <Border x:Name="Card" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="14,9" Margin="0,0,8,6">
+      <DockPanel>
+        <CheckBox IsChecked="{Binding Selected}" IsEnabled="{Binding Selectable}" VerticalAlignment="Center" Margin="2,0,12,0" AutomationProperties.Name="{Binding Name}"/>
+        <Image Source="{Binding Icon}" Style="{StaticResource Img}" Width="30" Height="30" Margin="0,0,14,0"/>
+        <Button x:Name="RowButton" DockPanel.Dock="Right" Content="{l:T 'Güncelle'}" AutomationProperties.Name="{Binding Name, Converter={x:Static l:RowName.Of}, ConverterParameter={l:T 'Güncelle'}}" MinHeight="34" Padding="14,6" Margin="14,0,0,0" VerticalAlignment="Center"/>
+        <Image x:Name="StateIcon" DockPanel.Dock="Right" Source="{Binding StateIcon}" Style="{StaticResource Img}" Width="22" Height="22" Margin="14,0,6,0" Visibility="Collapsed"/>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding VersionText}" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" ToolTip="{Binding VersionText}" Margin="14,0,4,0"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+          <TextBlock x:Name="Note" Text="{Binding Status}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Status}" Value=""><Setter TargetName="Note" Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding State}" Value="Installing">
+        <Setter TargetName="Card" Property="Background" Value="{DynamicResource CardHover}"/>
+        <Setter TargetName="RowButton" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="StateIcon" Property="Visibility" Value="Visible"/>
+      </DataTrigger>
+      <DataTrigger Binding="{Binding State}" Value="Done">
+        <Setter TargetName="RowButton" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="StateIcon" Property="Visibility" Value="Visible"/>
+      </DataTrigger>
+      <DataTrigger Binding="{Binding State}" Value="Failed"><Setter TargetName="Note" Property="Foreground" Value="{DynamicResource NoteText}"/></DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
   <!-- Varsayılan uygulama: "Değiştir" o türü açabilen uygulamaları gösterir -->
   <DataTemplate x:Key="DefaultRow">
     <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="14,9" Margin="0,0,8,6">

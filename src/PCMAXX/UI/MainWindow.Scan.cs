@@ -77,7 +77,7 @@ namespace PCMAXX
             };
             ticker.Start();
 
-            Task others = full ? Task.WhenAll(ReadJunk(), ReadCleanable(), ReadPerformance(), tools.OtherAccount ? Task.FromResult(true) : ReadLarge()) : Task.FromResult(true);
+            Task others = full ? Task.WhenAll(ReadJunk(), ReadCleanable(), ReadPerformance(), tools.OtherAccount ? Task.FromResult(true) : ReadLarge(), tools.OtherAccount ? Task.FromResult(true) : ReadAppUpdates()) : Task.FromResult(true);
             Task<Inventory> inventoryTask = Task.Run(() => engine.ReadInventory(names.Enqueue));
             Task<List<UpdateItem>> updateTask = Task.Run(() => engine.SearchUpdates());
 

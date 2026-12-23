@@ -13,7 +13,7 @@
 | **Kurulu sürücüler** | Sürücüyü geri alır, yedekler, cihazı yeniden başlatır ya da devre dışı bırakır. HTML rapor kaydeder. |
 | **Yedekleme** | Üçüncü taraf sürücülerin hepsini bir klasöre kopyalar ve oradan geri yükler. Ayarlar'da seçili yedek klasöründeki yedekleri listeler; başka yerdekiler klasörü seçilerek yüklenir. |
 | **Temizleyici** | Tarayıcı ve Windows artıklarını, kopuk cihazları, eski sürücü paketlerini, büyük ve yinelenen dosyaları temizler. |
-| **Uygulamalar** | Kurulu programları boyuta ve tarihe göre sıralar, kendi kaldırıcılarıyla kaldırır. Ardından geride kalmış olabilecek klasörleri gösterir. Bağlantı ve dosyalarınızı hangi uygulamanın açtığını gösterir, değiştirmek için Windows Ayarları'nın ilgili sayfasını açar. |
+| **Uygulamalar** | Kurulu programların yeni sürümlerini Microsoft'un winget aracıyla bulur ve seçtiklerinizi günceller. Programları boyuta ve tarihe göre sıralar, kendi kaldırıcılarıyla kaldırır. Ardından geride kalmış olabilecek klasörleri gösterir. Bağlantı ve dosyalarınızı hangi uygulamanın açtığını gösterir, değiştirmek için Windows Ayarları'nın ilgili sayfasını açar. |
 | **Disk analizi** | Hangi klasörün ne kadar yer kapladığını harita ve liste olarak gösterir. |
 | **Performans** | Canlı işlemci, bellek ve ağ grafikleri, pil ve disk sağlığı, güç modu. Başlangıç programları, zamanlanmış görevler ve başka yayıncıların hizmetleri kapatılıp yeniden açılabilir. |
 | **Sistem bilgisi** | İşlemci, anakart, BIOS, bellek modülleri ve boş yuvalar, ekran kartı, ekranlar ve diskler. Disklerin sıcaklığı, kalan ömrü ve isteğe bağlı hız testi. Kopyalanabilir ya da HTML olarak kaydedilebilir; seri numaraları istenmedikçe gizlidir. |
@@ -50,6 +50,7 @@ Kaldırırken `/ayarlarisil` eklenirse ayarlar da silinir. Bu yalnızca oturumu 
 ## Güvenlik ve gizlilik
 
 - Sürücüler yalnızca Windows Update'ten gelir. Programın kendi sunucusu yoktur ve kullanım verisi toplamaz.
+- Program güncellemeleri Microsoft'un winget aracını kullanır. O sekmeyi açtığınızda ya da detaylı tarama yaptığınızda winget sürüm listesini Microsoft'tan okur; güncellerken kurulum dosyasını listedeki yapımcı adresinden indirir ve kurmadan önce denetler. Bunun için winget (Microsoft Store'daki "Uygulama Yükleyicisi") gerekir. PCMAXX bir programın eski sürümüne dönemez.
 - Yeni PCMAXX sürümüne ancak siz isterseniz bakar. O zaman GitHub'dan yalnızca son sürüm numarasını okur.
 - Ağ sayfası yalnızca siz bir test başlatınca istek gönderir: yönlendiricinize, DNS sunucularınıza, 1.1.1.1 ya da 8.8.8.8 adresine, Microsoft'un bağlantı denetimi sayfasına; karşılaştırmada ayrıca Cloudflare, Google, Quad9 ve OpenDNS sunucularına.
 - Çökmelerin nedenleri kesin değildir, Windows'un yazdıklarına dayanan olasılıklardır.

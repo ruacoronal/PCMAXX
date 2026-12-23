@@ -46,6 +46,7 @@ namespace PCMAXX
             Add(Lang.T("Çökme geçmişini göster"), Lang.T("Geçmiş"), "bug", Lang.T("mavi ekran kapanma hata minidump"), null, () => { NavHistory.IsChecked = true; TabCrashes.IsChecked = true; });
             Add(Lang.T("Sürücü değişikliklerini göster"), Lang.T("Geçmiş"), "drivers", Lang.T("zaman çizelgesi sürüm"), null, () => { NavHistory.IsChecked = true; TabTimeline.IsChecked = true; });
             Add(Lang.T("Başlangıç görevlerini ve hizmetleri göster"), Lang.T("Performans"), "schedule", Lang.T("açılış servis zamanlanmış"), null, () => { NavPerformance.IsChecked = true; TabStartTasks.IsChecked = true; });
+            Add(Lang.T("Programları güncelle"), Lang.T("Uygulamalar"), "sync", Lang.T("winget yeni sürüm yükselt uygulama"), null, OpenAppUpdates);
             Add(Lang.T("PCMAXX kurulumu"), Lang.T("Ayarlar"), "install", Lang.T("setup kısayol masaüstü"), null, ShowSetup);
             Add(Lang.T("Sürücülerde ara"), "Ctrl+F", "search", Lang.T("bul driver"), null, SearchDrivers);
             Add(Lang.T("Sürücü raporu kaydet"), Lang.T("İşlem"), "document", Lang.T("html liste"), () => !busy && scanned, async () => await SaveReport());

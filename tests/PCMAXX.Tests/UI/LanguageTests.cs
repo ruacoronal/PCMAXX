@@ -85,7 +85,7 @@ namespace PCMAXX.Tests
                     foreach (string page in new[] { "Home", "Updates", "Problems", "Drivers", "Backup", "Cleaner", "Apps", "Disk", "Performance", "System", "Network", "History", "Settings" })
                     {
                         window.Select("Nav" + page);
-                        foreach (string tab in page == "System" ? new[] { "TabDisks", "TabHardware" } : page == "History" ? new[] { "TabTimeline", "TabCrashes" } : page == "Performance" ? new[] { "TabStartTasks", "TabStartServices" } : new string[0])
+                        foreach (string tab in page == "System" ? new[] { "TabDisks", "TabHardware" } : page == "History" ? new[] { "TabTimeline", "TabCrashes" } : page == "Performance" ? new[] { "TabStartTasks", "TabStartServices" } : page == "Apps" ? new[] { "TabAppUpdates" } : new string[0])
                         {
                             window.Select(tab);
                             await window.Idle();
