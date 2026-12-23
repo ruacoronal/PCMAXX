@@ -93,7 +93,7 @@ namespace PCMAXX.Tests
                             foreach (string text in TestWindow.Descendants(window.Window).SelectMany(Texts).Where(IsTurkish)) left.Add(tab + ": " + text);
                         }
                         if (page == "Network")
-                            foreach (string button in new[] { "TestButton", "DnsButton", "ConnectionButton" })
+                            foreach (string button in new[] { "TestButton", "InternetButton", "DnsButton", "ConnectionButton" })
                             {
                                 window.Click(button);
                                 await window.Until(() => window.Enabled("TestButton") && window.Enabled("DnsButton"), "ağ testi bitmedi");

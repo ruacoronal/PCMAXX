@@ -478,7 +478,7 @@ namespace PCMAXX.Tests
                 window.Click("VersionButton");
                 await window.Until(() => window.Text("VersionText").Contains("En yeni"), "sonuç yazılmadı");
             }
-            using (TestWindow window = await TestWindow.Ready(null, new FakeTools { NewVersion = "99.1" }, new Settings(null) { Animations = false, ScanAtStart = false, CheckVersion = true }))
+            using (TestWindow window = await TestWindow.Ready(null, new FakeTools { NewVersion = "99.1", NoFile = true }, new Settings(null) { Animations = false, ScanAtStart = false, CheckVersion = true }))
             {
                 await window.Until(() => window.Text("TaskTitle") == "PCMAXX 99.1 çıktı", "bildirilmedi");
                 Check.Equal("İndirme sayfasını aç", window.Label("VersionButton"));

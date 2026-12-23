@@ -8,11 +8,13 @@ namespace PCMAXX
         public UserException(string message) : base(message) { }
     }
 
-    // Sistemi değiştiren bir Windows komutu süresinde bitmedi ve arkada sürüyor. Sıradaki işler durmalı,
-    // bilgisayar yeniden başlatılmalı.
+    // Sistemi değiştiren bir Windows komutu süresinde bitmedi ve arkada sürüyor. Sıradaki işler durmalı.
     public sealed class CommandStillRunningException : UserException
     {
-        public CommandStillRunningException(string message) : base(message) { }
+        // Takılan sürücü işi yeniden başlatınca çözülür; süren bir program kurulumu ise beklenmelidir.
+        public readonly bool SuggestRestart;
+
+        public CommandStillRunningException(string message, bool suggestRestart = true) : base(message) { SuggestRestart = suggestRestart; }
     }
 
     // Kurulu PCMAXX açık; dosyası değiştirilemez ve silinemez.

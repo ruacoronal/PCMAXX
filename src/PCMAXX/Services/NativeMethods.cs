@@ -179,6 +179,28 @@ namespace PCMAXX
         [StructLayout(LayoutKind.Sequential)]
         public struct ProcessInformation { public IntPtr Process, Thread; public uint ProcessId, ThreadId; }
 
+        [DllImport("kernel32.dll")]
+        public static extern uint ResumeThread(IntPtr thread);
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        public struct TrustFile { public int Size; public string Path; public IntPtr File, Subject; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct TrustData
+        {
+            public int Size;
+            public IntPtr Policy, Client;
+            public uint Interface, Revocation, Choice;
+            public IntPtr File;
+            public uint State;
+            public IntPtr StateData, Url;
+            public uint Flags, Context;
+            public IntPtr Settings;
+        }
+
+        [DllImport("wintrust.dll")]
+        public static extern int WinVerifyTrust(IntPtr window, ref Guid action, ref TrustData data);
+
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         public static extern bool CreateProcessWithTokenW(IntPtr token, uint logon, string program, StringBuilder command, uint flags,
             IntPtr environment, string folder, ref StartupInfo start, out ProcessInformation created);

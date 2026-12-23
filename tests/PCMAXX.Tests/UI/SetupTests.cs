@@ -36,6 +36,7 @@ namespace PCMAXX.Tests
             window.Closed += delegate { closed = true; };
             window.Launch = (file, arguments) => opened = file + arguments;
             window.DesktopCheck.IsChecked = false;
+            Check.That(window.AutoCheck.IsChecked == true, "eski seçim");
             TestWindow.Press(window.MainButton);
             Check.That(!window.CloseButton.IsEnabled, "kurulum yarıda kesilemez");
             await Until(() => window.TitleText.Text == "PCMAXX kuruldu", "kurulmadı");

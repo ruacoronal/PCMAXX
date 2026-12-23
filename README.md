@@ -17,15 +17,16 @@
 | **Disk analysis** | Shows what takes up space as a treemap and a list. |
 | **Performance** | Live processor, memory and network charts, battery and drive health, power mode. Startup programs, scheduled tasks and services from other publishers can be turned off and back on. |
 | **System information** | Processor, motherboard, BIOS, memory modules and free slots, graphics, displays and disks. Disk temperature, remaining life and an optional speed test. Can be copied or saved as HTML; serial numbers stay hidden unless you ask. |
-| **Network** | Checks the router, the internet, DNS and websites separately, compares DNS servers and shows which program is connected where. |
+| **Network** | Checks the router, the internet, DNS and websites separately, measures your internet speed, compares DNS servers and shows which program is connected where. Tries to fix a broken connection step by step. |
 | **History** | What was done, which driver changed to which version and when, and blue screens and crashes with a plain explanation. |
 
-The **quick scan** only checks drivers, the **full scan** checks everything. `Ctrl+K` finds any page or action. **Weekly maintenance**, off by default, scans the drivers and cleans only the harmless sections you choose. It never installs drivers and does not run on battery or in full screen.
+The **quick scan** only checks drivers, the **full scan** checks everything. `Ctrl+K` finds any page or action. **Scheduled scans** check the computer in the morning, at noon or in the evening and tell you the result in a notification; choose them during setup or in Settings. **Weekly maintenance**, off by default, scans the drivers and cleans only the harmless sections you choose. It never installs drivers and does not run on battery or in full screen.
 
 | | |
 |---|---|
 | ![Disk analysis](docs/en/disk.png) | ![Duplicate files](docs/en/yinelenenler.png) |
 | ![System information](docs/en/sistem.png) | ![Crash history](docs/en/cokmeler.png) |
+| ![Notification](docs/en/bildirim.png) | ![Internet speed](docs/en/ag-hiz.png) |
 | ![Apps](docs/en/apps.png) | ![Dark theme](docs/en/koyu-performance.png) |
 
 ## Requirements
@@ -51,9 +52,10 @@ Add `/ayarlarisil` when removing to delete the settings too. This only works wit
 ## Safety and privacy
 
 - Drivers only come from Windows Update. PCMAXX has no server of its own and collects no usage data.
-- Program updates use Microsoft's winget. When you open that tab or run a full scan, winget reads its list of versions from Microsoft; when you update, it downloads the installer from the maker's address in that list and checks it before installing. This needs winget ("App Installer" from the Microsoft Store). PCMAXX cannot go back to the old version of a program.
-- It only checks for a new PCMAXX version if you want it to. It then reads just the latest version number from GitHub.
-- The Network page sends requests only when you start a test: to your router, your DNS servers, 1.1.1.1 or 8.8.8.8, Microsoft's connection check page, and for the comparison also to the Cloudflare, Google, Quad9 and OpenDNS servers.
+- Program updates use Microsoft's winget. When you open that tab or run a full scan, winget reads its list of versions from Microsoft; when you update, it downloads the installer from the maker's address in that list and checks it before installing. This needs winget ("App Installer" from the Microsoft Store). PCMAXX cannot go back to the old version of a program. The installation step has been tested only with simulated installers, so start with a single program.
+- It only checks for a new PCMAXX version if "Keep PCMAXX up to date" is on or you press the button. It then reads the latest release from GitHub. If you agree, it downloads that file from GitHub, compares it with the SHA-256 value GitHub reports and replaces itself. This protects against damaged and swapped downloads, not against someone who takes over the GitHub account.
+- The Network page sends requests only when you start a test: to your router, your DNS servers, 1.1.1.1 or 8.8.8.8, Microsoft's connection check page, for the comparison also to the Cloudflare, Google, Quad9 and OpenDNS servers, and for the speed test up to 400 MB of random data to and from Cloudflare.
+- Scheduled scans only read; they install nothing. They ask Windows Update, winget and, if you turned it on, GitHub for new versions. The notification window is drawn by PCMAXX, so the "Do not disturb" setting of Windows does not hide it. Use "Mute today" or Settings instead.
 - Causes of crashes are likelihoods based on what Windows recorded, not certainties.
 - It asks before deleting, except for weekly maintenance if you turn it on. Large and duplicate files go to the Recycle Bin, and at least one copy of every duplicate stays.
 - Folders left behind by an uninstalled program are found by name, and folders that the registry entry of another program points to are left out. Two kinds of programs cannot be recognized this way: MSI programs that do not report a folder, and portable programs that leave no entry. **Look inside a folder before you move it.** None are preselected, and the ones you choose go to the Recycle Bin.

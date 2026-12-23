@@ -8,7 +8,7 @@ namespace PCMAXX
     // Kurulu programların yeni sürümleri. Bulma, indirme, sağlama denetimi ve kurma Microsoft'un winget aracınındır.
     public partial class SystemTools
     {
-        private static readonly TimeSpan updateSearchLimit = TimeSpan.FromSeconds(120), updateLimit = TimeSpan.FromMinutes(30);
+        private static readonly TimeSpan updateSearchLimit = TimeSpan.FromSeconds(120), updateLimit = TimeSpan.FromHours(3)    /* indirme de içinde */;
 
         private string Winget
         {
@@ -22,54 +22,106 @@ namespace PCMAXX
             }
         }
 
-        public virtual List<AppUpdate> FindAppUpdates()
+        private const string Search = "upgrade --source winget --disable-interactivity";
+
+        public virtual AppUpdateList FindAppUpdates()
         {
             string output;
-            int code = platform.Commands.Run(Winget, "upgrade --source winget --disable-interactivity", updateSearchLimit, out output);
-            const int notApplicable = unchecked((int)0x8A15002B), nothingFound = unchecked((int)0x8A150014);
-            if (code == notApplicable || code == nothingFound) return new List<AppUpdate>();
+            int code = platform.Commands.Run(Winget, Search, updateSearchLimit, out output);
+            if (HasNone(code)) return new AppUpdateList();
             if (code != 0) throw new UserException(Lang.T("Program güncellemelerine bakılamadı.") + " " + ExplainWinget(code));
-            return ParseUpdates(output);
+            AppUpdateList updates = ParseUpdates(output);
+            if (platform.Machine.Elevated && updates.Count > 0) MarkPerUser(updates);
+            return updates;
+        }
+
+        private static bool HasNone(int code)
+        {
+            const int notApplicable = unchecked((int)0x8A15002B), nothingFound = unchecked((int)0x8A150014);
+            return code == notApplicable || code == nothingFound;
+        }
+
+        // Yalnızca kullanıcıya kurulu programların kurulumu onun izniyle çalışmalı: kurulum dosyaları kullanıcının yazabildiği yerlerdedir.
+        private void MarkPerUser(AppUpdateList updates)
+        {
+            string output;
+            int code = platform.Commands.Run(Winget, Search + " --scope user", updateSearchLimit, out output);
+            if (HasNone(code)) return;
+            // Kapsamı söylemeyen eski bir winget: hangisinin kullanıcıya ait olduğu bilinmiyorsa hepsi kullanıcının izniyle güncellenir,
+            // yönetici isteyen kurulum izni kendisi sorar.
+            List<string> ids = null;
+            try { if (code == 0) ids = ParseUpdates(output).Select(u => u.Id).ToList(); }
+            catch (UserException) { }
+            foreach (AppUpdate update in updates) update.PerUser = ids == null || ids.Contains(update.Id);
         }
 
         // winget'in çıktısı Windows'un dilindedir ve sütunların yeri değişir. Satırlar bu yüzden başlığa göre değil, sondan okunur:
         // ad boşluk içerebilir; kimlik ile iki sürüm içermez.
-        internal static List<AppUpdate> ParseUpdates(string output)
+        internal static AppUpdateList ParseUpdates(string output)
         {
-            List<AppUpdate> updates = new List<AppUpdate>();
-            bool table = false, unread = false;
-            foreach (string line in output.Split('\n').Select(l => l.TrimEnd().Split('\r').Last()))    // İlerleme göstergesi aynı satıra yeniden yazar
+            AppUpdateList updates = new AppUpdateList();
+            string[] lines = output.Split('\n').Select(l => l.TrimEnd().Split('\r').Last()).ToArray();    // İlerleme göstergesi aynı satıra yeniden yazar
+            bool table = false, separate = false;
+            int read = 0;
+            for (int i = 0; i < lines.Length; i++)
             {
-                if (Regex.IsMatch(line, "^-{10,}$")) { table = true; continue; }
-                if (!table) continue;
+                string line = lines[i];
+                if (Regex.IsMatch(line, "^-{10,}$"))
+                {
+                    table = true;
+                    read = 0;
+                    // Başlığın üstünde bir açıklama varsa bu, "ayrıca belirtilmesi gerekenler" tablosudur.
+                    separate = i >= 2 && Regex.IsMatch(lines[i - 2], @"\p{L}{2}");
+                    continue;
+                }
+                if (line.Trim() == "") table = false;
+                if (!table || (i + 1 < lines.Length && Regex.IsMatch(lines[i + 1], "^-{10,}$"))) continue;    // Sonraki tablonun başlığı
                 Match row = Regex.Match(line, @"^(?<ad>\S.*?)\s+(?<kimlik>[A-Za-z0-9][\w+\-]*(\.[\w+\-]+)+)\s+(?<eski>([<>] )?\S*\d\S*)\s+(?<yeni>\S*\d\S*)$");
                 if (!row.Success)
                 {
-                    // Tablodan sonra "5 yükseltme kullanılabilir" gibi bir cümle ve bazen ikinci bir tablo gelir.
-                    if (Regex.Matches(line, @"\s{2,}\S").Count >= 3 || line.Contains("…")) unread = true;    // Kısaltılmış kimlikle doğru program bulunamaz
-                    table = false;
+                    // Tablonun altında "5 yükseltme kullanılabilir" yazar: sayı okunan satırlardan çoksa bir kısmı kaçmıştır.
+                    Match total = Regex.Match(line, @"^\D{0,40}(\d{1,4})\b");
+                    bool sentence = !Regex.IsMatch(line, @"\s{2,}\S") && !line.Contains("…");
+                    if (!sentence) updates.Incomplete = true;    // Okunamayan satır atlanır, sonrakiler okunur
+                    else if (total.Success) updates.Incomplete |= int.Parse(total.Groups[1].Value) > read;
                     continue;
                 }
-                AppUpdate update = new AppUpdate { Name = row.Groups["ad"].Value, Id = row.Groups["kimlik"].Value, Version = row.Groups["eski"].Value, NewVersion = row.Groups["yeni"].Value };
+                read++;
+                AppUpdate update = new AppUpdate { Name = row.Groups["ad"].Value, Id = row.Groups["kimlik"].Value, Version = row.Groups["eski"].Value, NewVersion = row.Groups["yeni"].Value, Explicit = separate };
                 // winget kendi kendini güncellerken yarıda kalırdı; onu Microsoft Store günceller.
                 if (update.Id.Equals("Microsoft.AppInstaller", StringComparison.OrdinalIgnoreCase) || updates.Any(u => u.Id == update.Id && u.Version == update.Version)) continue;
                 updates.Add(update);
             }
-            if (updates.Count == 0 && unread) throw new UserException(Lang.T("Program güncellemelerine bakılamadı.") + " " + Lang.T("winget'in yanıtı anlaşılamadı."));
-            return updates.OrderBy(u => u.Name, StringComparer.Create(Lang.Culture, true)).ToList();
+            if (updates.Count == 0 && updates.Incomplete) throw new UserException(Lang.T("Program güncellemelerine bakılamadı.") + " " + Lang.T("winget'in yanıtı anlaşılamadı."));
+            AppUpdateList sorted = new AppUpdateList { Incomplete = updates.Incomplete };
+            sorted.AddRange(updates.OrderBy(u => u.Explicit).ThenBy(u => u.Name, StringComparer.Create(Lang.Culture, true)));
+            return sorted;
         }
 
-        // Yeniden başlatma gerekiyorsa true döner. Kurulum yarıda kesilmez.
-        public virtual bool UpdateApp(AppUpdate update)
+        // Kurulum yarıda kesilmez.
+        public virtual AppUpdateResult UpdateApp(AppUpdate update)
         {
             if (!Regex.IsMatch(update.Id, @"^[A-Za-z0-9][\w.+\-]*\z")) throw new UserException(Lang.T("Programın kimliği geçersiz: {0}", update.Id));
             string output;
-            int code = platform.Commands.Change(Winget, "upgrade --id " + update.Id + " --exact --source winget --silent --disable-interactivity --accept-package-agreements", updateLimit, out output);
-            const int restartToFinish = unchecked((int)0x8A150109);
-            if (code == restartToFinish) return true;
-            if (code != 0) throw new UserException(ExplainWinget(code));
-            return false;
+            bool waiting = platform.Machine.RestartPending;
+            int code = platform.Commands.Change(Winget, "upgrade --id " + update.Id + " --exact --source winget --silent --disable-interactivity --accept-package-agreements", updateLimit, out output, platform.Machine.Elevated && update.PerUser);
+            AppUpdateResult result = Result(code);
+            // Kimi kurulumlar başarı bildirir ama dosyalarını ancak yeniden başlatınca değiştirir.
+            return result == AppUpdateResult.Done && !waiting && platform.Machine.RestartPending ? AppUpdateResult.RestartNeeded : result;
         }
+
+        // winget'in çıkış kodu; başarısızsa nedenini söyleyen UserException
+        internal static AppUpdateResult Result(int code)
+        {
+            const int restartToFinish = unchecked((int)0x8A150109), restartStarted = unchecked((int)0x8A15010B);
+            if (code == 0) return AppUpdateResult.Done;
+            if (code == restartToFinish) return AppUpdateResult.RestartNeeded;
+            if (code == restartStarted) return AppUpdateResult.RestartStarted;
+            throw new UserException(ExplainWinget(code));
+        }
+
+        // Süresini aşıp arkada süren son komutun sonucu
+        public LateResult LateResult { get { return platform.Commands.Late; } }
 
         internal static string ExplainWinget(int code)
         {
@@ -84,8 +136,7 @@ namespace PCMAXX
                 case 0x8A150107:
                 case 0x8A15000F: return Lang.T("İndirilemedi. İnternet bağlantınızı denetleyip yeniden deneyin.");
                 case 0x8A150011: return Lang.T("İndirilen dosya beklenenle aynı değil, bu yüzden kurulmadı. Birkaç gün sonra yeniden deneyin.");
-                case 0x8A15010A:
-                case 0x8A15010B: return Lang.T("Önce bilgisayarı yeniden başlatın, sonra yeniden deneyin.");
+                case 0x8A15010A: return Lang.T("Önce bilgisayarı yeniden başlatın, sonra yeniden deneyin.");
                 case 0x8A15010C: return Lang.T("Kurulum iptal edildi.");
                 case 0x8A15010F: return Lang.T("Kuruluşunuzun ilkeleri bu kurulumu engelliyor.");
                 case 0x8A150019: return Lang.T("Yönetici izni gerekiyor. PCMAXX'i yönetici olarak açın.");

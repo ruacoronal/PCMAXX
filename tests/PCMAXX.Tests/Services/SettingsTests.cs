@@ -66,9 +66,12 @@ namespace PCMAXX.Tests
                         Check.That(window.Save(), "kaydedilemedi");
                     }
                 };
-                Check.Equal(3, Program.CountUpdates(engine, scan, file), "önerilen sürücüler");
+                scan.Notices.IntersectWith(new[] { "Surucu" });
+                Check.That(scan.Save(), "kaydedilemedi");
+                using (FakePlatform fake = new FakePlatform())
+                    Check.Equal("3 yeni sürücü var", new Watch(engine, new FakeTools(), fake.Platform, file).Run().Title);
                 Settings read = Settings.Load(file);
-                Check.That(read.Accent == "teal" && read.History.Count == 1 && read.LastScan > DateTime.Now.AddMinutes(-1), "ikisi de kalır");
+                Check.That(read.Accent == "teal" && read.History.Count == 2 && read.LastScan > DateTime.Now.AddMinutes(-1), "ikisi de kalır");
                 Check.Equal(1, Directory.GetFiles(folder.Path).Length, "kilit dosyası kalmaz");
             }
         }

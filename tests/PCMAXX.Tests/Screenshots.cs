@@ -28,7 +28,7 @@ namespace PCMAXX.Tests
             string prefix = theme == ThemeChoice.Dark ? "koyu-" : "";
             FakeTools tools = new FakeTools { Pace = 40 };
             tools.AppUpdates.AddRange(FakeTools.SampleUpdates());
-            tools.OnUpdateApp = update => { if (update.Id == "Mozilla.Firefox") throw new UserException(Lang.T("Program açık. Kapatıp yeniden deneyin.")); return false; };
+            tools.OnUpdateApp = update => { if (update.Id == "Mozilla.Firefox") throw new UserException(Lang.T("Program açık. Kapatıp yeniden deneyin.")); return AppUpdateResult.Done; };
             using (TestWindow window = new TestWindow(new FakeEngine { AllGood = true, Pace = 40 }, tools, new Settings(null) { Theme = theme, BackupFolder = Lang.IsEnglish ? @"D:\Driver Backups" : @"D:\Sürücü Yedekleri" }, true, true))
             {
                 await window.Idle();
@@ -60,6 +60,11 @@ namespace PCMAXX.Tests
                 await window.Until(() => window.Count("TestList") == 4 && window.Enabled("DnsButton"), "bağlantı testi bitmedi");
                 await Task.Delay(700);
                 Shot(window, prefix + "ag-test");
+                window.Select("TabInternet");
+                window.Click("InternetButton");
+                await window.Until(() => window.Enabled("DnsButton") && window.Text("DownloadValue") != "-", "hız ölçülmedi");
+                await Task.Delay(700);
+                Shot(window, prefix + "ag-hiz");
                 window.Select("TabDns");
                 tools.Fake.Network.Dns = server => server == "1.1.1.1" ? 8.4 : server == "8.8.8.8" ? 14.2 : server == "9.9.9.9" ? 21 : server == "208.67.222.222" ? 38.5 : 26;
                 window.Click("DnsButton");
@@ -89,6 +94,11 @@ namespace PCMAXX.Tests
                 }
                 window.Select("NavSettings");
                 window.Toggle("MaintenanceSwitch");
+                window.Select("Schedule_Daily");
+                window.Find<FrameworkElement>("NoticeChoices").BringIntoView();
+                await Task.Delay(500);
+                Shot(window, prefix + "ayarlar-bildirim");
+                await SaveNotices(prefix, theme);
                 window.Find<FrameworkElement>("MaintenanceChoices").BringIntoView();
                 await Task.Delay(500);
                 Shot(window, prefix + "ayarlar-bakim");
@@ -162,6 +172,13 @@ namespace PCMAXX.Tests
                 await Task.Delay(200);
                 Shot(window, prefix + "komut-arama");
 
+                window.Find<UIElement>("Palette").Visibility = Visibility.Collapsed;
+                tools.NewVersion = "6.7.0";
+                window.Window.OpenPage("Version");
+                await window.Until(() => window.Shows("SelfUpdatePanel"), "yeni sürüm görünmedi");
+                window.Find<FrameworkElement>("VersionButton").BringIntoView();
+                await Task.Delay(800);
+                Shot(window, prefix + "pcmaxx-guncelleme");
                 window.Window.Width = window.Window.MinWidth;
                 window.Window.Height = window.Window.MinHeight;
                 window.Find<UIElement>("Palette").Visibility = Visibility.Collapsed;
@@ -172,6 +189,25 @@ namespace PCMAXX.Tests
                     await Task.Delay(1000);
                     Shot(window, prefix + "kucuk-" + page.ToLowerInvariant());
                 }
+            }
+        }
+
+        private static async Task SaveNotices(string prefix, ThemeChoice theme)
+        {
+            Notice good = new Notice { Header = Lang.T("Sabah taraması  ·  {0}", "09:00"), Title = Lang.T("Her şey yolunda"), Text = Lang.T("Denetlenenler: {0}.", string.Join(", ", Lang.T("Cihazlar"), Lang.T("Disk"), Lang.T("Sürücüler"), Lang.T("Programlar"))) };
+            Notice one = new Notice { Header = Lang.T("Akşam taraması  ·  {0}", "19:00"), Title = Lang.T("{0} yeni sürücü var", 2), Clip = "updates", Findings = { new Finding { Title = "x", Text = "NVIDIA GeForce RTX 4070, Realtek Audio", Page = "Updates" } } };
+            Notice urgent = new Notice { Header = Lang.T("Öğlen taraması  ·  {0}", "13:00"), Title = Lang.T("Hemen bakmanız gereken bir şey var"), Clip = "warn", Findings = {
+                new Finding { Title = Lang.T("Bir disk uyarı veriyor"), Text = Lang.T("Önemli dosyalarınızı hemen yedekleyin."), IconName = "storage", Urgent = true }, new Finding { Title = Lang.T("{0} cihazda sorun var", 1), Text = "SM Bus Controller", IconName = "repair" } } };
+            Notice many = MainWindow.SampleNotice();
+            many.Header = Lang.T("Öğlen taraması  ·  {0}", "13:00");
+            int number = 0;
+            foreach (Notice notice in new[] { good, one, many, urgent })
+            {
+                NoticeWindow window = new NoticeWindow(notice, new Settings(null) { Theme = theme });
+                window.Show();
+                await Task.Delay(1300);
+                Shot(window, prefix + "bildirim-" + ++number);
+                window.Close();
             }
         }
 

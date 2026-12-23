@@ -56,12 +56,13 @@ namespace PCMAXX.Tests
         }
 
         public bool StillRunning { get; set; }
+        public LateResult Late { get; set; }
 
         // Sistemi değiştiren komutlar Change ile çalışmalıdır; Run süre dolunca onları yarıda keserdi.
-        private static readonly string[] changing = { "/add-driver", "/delete-driver", "/enable-device", "/disable-device", "/restart-device", "/remove-device", "/scan-devices", "/flushdns", "/O", "--accept-package-agreements" };
+        private static readonly string[] changing = { "/add-driver", "/delete-driver", "/enable-device", "/disable-device", "/restart-device", "/remove-device", "/scan-devices", "/flushdns", "/O", "--accept-package-agreements", "/renew", "reset" };
 
         public int Run(string program, string arguments, TimeSpan limit, out string output) { return Next(program, arguments, false, out output); }
-        public int Change(string program, string arguments, TimeSpan limit, out string output) { return Next(program, arguments, true, out output); }
+        public int Change(string program, string arguments, TimeSpan limit, out string output, bool asUser = false) { return Next((asUser ? "kullanıcı: " : "") + program, arguments, true, out output); }
 
         private int Next(string program, string arguments, bool change, out string output)
         {
@@ -184,6 +185,8 @@ namespace PCMAXX.Tests
         public bool RestartPending { get; set; }
         public bool OnBattery { get; set; }
         public bool FullScreen { get; set; }
+        public bool CanNotify { get { return !FullScreen; } }
+        public bool Elevated { get; set; }
         public string WingetPath { get; set; }
         public AccountMatch Account { get; set; }
         public bool FirmwarePending { get; set; }
@@ -278,5 +281,16 @@ namespace PCMAXX.Tests
         public double? AskDns(string server, string name) { Log("dns " + server); return Dns(server); }
         public bool? OpensWeb(string url, string expected) { Log("web " + url); return Web; }
         public List<Connection> Connections() { return Open; }
+        public string Proxy { get; set; }
+        public double? Down = 12500000, Up = 2500000;
+
+        public double? Speed(bool upload, long most, TimeSpan limit, Action<double> onRate, System.Threading.CancellationToken cancel)
+        {
+            Log((upload ? "yükle " : "indir ") + most / 1000000);
+            cancel.ThrowIfCancellationRequested();
+            double? rate = upload ? Up : Down;
+            if (rate != null) onRate(rate.Value / 2);
+            return rate;
+        }
     }
 }

@@ -22,9 +22,6 @@ msgstr "Yesterday"
 msgid "{0} yeni sürücü var"
 msgstr "{0} new {0:driver|drivers} available"
 
-msgid "İncelemek ve kurmak için tıklayın."
-msgstr "Click to review and install."
-
 msgid "Klasör bulunamadı: {0}"
 msgstr "Folder not found: {0}"
 
@@ -492,9 +489,6 @@ msgstr "The Windows service ({0}) did not start again. It may be disabled."
 
 msgid "Zamanlanmış görev kaldırılamadı."
 msgstr "Could not remove the scheduled task."
-
-msgid "Yeni sürücü var mı diye bakar ve varsa bildirim gösterir."
-msgstr "Checks for new drivers and shows a notification if there are any."
 
 msgid "Windows zamanlanmış görevi oluşturmadı."
 msgstr "Windows did not create the scheduled task."
@@ -1774,9 +1768,6 @@ msgstr "Weekly"
 msgid "Otomatik tarama"
 msgstr "Automatic scan"
 
-msgid "Program kapalıyken de bakar, yeni sürücü çıkınca bildirim gösterir. Kendiliğinden kurmaz."
-msgstr "Checks even when the program is closed and notifies you of new drivers. Never installs by itself."
-
 msgid "Aygıt yazılımlarını göster"
 msgstr "Show firmware"
 
@@ -2358,12 +2349,6 @@ msgstr "Select all recommended"
 
 msgid "Paketleri silmeden önce yedekle"
 msgstr "Back up packages before deleting"
-
-msgid "Açılışta yeni sürüme bak"
-msgstr "Check for a new version at start"
-
-msgid "GitHub'daki son PCMAXX sürümünün numarasını okur. Bilgisayarınız hakkında bir şey göndermez, kendiliğinden kurmaz."
-msgstr "Reads the latest PCMAXX version number from GitHub. Sends nothing about your computer and installs nothing by itself."
 
 msgid "Kayıt dosyası"
 msgstr "Log file"
@@ -3088,8 +3073,8 @@ msgstr "Writes, reads and deletes a temporary 1 GB file on the disk Windows is i
 msgid "Hız testinin ilerlemesi"
 msgstr "Speed test progress"
 
-msgid "Buradaki testler yalnızca siz başlatınca istek gönderir, hiçbir ayarı değiştirmez."
-msgstr "These tests send requests only when you start them, and they do not change any setting."
+msgid "Testler yalnızca siz başlatınca istek gönderir. Onarım dışında hiçbir ayar değişmez."
+msgstr "The tests send requests only when you start them. Nothing is changed except by a repair."
 
 msgid "Bağlantı testi"
 msgstr "Connection test"
@@ -3217,9 +3202,6 @@ msgstr "The installation failed (code {0})."
 msgid "ve {0} program daha"
 msgstr "and {0} more {0:program|programs}"
 
-msgid "Bu programları önce kapatın ve işlerinizi kaydedin; kimi kurulumlar açık programı kendisi kapatır. Eski sürüme PCMAXX ile dönülemez."
-msgstr "Close these programs and save your work first; some installers close an open program themselves. PCMAXX cannot go back to the old version."
-
 msgid "Devam ederseniz bu programların lisans koşullarını kabul etmiş olursunuz."
 msgstr "By continuing, you accept the license terms of these programs."
 
@@ -3259,9 +3241,6 @@ msgstr "Looking for new versions"
 msgid "Yeni sürümlere bakılamadı"
 msgstr "New versions could not be checked"
 
-msgid "Programlarınız güncel"
-msgstr "Your programs are up to date"
-
 msgid "{0} programın yeni sürümü var"
 msgstr "{0} {0:program has|programs have} a new version"
 
@@ -3277,9 +3256,6 @@ msgstr "New versions of your installed programs."
 msgid "Program güncellemeleri"
 msgstr "Program updates"
 
-msgid "Programlar güncel"
-msgstr "Programs are up to date"
-
 msgid "{0} yeni sürüm"
 msgstr "{0} new {0:version|versions}"
 
@@ -3294,3 +3270,405 @@ msgstr "Update programs"
 
 msgid "winget yeni sürüm yükselt uygulama"
 msgstr "winget new version upgrade app"
+
+msgid "Ölçülemedi. Ağınız test sunucusunu engelliyor olabilir."
+msgstr "Could not be measured. Your network may be blocking the test server."
+
+msgid "Çok hızlı. Büyük oyunlar ve birkaç 4K yayın aynı anda rahat gider."
+msgstr "Very fast. Large games and several 4K streams at once are no problem."
+
+msgid "Hızlı. 4K film ve görüntülü görüşme için yeterli."
+msgstr "Fast. Enough for 4K movies and video calls."
+
+msgid "Orta. HD film için yeterli, 4K takılabilir."
+msgstr "Average. Enough for HD movies; 4K may stutter."
+
+msgid "Yavaş. Web siteleri açılır, video düşük kalitede oynar."
+msgstr "Slow. Websites open, videos play in low quality."
+
+msgid "Çok yavaş. Modemi yeniden başlatın, sürerse internet sağlayıcınızı arayın."
+msgstr "Very slow. Restart the modem; if it stays slow, call your internet provider."
+
+msgid "İnternete ulaşılamadı. Önce bağlantı testini yapın."
+msgstr "The internet could not be reached. Run the connection test first."
+
+msgid "Bağlantıya bakılıyor."
+msgstr "Checking the connection."
+
+msgid "Bağlantı zaten çalışıyor, bir şey değiştirilmedi."
+msgstr "The connection already works, so nothing was changed."
+
+msgid "DNS önbelleği boşaltılıyor."
+msgstr "Clearing the DNS cache."
+
+msgid "DNS önbelleği boşaltılınca düzeldi."
+msgstr "Clearing the DNS cache fixed it."
+
+msgid "Yönlendiriciden yeni adres isteniyor."
+msgstr "Requesting a new address from the router."
+
+msgid "IP adresi yenilenince düzeldi."
+msgstr "Renewing the IP address fixed it."
+
+msgid "Ağ kartları yeniden başlatılıyor."
+msgstr "Restarting the network adapters."
+
+msgid "Ağ kartı ancak bilgisayar yeniden başlayınca yenilenecek."
+msgstr "The network adapter will only be reset when the computer restarts."
+
+msgid "Ağ kartı yeniden başlatılınca düzeldi."
+msgstr "Restarting the network adapter fixed it."
+
+msgid "Windows'ta vekil sunucu açık: {0}. Siz ayarlamadıysanız Windows Ayarları, Ağ ve internet, Proxy bölümünden kapatın."
+msgstr "A proxy server is on in Windows: {0}. If you did not set it up, turn it off under Windows Settings, Network & internet, Proxy."
+
+msgid "Son çare olarak \"Ağı sıfırla\"yı deneyebilirsiniz."
+msgstr "As a last resort, you can try \"Reset network\"."
+
+msgid "Windows ağ ayarlarını sıfırlamadı (kod {0})."
+msgstr "Windows did not reset the network settings (code {0})."
+
+msgid "Ağ ayarları sıfırlandı."
+msgstr "The network settings were reset."
+
+msgid "Seçtiğiniz saatlerde bilgisayarı denetler ve bildirim gösterir."
+msgstr "Checks the computer at the times you chose and shows a notification."
+
+msgid "Cihazlar"
+msgstr "Devices"
+
+msgid "Disk"
+msgstr "Disk"
+
+msgid "Haftalık bakım yapıldı"
+msgstr "Weekly maintenance is done"
+
+msgid "ve {0} tane daha"
+msgstr "and {0} more"
+
+msgid "{0} yeni çökme kaydı"
+msgstr "{0} new crash {0:record|records}"
+
+msgid "Akşam taraması  ·  {0}"
+msgstr "Evening scan  ·  {0}"
+
+msgid "Sabah taraması  ·  {0}"
+msgstr "Morning scan  ·  {0}"
+
+msgid "Öğlen taraması  ·  {0}"
+msgstr "Afternoon scan  ·  {0}"
+
+msgid "Bakılamayan: {0}."
+msgstr "Could not check: {0}."
+
+msgid "Her şey yolunda"
+msgstr "Everything is fine"
+
+msgid "Baktıklarımda sorun yok"
+msgstr "No problems in what was checked"
+
+msgid "Denetlenenler: {0}."
+msgstr "Checked: {0}."
+
+msgid "Hemen bakmanız gereken bir şey var"
+msgstr "Something needs your attention now"
+
+msgid "{0} konu ilginizi bekliyor"
+msgstr "{0} {0:thing needs|things need} your attention"
+
+msgid "Ölçülüyor. Doğru sonuç için bu sırada indirme yapmayın."
+msgstr "Measuring. For a correct result, do not download anything meanwhile."
+
+msgid "Bağlantı sorunu çözülsün mü?"
+msgstr "Fix the connection problem?"
+
+msgid "Önce DNS önbelleği boşaltılır, sonra yeni adres istenir, en son ağ kartları yeniden başlatılır. Düzelince durulur. Bağlantınız kısa süre kesilebilir."
+msgstr "First the DNS cache is cleared, then a new address is requested, and finally the network adapters are restarted. It stops as soon as the connection works. Your connection may drop briefly."
+
+msgid "Çöz"
+msgstr "Fix"
+
+msgid "Bağlantı sorunu çözülüyor"
+msgstr "Fixing the connection problem"
+
+msgid "Bağlantı düzelmedi"
+msgstr "The connection was not fixed"
+
+msgid "Yeniden başlatma gerekiyor"
+msgstr "A restart is needed"
+
+msgid "Bağlantı çalışıyor"
+msgstr "The connection works now"
+
+msgid "Ağ ayarları sıfırlansın mı?"
+msgstr "Reset the network settings?"
+
+msgid "Windows'un ağ bileşenleri ilk haline döner. Elle girdiğiniz IP ve DNS adresleri silinebilir, VPN programlarını yeniden kurmanız gerekebilir. Bilgisayarı yeniden başlatmanız gerekir. Bu işlem geri alınamaz."
+msgstr "The network components of Windows return to their original state. IP and DNS addresses you entered by hand may be deleted, and VPN programs may have to be installed again. The computer must be restarted. This cannot be undone."
+
+msgid "Ağ ayarları sıfırlanıyor"
+msgstr "Resetting the network settings"
+
+msgid "Ağ ayarları sıfırlanamadı"
+msgstr "The network settings could not be reset"
+
+msgid "Kapalı. Açarsanız program kapalıyken de bakar ve bildirim gösterir."
+msgstr "Off. If you turn it on, it checks even when the program is closed and shows a notification."
+
+msgid "Haftada bir, saat {0}. Hiçbir şeyi kendiliğinden kurmaz."
+msgstr "Once a week at {0}. Never installs anything by itself."
+
+msgid "Her gün saat {0}. Hiçbir şeyi kendiliğinden kurmaz."
+msgstr "Every day at {0}. Never installs anything by itself."
+
+msgid "Örnek bildirim"
+msgstr "Sample notification"
+
+msgid "İnternet hızını ölç"
+msgstr "Measure internet speed"
+
+msgid "speedtest indirme yükleme ping"
+msgstr "speedtest download upload ping"
+
+msgid "Bağlantı sorununu çöz"
+msgstr "Fix the connection"
+
+msgid "internet yok onar wifi kopuyor"
+msgstr "no internet repair wifi drops"
+
+msgid "Bildirim ayarlarını aç"
+msgstr "Open notification settings"
+
+msgid "otomatik tarama saat zamanla"
+msgstr "automatic scan time schedule"
+
+msgid "Ağı sıfırla"
+msgstr "Reset network"
+
+msgid "Sorunu çöz"
+msgstr "Fix problem"
+
+msgid "İnternet yok mu?"
+msgstr "No internet?"
+
+msgid "Hafif adımdan başlayarak dener ve düzelince durur. Ağı sıfırlamak son çaredir."
+msgstr "Starts with the gentlest step and stops when it works. Resetting the network is the last resort."
+
+msgid "İnternet hızı"
+msgstr "Internet speed"
+
+msgid "İndirme"
+msgstr "Download"
+
+msgid "Mb/sn"
+msgstr "Mbps"
+
+msgid "Yükleme"
+msgstr "Upload"
+
+msgid "Gecikme"
+msgstr "Latency"
+
+msgid "ms"
+msgstr "ms"
+
+msgid "Tarama saatleri"
+msgstr "Scan times"
+
+msgid "Sabah 09:00"
+msgstr "Morning 09:00"
+
+msgid "Öğlen 13:00"
+msgstr "Noon 13:00"
+
+msgid "Akşam 19:00"
+msgstr "Evening 19:00"
+
+msgid "Bakılacaklar"
+msgstr "What to check"
+
+msgid "Yeni sürücüler"
+msgstr "New drivers"
+
+msgid "Çalışmayan cihazlar"
+msgstr "Devices that do not work"
+
+msgid "Disk sağlığı ve boş yer"
+msgstr "Disk health and free space"
+
+msgid "Her taramada"
+msgstr "After every scan"
+
+msgid "Yalnızca yenilik varsa"
+msgstr "Only for something new"
+
+msgid "Ne zaman bildirilsin"
+msgstr "When to notify"
+
+msgid "Susturmayı kaldır"
+msgstr "Unmute"
+
+msgid "Örnek göster"
+msgstr "Show a sample"
+
+msgid "Bildirim penceresi"
+msgstr "Notification window"
+
+msgid "Ekranın sağ altında açılır. Oyun, film ya da sunu tam ekrandayken bekler."
+msgstr "Opens at the bottom right of the screen. Waits while a game, movie or presentation is in full screen."
+
+msgid "1 saat sonra"
+msgstr "In 1 hour"
+
+msgid "Bugün sustur"
+msgstr "Mute today"
+
+msgid "Bugün başka bildirim gösterilmez"
+msgstr "No more notifications today"
+
+msgid "ve {0} konu daha"
+msgstr "and {0} more"
+
+msgid "Otomatik tara ve bildir"
+msgstr "Scan automatically and notify"
+
+msgid "Seçtiğiniz saatlerde bakar, sonucu bildirir. Hiçbir şeyi kendiliğinden kurmaz."
+msgstr "Checks at the times you choose and tells you the result. Never installs anything by itself."
+
+msgid "Haftada bir geçici dosyaları temizle"
+msgstr "Clean temporary files once a week"
+
+msgid "Başlat menüsünden açabilirsiniz. Tarama saatlerini Ayarlar'dan değiştirebilirsiniz."
+msgstr "You can open it from the Start menu. The scan times can be changed in Settings."
+
+msgid "Program kuruldu ama tarama seçenekleri kaydedilemedi. Ayarlar'dan yeniden seçin."
+msgstr "The program was installed, but the scan options could not be saved. Choose them again in Settings."
+
+msgid "Ayrıntıları aç"
+msgstr "View details"
+
+msgid "Programların bir kısmı"
+msgstr "some of the programs"
+
+msgid "Kurulum kullanıcı izniyle başlatılamadı. Programı kendi içinden güncelleyin."
+msgstr "The installation could not be started with your user account. Update the program from within itself."
+
+msgid "Kurulum hâlâ sürüyor ve yarıda kesilmedi. Bilgisayarı kapatmayın; bitince sonucu burada yazacak."
+msgstr "The installation is still running and was not cut short. Do not turn off the computer; the result will be shown here when it ends."
+
+msgid "winget bunu ayrıca seçmenizi istiyor. Program kendi kendini güncelliyor olabilir."
+msgstr "winget wants you to choose this one separately. The program may update itself."
+
+msgid "Bu programları önce kapatın ve bütün işlerinizi kaydedin: kimi kurulumlar açık programı kapatır, kimisi bilgisayarı yeniden başlatır. Eski sürüme PCMAXX ile dönülemez."
+msgstr "Close these programs and save all your work first: some installers close an open program, and some restart the computer. PCMAXX cannot go back to the old version."
+
+msgid "Kurulum bilgisayarı yeniden başlatıyor. İşlerinizi hemen kaydedin."
+msgstr "The installer is restarting the computer. Save your work now."
+
+msgid "{0} güncellendi"
+msgstr "{0} was updated"
+
+msgid "{0} güncellenemedi"
+msgstr "{0} could not be updated"
+
+msgid "winget'in tanıdığı programlar güncel"
+msgstr "The programs known to winget are up to date"
+
+msgid "Liste eksik: winget'in yazdığı satırların bir kısmı okunamadı."
+msgstr "The list is incomplete: some of the lines from winget could not be read."
+
+msgid "Liste eksik"
+msgstr "Incomplete list"
+
+msgid "Yeni sürüm yok"
+msgstr "No new versions"
+
+msgid "Sürücüler, cihazlar, gereksiz dosyalar ve performans denetlendi. Programların yeni sürümlerine bakılamadı."
+msgstr "Drivers, devices, unnecessary files and performance were checked. New versions of programs could not be checked."
+
+msgid "Sonucu bilinmiyor. Bilgisayarı yeniden başlatıp denetleyin."
+msgstr "The result is unknown. Restart the computer and check."
+
+msgid "Süren kurulum hata verdi"
+msgstr "The running installation failed"
+
+msgid "Bilgisayarı yeniden başlatıp yeniden deneyin."
+msgstr "Restart the computer and try again."
+
+msgid "Cloudflare'in speed.cloudflare.com sunucusuyla yaklaşık 20 saniye veri alıp verir, gecikme için 1.1.1.1 ya da 8.8.8.8 adresine bağlanır. En çok 400 MB kullanır; sınırlı internette dikkat edin."
+msgstr "Exchanges data with Cloudflare's server speed.cloudflare.com for about 20 seconds and connects to 1.1.1.1 or 8.8.8.8 for the latency. Uses up to 400 MB, so be careful on a limited connection."
+
+msgid "Hiçbir zaman"
+msgstr "Never"
+
+msgid "Bildirim kapalıyken de taranır, bulunanlar geçmişe yazılır."
+msgstr "It still scans when notifications are off; what it finds is written to the history."
+
+msgid "Sonucu bildirim olarak göster"
+msgstr "Show the result as a notification"
+
+msgid "Güncelleme güvenli olmayan bir adrese yönlendirildi, indirilmedi."
+msgstr "The update was redirected to an insecure address and was not downloaded."
+
+msgid "Güncelleme eksik indi. Yeniden deneyin."
+msgstr "The update was not downloaded completely. Try again."
+
+msgid "Güncelleme indirilemedi."
+msgstr "The update could not be downloaded."
+
+msgid "PCMAXX'in klasörüne yazılamıyor. Programı yönetici olarak açıp yeniden deneyin."
+msgstr "PCMAXX cannot write to its folder. Open the program as administrator and try again."
+
+msgid "Güncelleme kurulamadı."
+msgstr "The update could not be installed."
+
+msgid "İndirilen dosya GitHub'ın bildirdiğiyle aynı değil, bu yüzden kurulmadı."
+msgstr "The downloaded file is not the one GitHub reported, so it was not installed."
+
+msgid "Tek tıkla güncelleyebilirsiniz."
+msgstr "You can update it with one click."
+
+msgid "PCMAXX güncellenemedi"
+msgstr "PCMAXX could not be updated"
+
+msgid "Yeni sürüm açılamadığı için önceki sürüme dönüldü."
+msgstr "The new version did not open, so the previous one was restored."
+
+msgid "PCMAXX {0} sürümüne güncellendi"
+msgstr "PCMAXX was updated to {0}"
+
+msgid "Ayarlarınız ve geçmişiniz yerinde."
+msgstr "Your settings and history are in place."
+
+msgid "İndir ve güncelle"
+msgstr "Download and update"
+
+msgid "PCMAXX {0} sürümüne güncellensin mi?"
+msgstr "Update PCMAXX to {0}?"
+
+msgid "{0} indirilir ve denetlenir, sonra PCMAXX kapanıp yeni sürümüyle açılır. Ayarlarınız ve geçmişiniz kalır. Yeni sürüm açılamazsa eskisine dönülür."
+msgstr "{0} is downloaded and checked, then PCMAXX closes and opens in its new version. Your settings and history stay. If the new version does not open, the old one is restored."
+
+msgid "PCMAXX güncelleniyor"
+msgstr "Updating PCMAXX"
+
+msgid "İndiriliyor."
+msgstr "Downloading."
+
+msgid "İndiriliyor: {0}"
+msgstr "Downloading: {0}"
+
+msgid "PCMAXX yeniden açılıyor"
+msgstr "PCMAXX is reopening"
+
+msgid "PCMAXX'i güncel tut"
+msgstr "Keep PCMAXX up to date"
+
+msgid "Açılışta ve zamanlanmış taramada GitHub'daki son sürüme bakar, yenisini tek tıkla kurar. Bilgisayarınız hakkında bir şey göndermez, sormadan kurmaz."
+msgstr "Checks the latest version on GitHub at startup and during scheduled scans and installs a new one with one click. Sends nothing about your computer and never installs without asking."
+
+msgid "Neler değişti"
+msgstr "What's new"
+
+msgid "Açılışta GitHub'daki son sürüme bakar, sormadan kurmaz"
+msgstr "Checks the latest version on GitHub at startup, never installs without asking"

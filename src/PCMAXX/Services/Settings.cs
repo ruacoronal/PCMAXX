@@ -13,6 +13,8 @@ namespace PCMAXX
 {
     public enum ThemeChoice { Light, Dark, Windows }
     public enum ScanSchedule { Off, Daily, Weekly }
+    public enum ScanTime { Morning, Noon, Evening }
+    public enum NoticeMode { Always, News, Never }
 
     // Yerel uygulama verisindeki tek bir XML dosyasında durur.
     public sealed class Settings
@@ -22,11 +24,20 @@ namespace PCMAXX
         // Zamanlanmış bakımın temizleyebildiği bölümler. Çerez, geçmiş ve Geri Dönüşüm Kutusu bilerek yoktur.
         public static readonly string[] SafeJunk = { "Gecici", "Internet", "HataRaporu", "Tarayici" };
 
+        // Zamanlanmış taramanın bakabildiği konular
+        public static readonly string[] NoticeTopics = { "Surucu", "Program", "Cihaz", "Disk", "Cokme" };
+        private const int NotifiedLimit = 400;
+
         public ThemeChoice Theme;
         public LanguageChoice Language;
         public string Accent;
         public bool Animations, ScanAtStart, ShowFirmware, RestorePoint, BackupBeforeUpdate, CheckVersion;
         public ScanSchedule Schedule;
+        public ScanTime[] ScanTimes;                                              // En az biri; dizi değiştirilmez, yenisi konur
+        public readonly HashSet<string> Notices = new HashSet<string>();          // Zamanlanmış taramanın baktıkları
+        public NoticeMode NoticeWhen;                                             // Never: tarar, bulduğunu yalnızca geçmişe yazar
+        public DateTime? MutedUntil, LastWatch;
+        public readonly HashSet<string> Notified = new HashSet<string>();         // Son bildirimdeki konuların anahtarları
         public bool Maintenance;                                                  // Haftalık bakım
         public readonly HashSet<string> MaintenanceJunk = new HashSet<string>();  // Boşsa bakım yalnızca tarar
         public int TempDays;
@@ -57,6 +68,11 @@ namespace PCMAXX
             Animations = ScanAtStart = ShowFirmware = RestorePoint = true;
             BackupBeforeUpdate = CheckVersion = Maintenance = false;
             MaintenanceJunk.Clear();
+            ScanTimes = new[] { ScanTime.Morning, ScanTime.Noon };
+            Notices.Clear();
+            Notices.UnionWith(NoticeTopics);
+            NoticeWhen = NoticeMode.Always;
+            MutedUntil = null;
             TempDays = 3;
             BackupFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Lang.T("Sürücü Yedekleri"));
         }
@@ -69,7 +85,7 @@ namespace PCMAXX
             Settings settings = Load(old, DefaultPath);
             if (settings.unreadable || !settings.Save()) return settings;
             if (settings.Schedule == ScanSchedule.Off) return settings;
-            try { new SystemTools().SetSchedule(settings.Schedule, Program.Location); }    // Görev eski programı açmasın
+            try { new SystemTools().SetSchedule(settings.Schedule, Program.Location, settings.ScanTimes); }    // Görev eski programı açmasın
             catch (UserException) { }    // Eski görev kalır, ayarlar sayfasından yinelenebilir
             return settings;
         }
@@ -107,6 +123,7 @@ namespace PCMAXX
             settings.Theme = Choice(root, "Tema", settings.Theme);
             settings.Language = Choice(root, "Dil", settings.Language);
             settings.Schedule = Choice(root, "OtomatikTarama", settings.Schedule);
+            ReadNotices(settings, root);
             settings.Maintenance = Flag(root, "HaftalikBakim", settings.Maintenance);
             settings.MaintenanceJunk.UnionWith(((string)root.Element("BakimTemizligi") ?? "").Split(' ').Where(SafeJunk.Contains));
             string accent = (string)root.Element("Renk");
@@ -137,6 +154,29 @@ namespace PCMAXX
                 });
             }
             return settings;
+        }
+
+        private static void ReadNotices(Settings settings, XElement root)
+        {
+            settings.MutedUntil = Date((string)root.Element("SessizBitis"));
+            settings.LastWatch = Date((string)root.Element("SonDenetim"));
+            settings.Notified.UnionWith(root.Elements("Bildirilen").Select(e => e.Value));
+            string times = (string)root.Element("TaramaSaatleri"), topics = (string)root.Element("Bildirimler");
+            if (times == null || topics == null)
+            {
+                // 6.6'dan önce otomatik tarama günde bir kez ve yalnızca sürücülere bakardı; açık olan tarama sorulmadan genişletilmez.
+                if (settings.Schedule == ScanSchedule.Off) return;
+                settings.ScanTimes = new[] { ScanTime.Noon };
+                settings.Notices.Clear();
+                settings.Notices.Add("Surucu");
+                settings.NoticeWhen = NoticeMode.News;
+                return;
+            }
+            ScanTime[] chosen = ((ScanTime[])Enum.GetValues(typeof(ScanTime))).Where(t => times.Split(' ').Contains(t.ToString())).ToArray();
+            if (chosen.Length > 0) settings.ScanTimes = chosen;
+            settings.Notices.Clear();
+            settings.Notices.UnionWith(topics.Split(' ').Where(NoticeTopics.Contains));
+            settings.NoticeWhen = Choice(root, "BildirimZamani", settings.NoticeWhen);
         }
 
         // Dosyayı yeniden okur, yalnızca verilen değişikliği yapar ve kaydeder. Uzun süren bir işin başında
@@ -233,7 +273,11 @@ namespace PCMAXX
             if (unreadable) return false;
             XElement root = new XElement("Ayarlar",
                 new XElement("Tema", Theme), new XElement("Dil", Language), new XElement("Renk", Accent), new XElement("Animasyon", Animations),
-                new XElement("AcilistaTara", ScanAtStart), new XElement("OtomatikTarama", Schedule), new XElement("HaftalikBakim", Maintenance), new XElement("BakimTemizligi", string.Join(" ", MaintenanceJunk)), new XElement("AygitYazilimi", ShowFirmware),
+                new XElement("AcilistaTara", ScanAtStart), new XElement("OtomatikTarama", Schedule),
+                new XElement("TaramaSaatleri", string.Join(" ", ScanTimes)), new XElement("Bildirimler", string.Join(" ", Notices)), new XElement("BildirimZamani", NoticeWhen),
+                MutedUntil == null ? null : new XElement("SessizBitis", Write(MutedUntil.Value)), LastWatch == null ? null : new XElement("SonDenetim", Write(LastWatch.Value)),
+                Notified.Take(NotifiedLimit).Select(k => new XElement("Bildirilen", Clean(k))),
+                new XElement("HaftalikBakim", Maintenance), new XElement("BakimTemizligi", string.Join(" ", MaintenanceJunk)), new XElement("AygitYazilimi", ShowFirmware),
                 new XElement("GeriYuklemeNoktasi", RestorePoint), new XElement("OnceYedekle", BackupBeforeUpdate), new XElement("YedekKlasoru", BackupFolder),
                 new XElement("GeciciGun", TempDays), new XElement("SurumDenetimi", CheckVersion), LastScan == null ? null : new XElement("SonTarama", Write(LastScan.Value)),
                 Skipped.Select(s => new XElement("Atlanan", new XAttribute("Anahtar", s.Key), new XAttribute("Ad", s.Name), new XAttribute("Surum", s.Version))),

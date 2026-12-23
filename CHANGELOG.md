@@ -4,10 +4,30 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [6.6.0] - 2026-12-23
+
+### Added
+- Scheduled scans at the times you choose: morning, noon and evening. You decide what is checked: new drivers, program updates, devices that do not work, disk health and free space, crashes. You are notified after every scan, only when there is something new, or never.
+- PCMAXX's own notification window with the findings, a page to open for each of them, "In 1 hour" and "Mute today". It does not take the focus and waits while a game, movie or presentation is in full screen.
+- These options are offered during setup and can be changed later in Settings, where you can also show a sample notification.
+- PCMAXX can update itself: it finds the new version on GitHub, downloads it, checks it against the SHA-256 value that GitHub reports and reopens in the new version. If the new version does not open, the old one is restored. It never installs without asking. Works from this version on.
+- Internet speed test on the Network page: download, upload and latency.
+- "Fix problem" for the internet connection: clears the DNS cache, requests a new address and restarts the network adapters, checks after each step and stops when it works. "Reset network" is a separate last resort.
+
+### Fixed
+- Program updates: one line that could not be read hid the programs after it. Only that line is skipped now, and the page says that the list is incomplete.
+- Program updates: when an installer restarts the computer, the next one is no longer started. An installation that takes long is not followed by advice to restart; its real result is shown when it ends.
+- Program updates: programs installed only for you are updated with your account instead of as administrator. Programs that winget wants to be chosen separately are not preselected.
+- winget is only run from the protected Windows folder and only if it carries a valid Microsoft signature.
+- The overview no longer says that programs were checked when they could not be.
+
+### Changed
+- An automatic scan that was already on still checks only drivers at noon and notifies only about something new until you change it in Settings.
+
 ## [6.5.0] - 2026-12-23
 
 ### Added
-- Program updates on the Apps page: finds new versions of installed programs with Microsoft's winget and updates the ones you choose, one by one. Shows why a program could not be updated, and can be stopped after the running installation. Installers are downloaded from their makers and checked by winget before they are installed.
+- Program updates on the Apps page: finds new versions of installed programs with Microsoft's winget and updates the ones you choose, one by one. Shows why a program could not be updated, and can be stopped after the running installation. Installers are downloaded from their makers and checked by winget before they are installed. The installation step has been tested only with simulated installers.
 - The full scan also looks for new versions of programs, with a card on the overview.
 
 ## [6.4.1] - 2026-12-23

@@ -133,9 +133,10 @@ namespace PCMAXX.Tests
 
                 window.Click("PaletteButton");
                 window.Find<TextBox>("PaletteBox").Text = "tarama";
-                Check.Equal(2, window.Count("PaletteList"));
+                Check.Equal(3, window.Count("PaletteList"));    // Hızlı, detaylı ve otomatik tarama ayarları
                 Type(window, Key.Down);
                 Check.Equal(1, window.Find<ListBox>("PaletteList").SelectedIndex);
+                Type(window, Key.Down);
                 Type(window, Key.Down);
                 Check.Equal(0, window.Find<ListBox>("PaletteList").SelectedIndex, "sondan başa döner");
                 window.Find<TextBox>("PaletteBox").Text = "yok böyle bir şey";
@@ -153,7 +154,7 @@ namespace PCMAXX.Tests
                 await Task.Delay(60);
                 window.Click("PaletteButton");
                 window.Find<TextBox>("PaletteBox").Text = "tarama";
-                Check.Equal(0, window.Count("PaletteList"), "tarama sürerken yeniden başlatılamaz");
+                Check.Equal(1, window.Count("PaletteList"), "tarama sürerken yeniden başlatılamaz, yalnızca ayarı bulunur");
                 Type(window, Key.Escape);
                 await window.Idle();
             }

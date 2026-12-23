@@ -52,6 +52,7 @@ namespace PCMAXX.Tests
                 await window.Until(() => !window.Window.Working, "koruma kalkmadı");
                 Check.That(SafetyTests.ComputerFree(window) && !File.Exists(mark), "bitince her şey serbest");
                 Check.Equal("Süren kurulum bitti", window.Text("TaskTitle"));
+                Check.That(window.Text("TaskText").Contains("bilinmiyor") && window.Find<Image>("TaskIcon").Source == Icons.Get("warning"), "öğrenilemeyen sonuç başarı sayılmaz");
             }
         }
 

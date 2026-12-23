@@ -16,8 +16,8 @@ namespace PCMAXX.Tests
         [Test]
         public static void The_release_number_is_read()
         {
-            Check.Equal("6.3.0", SystemTools.ParseRelease("{\"url\":\"x\",\"tag_name\": \"v6.3.0\",\"name\":\"PCMAXX\"}"));
-            Check.Equal(null, SystemTools.ParseRelease("{\"message\":\"API rate limit exceeded\"}"));
+            Check.Equal("6.3.0", SelfUpdate.Parse("{\"url\":\"x\",\"tag_name\": \"v6.3.0\",\"name\":\"PCMAXX\"}").Version);
+            foreach (string bad in new[] { "{\"message\":\"API rate limit exceeded\"}", "{\"tag_name\":\"son\"}", "<html>", "" }) Check.That(SelfUpdate.Parse(bad) == null, bad);
         }
 
         private static int Run(FakeTools tools, string arguments, bool elevated = true, bool running = false, Settings settings = null)

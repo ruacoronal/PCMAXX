@@ -21,6 +21,9 @@ namespace PCMAXX
         public const string PortableArgument = "/kurmadan";      // Adı "Setup" içerse de programın kendisi açılır
         public const string SilentArgument = "/sessiz";         // /kur ya da /kaldir ile: pencere açmaz, sonucu çıkış koduyla bildirir
         public const string DeleteSettingsArgument = "/ayarlarisil";    // /kaldir /sessiz ile: ayarları da siler
+        public const string PageArgument = "/sayfa:";           // Bildirimden açılınca gösterilecek sayfa
+        public const string UpdatedArgument = "/guncellendi:";     // Kendini güncelledikten sonraki ilk açılış; ardından eski sürüme haber verilecek ad
+        public const string NotUpdatedArgument = "/guncellenemedi";    // Yeni sürüm açılamadı, eskisi geri geldi
         private const string QuietArgument = "/sorma";           // Yönetici izni istemez
         private const string MutexName = @"Local\PCMAXX";
 
@@ -49,18 +52,34 @@ namespace PCMAXX
                 return 0;
             }
 
-            bool first = false;
+            string updated = arguments.Where(a => a.StartsWith(UpdatedArgument, StringComparison.Ordinal)).Select(a => a.Substring(UpdatedArgument.Length)).FirstOrDefault();
+            bool first = false, handOver = false;
             System.Threading.Mutex running = null;
-            try { running = new System.Threading.Mutex(true, MutexName, out first); }
-            catch (UnauthorizedAccessException) { }    // Yönetici olarak açılmış bir kopya var
+            // Güncellemeden sonra eski sürümün kilidi bırakması birkaç saniye sürebilir.
+            for (int attempt = 0; !first && attempt < (updated == null && !arguments.Contains(NotUpdatedArgument) ? 1 : 40); attempt++)
+            {
+                if (attempt > 0) Thread.Sleep(250);
+                if (running != null) running.Dispose();
+                running = null;
+                try { running = new System.Threading.Mutex(true, MutexName, out first); }
+                catch (UnauthorizedAccessException) { }    // Yönetici olarak açılmış bir kopya var
+            }
             using (running)
             {
                 if (!first) { ShowOther(); return 0; }
                 Settings settings = Settings.Open();
                 Lang.Use(settings.Language);
                 Platform platform = new Platform();
-                StartApplication().Run(new MainWindow(new Engine(platform), new SystemTools(platform), new SystemMonitor(), settings, elevated));
+                MainWindow window = new MainWindow(new Engine(platform), new SystemTools(platform), new SystemMonitor(), settings, elevated)
+                {
+                    StartPage = AskedPage(arguments), UpdateNews = updated != null ? UpdateNews.Updated : arguments.Contains(NotUpdatedArgument) ? UpdateNews.Failed : UpdateNews.None
+                };
+                window.ContentRendered += delegate { if (updated != null) SelfUpdate.SignalOpened(updated); };
+                window.HandOver = () => handOver = true;
+                StartApplication().Run(window);
             }
+            if (handOver && !SelfUpdate.HandOver(Location, id => Process.Start(Location, QuietArgument + " " + PortableArgument + " " + UpdatedArgument + id), TimeSpan.FromSeconds(60)))
+                using (Process.Start(Location, QuietArgument + " " + PortableArgument + " " + NotUpdatedArgument)) { }
             return 0;
         }
 
@@ -131,10 +150,17 @@ namespace PCMAXX
         {
             try
             {
-                using (Process.Start(new ProcessStartInfo(Location, string.Join(" ", new[] { QuietArgument }.Concat(arguments.Where(ownArguments.Contains)))) { UseShellExecute = true, Verb = "runas" })) { }
+                using (Process.Start(new ProcessStartInfo(Location, string.Join(" ", new[] { QuietArgument }.Concat(arguments.Where(a => ownArguments.Contains(a) || AskedPage(new[] { a }) != null)))) { UseShellExecute = true, Verb = "runas" })) { }
                 return true;
             }
             catch (Win32Exception) { return false; }
+        }
+
+        // Yalnızca bilinen sayfa adları kabul edilir.
+        internal static string AskedPage(string[] arguments)
+        {
+            string found = arguments.FirstOrDefault(a => a.StartsWith(PageArgument, StringComparison.Ordinal));
+            return found != null && MainWindow.Pages.Contains(found.Substring(PageArgument.Length)) ? found.Substring(PageArgument.Length) : null;
         }
 
         private static readonly string[] ownArguments = { SetupArgument, RemoveArgument, PortableArgument };
@@ -152,16 +178,6 @@ namespace PCMAXX
                     }
         }
 
-        internal static int CountUpdates(Engine engine, Settings settings, string path)
-        {
-            Inventory inventory = engine.ReadInventory(delegate { });
-            engine.RecordDrivers(inventory);    // İnternet olmasa da kaydedilir
-            List<UpdateItem> updates = engine.SearchUpdates();
-            Engine.Match(inventory, updates);
-            Settings.Change(path, s => s.LastScan = DateTime.Now);    // Tarama sürerken değişen ayarlar korunur
-            return updates.Count(u => u.Recommended && !settings.IsSkipped(u));
-        }
-
         private static void ScanInBackground(bool maintenance)
         {
             int id;
@@ -169,46 +185,40 @@ namespace PCMAXX
             using (BackgroundSignal close = new BackgroundSignal(id))
             {
                 close.WhenWanted(() => Environment.Exit(0));    // Tarama yalnızca okur, yarıda kesilebilir
-                int count;
+                Platform platform = new Platform();
+                Notice notice;
                 try
                 {
-                    Settings settings = Settings.Open();
-                    Lang.Use(settings.Language);
-                    Platform platform = new Platform();
+                    Lang.Use(Settings.Open().Language);
+                    SystemTools tools = new SystemTools(platform);
+                    string maintained = null;
                     if (maintenance)
                     {
                         // Dosya silerken yarıda kesilmek zararsızdır: kalanlar bir sonraki haftaya kalır.
-                        if (!new Maintenance(new SystemTools(platform), platform, Settings.DefaultPath).Run(IsRunning)) return;
+                        Maintenance weekly = new Maintenance(tools, platform, Settings.DefaultPath);
+                        if (!weekly.Run(IsRunning)) return;
+                        maintained = weekly.Result;
                     }
-                    count = CountUpdates(new Engine(platform), settings, Settings.DefaultPath);
+                    notice = new Watch(new Engine(platform), tools, platform, Settings.DefaultPath).Run(maintained);
                 }
-                catch (Exception e) { Journal.Write("Arka plan taraması", e); return; }    // İnternet yoksa sessizce bir sonraki güne kalır
+                catch (Exception e) { Journal.Write("Arka plan taraması", e); return; }
                 close.StopWaiting();
-                if (count > 0) Notify(count, close);
+                if (notice != null) Show(notice, platform, close);
             }
         }
 
-        private static void Notify(int count, BackgroundSignal close)
+        private static void Show(Notice notice, Platform platform, BackgroundSignal close)
         {
-            using (System.Drawing.Icon image = System.Drawing.Icon.ExtractAssociatedIcon(Location))
-            using (System.Windows.Forms.NotifyIcon icon = new System.Windows.Forms.NotifyIcon { Icon = image, Text = "PCMAXX", Visible = true })
-            using (System.Windows.Forms.Timer limit = new System.Windows.Forms.Timer { Interval = 10 * 60 * 1000 })
-            using (System.Windows.Forms.Timer wanted = new System.Windows.Forms.Timer { Interval = 500 })
+            Application application = StartApplication();
+            application.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            NoticeHost host = new NoticeHost
             {
-                EventHandler open = delegate
-                {
-                    using (Process.Start(Location)) { }
-                    System.Windows.Forms.Application.ExitThread();
-                };
-                icon.BalloonTipClicked += open;
-                icon.Click += open;
-                limit.Tick += delegate { System.Windows.Forms.Application.ExitThread(); };
-                limit.Start();
-                wanted.Tick += delegate { if (close.Wanted) System.Windows.Forms.Application.ExitThread(); };    // Simge de silinsin
-                wanted.Start();
-                icon.ShowBalloonTip(10000, Lang.T("{0} yeni sürücü var", count), Lang.T("İncelemek ve kurmak için tıklayın."), System.Windows.Forms.ToolTipIcon.Info);
-                System.Windows.Forms.Application.Run();
-            }
+                Create = () => new NoticeWindow(notice, Settings.Load(Settings.DefaultPath)), CanShow = () => platform.Machine.CanNotify, CloseWanted = () => close.Wanted,
+                Open = page => { using (Process.Start(Location, PageArgument + page)) { } },
+                Mute = () => Settings.Change(Settings.DefaultPath, s => s.MutedUntil = DateTime.Today.AddDays(1)), Quit = application.Shutdown
+            };
+            application.Startup += delegate { host.Start(); };
+            application.Run();
         }
     }
 }

@@ -43,6 +43,7 @@ namespace PCMAXX.Tests
             {
                 TestWindow.Press(window.Row("AppList", 0, "RowButton"));
                 await window.Until(() => window.Count("AppList") == 4, "liste yenilenmedi");
+                await window.Until(() => window.Tools.Calls.Count == 2, "kalan klasörlere bakılmadı");
                 Check.Sequence(window.Tools.Calls, "kaldır Blender", "kalan Blender");
                 Check.Equal("Blender kaldırıldı", window.Text("TaskTitle"));
                 Check.Equal("Blender kaldırıldı", window.Settings.History[0].Title);

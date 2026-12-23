@@ -3,7 +3,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:PCMAXX"
-        Title="PCMAXX" Width="560" Height="520" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Title="PCMAXX" Width="600" Height="520" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True">
   <WindowChrome.WindowChrome>
     <WindowChrome CaptionHeight="40" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
@@ -28,16 +28,42 @@
           <Button x:Name="SecondButton" MinWidth="140" Margin="6,0"/>
           <Button x:Name="MainButton" Style="{StaticResource Solid}" MinWidth="140" Margin="6,0" IsDefault="True"/>
         </StackPanel>
-        <StackPanel VerticalAlignment="Center">
-          <Image x:Name="Picture" Source="{DynamicResource Icon.logo}" Style="{StaticResource Img}" Width="96" Height="96"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" VerticalContentAlignment="Center"><StackPanel VerticalAlignment="Center">
+          <Image x:Name="Picture" Source="{DynamicResource Icon.logo}" Style="{StaticResource Img}" Width="84" Height="84"/>
           <TextBlock Style="{StaticResource Wordmark}" FontSize="32" HorizontalAlignment="Center" Margin="0,10,0,0"><Run Text="PC"/><Run Text="MAXX" Foreground="{DynamicResource AccentText}"/></TextBlock>
           <TextBlock x:Name="TitleText" FontSize="18" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,14,0,0" AutomationProperties.LiveSetting="Polite"/>
           <TextBlock x:Name="BodyText" Foreground="{DynamicResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0"/>
           <TextBlock x:Name="ErrorText" Foreground="{DynamicResource BadText}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive"/>
-          <CheckBox x:Name="DesktopCheck" Content="{l:T 'Masaüstüne kısayol koy'}" IsChecked="True" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+          <!-- Zamanlanmış tarama; hepsi sonradan Ayarlar'dan değiştirilebilir -->
+          <Border x:Name="AutoPanel" Style="{StaticResource Panel}" Padding="18,14,18,8" Margin="0,16,0,0" Visibility="Collapsed"><StackPanel>
+            <DockPanel>
+              <CheckBox x:Name="AutoCheck" DockPanel.Dock="Right" Style="{StaticResource Switch}" VerticalAlignment="Center" Margin="14,0,0,0" AutomationProperties.Name="{l:T 'Otomatik tara ve bildir'}"/>
+              <Border Style="{StaticResource IconTile}" Width="38" Height="38" Margin="0,0,12,0"><Image Source="{DynamicResource Icon.schedule}" Style="{StaticResource Img}" Width="22" Height="22"/></Border>
+              <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:T 'Otomatik tara ve bildir'}" FontWeight="SemiBold"/><TextBlock Text="{l:T 'Seçtiğiniz saatlerde bakar, sonucu bildirir. Hiçbir şeyi kendiliğinden kurmaz.'}" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+            </DockPanel>
+            <StackPanel x:Name="AutoChoices" Margin="0,13,0,0">
+              <WrapPanel>
+                <CheckBox x:Name="Time_Morning" Content="{l:T 'Sabah 09:00'}" Margin="0,0,18,7"/>
+                <CheckBox x:Name="Time_Noon" Content="{l:T 'Öğlen 13:00'}" Margin="0,0,18,7"/>
+                <CheckBox x:Name="Time_Evening" Content="{l:T 'Akşam 19:00'}" Margin="0,0,18,7"/>
+              </WrapPanel>
+              <CheckBox x:Name="NotifyCheck" Content="{l:T 'Sonucu bildirim olarak göster'}" Margin="0,0,0,7" HorizontalAlignment="Left"/>
+              <Border Height="1" Background="{DynamicResource Line}" Margin="0,4,0,11"/>
+              <WrapPanel>
+                <CheckBox x:Name="Notice_Surucu" Content="{l:T 'Yeni sürücüler'}" Margin="0,0,18,7"/>
+                <CheckBox x:Name="Notice_Program" Content="{l:T 'Program güncellemeleri'}" Margin="0,0,18,7"/>
+                <CheckBox x:Name="Notice_Cihaz" Content="{l:T 'Çalışmayan cihazlar'}" Margin="0,0,18,7"/>
+                <CheckBox x:Name="Notice_Disk" Content="{l:T 'Disk sağlığı ve boş yer'}" Margin="0,0,18,7"/>
+                <CheckBox x:Name="Notice_Cokme" Content="{l:T 'Çökmeler'}" Margin="0,0,18,7"/>
+              </WrapPanel>
+            </StackPanel>
+          </StackPanel></Border>
+          <CheckBox x:Name="MaintenanceCheck" Content="{l:T 'Haftada bir geçici dosyaları temizle'}" HorizontalAlignment="Center" Margin="0,14,0,0" Visibility="Collapsed"/>
+          <CheckBox x:Name="VersionCheck" Content="{l:T 'PCMAXX\'i güncel tut'}" ToolTip="{l:T 'Açılışta GitHub\'daki son sürüme bakar, sormadan kurmaz'}" HorizontalAlignment="Center" Margin="0,12,0,0" Visibility="Collapsed"/>
+          <CheckBox x:Name="DesktopCheck" Content="{l:T 'Masaüstüne kısayol koy'}" IsChecked="True" HorizontalAlignment="Center" Margin="0,12,0,0"/>
           <CheckBox x:Name="DeleteSettingsCheck" Content="{l:T 'Ayarlarımı ve geçmişi de sil'}" HorizontalAlignment="Center" Margin="0,18,0,0" Visibility="Collapsed"/>
           <ProgressBar x:Name="Bar" IsIndeterminate="True" Width="260" Margin="0,20,0,0" Visibility="Collapsed"/>
-        </StackPanel>
+        </StackPanel></ScrollViewer>
       </DockPanel>
     </Border>
     <Button x:Name="CloseButton" Style="{StaticResource CaptionClose}" Content="&#xE8BB;" HorizontalAlignment="Right" VerticalAlignment="Top" AutomationProperties.Name="{l:T 'Kapat'}"/>

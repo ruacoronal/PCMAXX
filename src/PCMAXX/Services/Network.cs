@@ -8,6 +8,9 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Win32;
 
 namespace PCMAXX
 {
@@ -21,6 +24,9 @@ namespace PCMAXX
         double? AskDns(string server, string name);
         bool? OpensWeb(string url, string expected);    // null: yanıt yok, false: başka bir sayfa geldi
         List<Connection> Connections();                 // Bilgisayarın içindekiler hariç
+        // Saniyede bayt; hiç veri geçmediyse null. most: en çok bu kadar bayt taşınır. onRate: o ana kadarki hız
+        double? Speed(bool upload, long most, TimeSpan limit, Action<double> onRate, CancellationToken cancel);
+        string Proxy { get; }                           // Windows'ta açık vekil sunucu; yoksa null
     }
 
     public sealed class WindowsNetwork : INetwork
@@ -128,6 +134,112 @@ namespace PCMAXX
             }
             catch (WebException e) { return e.Response == null ? (bool?)null : false; }
             catch (IOException) { return null; }
+        }
+
+        public string Proxy
+        {
+            get
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Internet Settings"))
+                {
+                    if (key == null) return null;
+                    string server = key.GetValue("ProxyServer") as string, script = key.GetValue("AutoConfigURL") as string;
+                    return Equals(key.GetValue("ProxyEnable"), 1) && !string.IsNullOrEmpty(server) ? server : string.IsNullOrEmpty(script) ? null : script;
+                }
+            }
+        }
+
+        // ------------------------------------------------------ Hız ölçümü
+
+        private const string SpeedHost = "https://speed.cloudflare.com/";
+        private const int Lines = 4, DownloadPart = 25 * 1000 * 1000, UploadPart = 10 * 1000 * 1000;
+
+        // Tek bağlantı hızlı hatları dolduramaz; dört bağlantı birlikte ölçülür.
+        public double? Speed(bool upload, long most, TimeSpan limit, Action<double> onRate, CancellationToken cancel)
+        {
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            long total = 0;
+            List<HttpWebRequest> open = new List<HttpWebRequest>();
+            List<KeyValuePair<double, long>> samples = new List<KeyValuePair<double, long>>();
+            using (CancellationTokenSource stop = CancellationTokenSource.CreateLinkedTokenSource(cancel))
+            {
+                Action line = delegate
+                {
+                    byte[] buffer = new byte[64 * 1024];
+                    if (upload) new Random().NextBytes(buffer);
+                    for (int failures = 0; failures < 2 && !stop.IsCancellationRequested;)
+                    {
+                        try { Move(upload, buffer, open, count => Interlocked.Add(ref total, count), stop.Token); }
+                        catch (WebException) { failures++; }
+                        catch (IOException) { failures++; }
+                        catch (InvalidOperationException) { failures++; }    // Tam bu sırada durduruldu
+                    }
+                };
+                Task[] lines = Enumerable.Range(0, Lines).Select(i => Task.Factory.StartNew(line, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default)).ToArray();
+                Stopwatch time = Stopwatch.StartNew();
+                try
+                {
+                    while (time.Elapsed < limit && Interlocked.Read(ref total) < most && !lines.All(l => l.IsCompleted))
+                    {
+                        cancel.WaitHandle.WaitOne(100);
+                        cancel.ThrowIfCancellationRequested();
+                        samples.Add(new KeyValuePair<double, long>(time.Elapsed.TotalSeconds, Interlocked.Read(ref total)));
+                        onRate(Rate(samples));
+                    }
+                }
+                finally
+                {
+                    stop.Cancel();
+                    lock (open) foreach (HttpWebRequest request in open) request.Abort();    // Süren okuma hemen biter
+                    Task.WaitAll(lines, 3000);
+                }
+            }
+            return total == 0 ? (double?)null : Rate(samples);
+        }
+
+        private static void Move(bool upload, byte[] buffer, List<HttpWebRequest> open, Action<int> moved, CancellationToken stop)
+        {
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(SpeedHost + (upload ? "__up" : "__down?bytes=" + DownloadPart));
+            request.UserAgent = "PCMAXX";
+            request.Timeout = request.ReadWriteTimeout = 10000;
+            request.ServicePoint.ConnectionLimit = 2 * Lines;
+            lock (open)
+            {
+                if (stop.IsCancellationRequested) return;
+                open.Add(request);
+            }
+            try
+            {
+                if (upload)
+                {
+                    request.Method = "POST";
+                    request.ContentType = "application/octet-stream";
+                    request.ContentLength = UploadPart;
+                    request.AllowWriteStreamBuffering = false;
+                    using (Stream body = request.GetRequestStream())
+                        for (int left = UploadPart; left > 0; left -= buffer.Length)
+                        {
+                            int part = Math.Min(left, buffer.Length);
+                            body.Write(buffer, 0, part);
+                            moved(part);
+                        }
+                }
+                using (WebResponse response = request.GetResponse())
+                using (Stream body = response.GetResponseStream())
+                    for (int read = body.Read(buffer, 0, buffer.Length); read > 0; read = body.Read(buffer, 0, buffer.Length))
+                        if (!upload) moved(read);
+            }
+            finally { lock (open) open.Remove(request); }
+        }
+
+        // İlk saniye bağlantının açılışıdır ve sayılmaz; ölçüm ondan kısaysa ortalaması alınır.
+        internal static double Rate(List<KeyValuePair<double, long>> samples)
+        {
+            const double warmUp = 1;
+            if (samples.Count == 0) return 0;
+            KeyValuePair<double, long> last = samples[samples.Count - 1], first = samples.LastOrDefault(s => s.Key <= warmUp);
+            if (last.Key - first.Key < 0.5) first = new KeyValuePair<double, long>(0, 0);
+            return last.Key <= first.Key ? 0 : (last.Value - first.Value) / (last.Key - first.Key);
         }
 
         public List<Connection> Connections()

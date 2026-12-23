@@ -32,7 +32,7 @@ namespace PCMAXX
             InstallState state = ReadInstall();
             if (state == null) return null;
             List<string> failures = new List<string>();    // Birinin taşınamaması öbürünü engellemez
-            try { if (settings.Schedule != ScanSchedule.Off) SetSchedule(settings.Schedule, state.Path); }
+            try { if (settings.Schedule != ScanSchedule.Off) SetSchedule(settings.Schedule, state.Path, settings.ScanTimes); }
             catch (UserException) { failures.Add(Lang.T("Otomatik tarama yeni yere taşınamadı, Ayarlar'dan yeniden seçin.")); }
             try { if (settings.Maintenance) SetMaintenance(true, state.Path); }
             catch (UserException) { failures.Add(Lang.T("Haftalık bakım yeni yere taşınamadı, Ayarlar'dan yeniden açın.")); }

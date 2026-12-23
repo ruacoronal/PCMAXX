@@ -166,12 +166,57 @@ namespace PCMAXX.Tests
             Print(programs.Count + " program, " + programs.Sum(p => p.Connections.Count) + " bağlantı, " + time.ElapsedMilliseconds + " ms, tam ekran " + new WindowsMachine().FullScreen);
         }
 
+        // Gerçek denetimler; ayarlar ve çizelge testin kendi klasörüne yazılır, bildirim gösterilmez.
+        [Test(Machine = true)]
+        public static async Task The_scheduled_scan_runs_for_real()
+        {
+            using (TestFolder folder = new TestFolder())
+            {
+                Platform platform = new Platform { DriverLog = new DriverLog(folder.At(DriverLog.FileName)) };
+                Stopwatch time = Stopwatch.StartNew();
+                Notice notice = await Task.Run(() => new Watch(new Engine(platform), new SystemTools(platform), platform, folder.At("ayarlar.xml")).Run());
+                Print(notice.Header + ": " + notice.Title + " " + notice.Text + " (" + time.ElapsedMilliseconds + " ms)");
+                foreach (Finding finding in notice.Findings) Print(finding.Title + ": " + finding.Text);
+                Check.That(!notice.Text.Contains("Bakılamayan"), "denetimlerden biri yapılamadı");
+            }
+        }
+
+        // Yayındaki sürüm gerçekten indirilir, denetlenir ve testin klasöründeki örnek dosyanın yerine konur. Çalıştırılmaz.
+        [Test(Machine = true)]
+        public static async Task The_published_version_can_be_installed()
+        {
+            string json;
+            using (System.Net.WebClient client = new System.Net.WebClient())
+            {
+                System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
+                client.Headers["User-Agent"] = "PCMAXX";
+                json = await client.DownloadStringTaskAsync("https://api.github.com/repos/ruacoronal/PCMAXX/releases/latest");
+            }
+            Release release = SelfUpdate.Parse(json);
+            Check.That(release != null && release.CanInstall, "yayındaki sürüm indirilebilir değil");
+            using (TestFolder folder = new TestFolder())
+            {
+                string target = folder.Write("PCMAXX.exe", "eski");
+                double last = 0;
+                Stopwatch time = Stopwatch.StartNew();
+                byte[] zip = await Task.Run(() => SelfUpdate.Download(release, value => last = value));
+                SelfUpdate.Apply(release, zip, target);
+                Print(release.Version + ", " + Format.Bytes(zip.Length) + ", " + time.ElapsedMilliseconds + " ms, dosya sürümü " + FileVersionInfo.GetVersionInfo(target).FileVersion);
+                Check.That(last == 1 && System.IO.File.Exists(target + ".eski"), "yer değiştirilmedi");
+            }
+        }
+
         [Test(Machine = true)]
         public static async Task Program_updates_can_be_found()
         {
-            Print(new WindowsMachine().WingetPath ?? "winget yok");
+            string path = new WindowsMachine().WingetPath;
+            Print(path ?? "winget yok ya da güvenilir değil");
+            if (path == null) return;
+            Check.That(Signature.IsMicrosoft(path) && !Signature.IsMicrosoft(typeof(SystemTools).Assembly.Location), "imza denetimi");
             Stopwatch time = Stopwatch.StartNew();
-            foreach (AppUpdate update in await Task.Run(() => new SystemTools().FindAppUpdates())) Print(update.Name + "  " + update.Id + "  " + update.VersionText);
+            AppUpdateList updates = await Task.Run(() => new SystemTools().FindAppUpdates());
+            foreach (AppUpdate update in updates) Print(update.Name + "  " + update.Id + "  " + update.VersionText + (update.Explicit ? "  (ayrıca)" : ""));
+            Check.That(!updates.Incomplete, "winget'in tablosu tam okunamadı");
             Print(time.ElapsedMilliseconds + " ms");
         }
 

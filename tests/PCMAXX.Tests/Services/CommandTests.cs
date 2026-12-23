@@ -80,7 +80,9 @@ namespace PCMAXX.Tests
                 Check.Throws<CommandStillRunningException>(() => commands.Change("cmd.exe", "/d /c exit 0", Long, out output));    // Üstüne ikincisi başlamaz
                 for (int i = 0; i < 100 && commands.StillRunning; i++) await Task.Delay(100);
                 Check.That(!commands.StillRunning && File.Exists(proof), "yarıda kesilmeden biter");
+                Check.That(commands.Late.Program == "cmd.exe" && commands.Late.Code == 0, "gerçek sonucu sonradan öğrenilir");
                 Check.Equal(4, commands.Change("cmd.exe", "/d /c exit 4", Long, out output), "sonra yenisi çalışır");
+                Check.That(commands.Late == null, "eski sonuç yenisinin sanılmaz");
             }
         }
 

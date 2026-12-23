@@ -49,7 +49,14 @@ namespace PCMAXX.Tests
 
         public void Dispose()
         {
-            Delete(new DirectoryInfo(Path));
+            for (int attempt = 0; ; attempt++)
+            {
+                try { Delete(new DirectoryInfo(Path)); return; }
+                catch (DirectoryNotFoundException) { return; }
+                catch (IOException) { if (attempt == 20) throw; }    // Virüs tarayıcısı yeni yazılmış bir dosyaya bakıyor olabilir
+                catch (UnauthorizedAccessException) { if (attempt == 20) throw; }
+                System.Threading.Thread.Sleep(150);
+            }
         }
 
         // Bağlantının kendisini siler, gösterdiği klasörün içine girmez.

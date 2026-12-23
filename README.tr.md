@@ -17,15 +17,16 @@
 | **Disk analizi** | Hangi klasörün ne kadar yer kapladığını harita ve liste olarak gösterir. |
 | **Performans** | Canlı işlemci, bellek ve ağ grafikleri, pil ve disk sağlığı, güç modu. Başlangıç programları, zamanlanmış görevler ve başka yayıncıların hizmetleri kapatılıp yeniden açılabilir. |
 | **Sistem bilgisi** | İşlemci, anakart, BIOS, bellek modülleri ve boş yuvalar, ekran kartı, ekranlar ve diskler. Disklerin sıcaklığı, kalan ömrü ve isteğe bağlı hız testi. Kopyalanabilir ya da HTML olarak kaydedilebilir; seri numaraları istenmedikçe gizlidir. |
-| **Ağ** | Yönlendiriciyi, interneti, DNS'i ve web sitelerini ayrı ayrı dener, DNS sunucularını karşılaştırır, hangi programın nereye bağlı olduğunu gösterir. |
+| **Ağ** | Yönlendiriciyi, interneti, DNS'i ve web sitelerini ayrı ayrı dener, internet hızını ölçer, DNS sunucularını karşılaştırır, hangi programın nereye bağlı olduğunu gösterir. Bozulan bağlantıyı adım adım düzeltmeyi dener. |
 | **Geçmiş** | Yapılan işlemler, hangi sürücünün ne zaman hangi sürüme geçtiği, mavi ekranlar ve çökmeler sade açıklamalarıyla. |
 
-**Hızlı tarama** yalnızca sürücülere bakar, **detaylı tarama** bütün konuları denetler. `Ctrl+K` ile bütün sayfa ve işlemler aranabilir. Kapalı gelen **haftalık bakım**, sürücüleri tarar ve yalnızca seçtiğiniz zararsız bölümleri temizler. Sürücü kurmaz, pilde ve tam ekranda çalışmaz.
+**Hızlı tarama** yalnızca sürücülere bakar, **detaylı tarama** bütün konuları denetler. `Ctrl+K` ile bütün sayfa ve işlemler aranabilir. **Zamanlanmış tarama** sabah, öğlen ya da akşam bilgisayara bakar ve sonucu bildirir; kurulumda ya da Ayarlar'da seçilir. Kapalı gelen **haftalık bakım**, sürücüleri tarar ve yalnızca seçtiğiniz zararsız bölümleri temizler. Sürücü kurmaz, pilde ve tam ekranda çalışmaz.
 
 | | |
 |---|---|
 | ![Disk analizi](docs/tr/disk.png) | ![Yinelenen dosyalar](docs/tr/yinelenenler.png) |
 | ![Sistem bilgisi](docs/tr/sistem.png) | ![Çökme geçmişi](docs/tr/cokmeler.png) |
+| ![Bildirim](docs/tr/bildirim.png) | ![İnternet hızı](docs/tr/ag-hiz.png) |
 | ![Uygulamalar](docs/tr/apps.png) | ![Koyu tema](docs/tr/koyu-performance.png) |
 
 ## Gereksinimler
@@ -50,9 +51,10 @@ Kaldırırken `/ayarlarisil` eklenirse ayarlar da silinir. Bu yalnızca oturumu 
 ## Güvenlik ve gizlilik
 
 - Sürücüler yalnızca Windows Update'ten gelir. Programın kendi sunucusu yoktur ve kullanım verisi toplamaz.
-- Program güncellemeleri Microsoft'un winget aracını kullanır. O sekmeyi açtığınızda ya da detaylı tarama yaptığınızda winget sürüm listesini Microsoft'tan okur; güncellerken kurulum dosyasını listedeki yapımcı adresinden indirir ve kurmadan önce denetler. Bunun için winget (Microsoft Store'daki "Uygulama Yükleyicisi") gerekir. PCMAXX bir programın eski sürümüne dönemez.
-- Yeni PCMAXX sürümüne ancak siz isterseniz bakar. O zaman GitHub'dan yalnızca son sürüm numarasını okur.
-- Ağ sayfası yalnızca siz bir test başlatınca istek gönderir: yönlendiricinize, DNS sunucularınıza, 1.1.1.1 ya da 8.8.8.8 adresine, Microsoft'un bağlantı denetimi sayfasına; karşılaştırmada ayrıca Cloudflare, Google, Quad9 ve OpenDNS sunucularına.
+- Program güncellemeleri Microsoft'un winget aracını kullanır. O sekmeyi açtığınızda ya da detaylı tarama yaptığınızda winget sürüm listesini Microsoft'tan okur; güncellerken kurulum dosyasını listedeki yapımcı adresinden indirir ve kurmadan önce denetler. Bunun için winget (Microsoft Store'daki "Uygulama Yükleyicisi") gerekir. PCMAXX bir programın eski sürümüne dönemez. Kurulum adımı yalnızca sahte kurulumlarla denendi; önce tek bir programla başlayın.
+- Yeni PCMAXX sürümüne ancak "PCMAXX'i güncel tut" açıksa ya da düğmeye basarsanız bakar. O zaman GitHub'daki son sürümü okur. Onaylarsanız dosyayı GitHub'dan indirir, GitHub'ın bildirdiği SHA-256 değeriyle karşılaştırır ve kendini yeniler. Bu, bozulan ve değiştirilen indirmelere karşı korur; GitHub hesabını ele geçiren birine karşı korumaz.
+- Ağ sayfası yalnızca siz bir test başlatınca istek gönderir: yönlendiricinize, DNS sunucularınıza, 1.1.1.1 ya da 8.8.8.8 adresine, Microsoft'un bağlantı denetimi sayfasına; karşılaştırmada ayrıca Cloudflare, Google, Quad9 ve OpenDNS sunucularına; hız testinde Cloudflare ile en çok 400 MB rastgele veri alınıp verilir.
+- Zamanlanmış tarama yalnızca okur, hiçbir şey kurmaz. Yeni sürümleri Windows Update'e, winget'e ve açtıysanız GitHub'a sorar. Bildirim penceresini PCMAXX çizer; bu yüzden Windows'un "Rahatsız etmeyin" ayarı onu gizlemez. Yerine "Bugün sustur"u ya da Ayarlar'ı kullanın.
 - Çökmelerin nedenleri kesin değildir, Windows'un yazdıklarına dayanan olasılıklardır.
 - Silmeden önce onay ister; açtıysanız haftalık bakım bunun dışındadır. Büyük ve yinelenen dosyalar Geri Dönüşüm Kutusu'na gider, her yinelenen dosyadan en az bir kopya bırakılır.
 - Kaldırılan programdan kalan klasörler adlarından bulunur, başka bir programın kayıt defteri girdisinin gösterdiği klasörler listelenmez. İki tür program böyle tanınamaz: klasörünü bildirmeyen MSI programları ve kayıt bırakmayan taşınabilir programlar. **Taşımadan önce klasörün içine bakın.** Hiçbiri seçili gelmez, seçtikleriniz Geri Dönüşüm Kutusu'na gider.

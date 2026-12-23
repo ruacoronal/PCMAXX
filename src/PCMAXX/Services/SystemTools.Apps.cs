@@ -5,8 +5,6 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
@@ -168,36 +166,20 @@ namespace PCMAXX
                 return key != null;
         }
 
-        // Yönetici izniyle çalışırken bir programı masaüstünün sahibi olan kullanıcı olarak açar.
         private static void RunAsUser(string file, string arguments, string folder)
         {
-            const uint queryLimited = 0x1000, duplicate = 0x2, access = 0x18B;    // Birincil belirteç için gereken haklar
-            const int impersonation = 2, primary = 1, needsElevation = 740;
-            IntPtr process = IntPtr.Zero, token = IntPtr.Zero, copy = IntPtr.Zero;
+            const int needsElevation = 740;
             try
             {
-                uint id;
-                NativeMethods.GetWindowThreadProcessId(NativeMethods.GetShellWindow(), out id);
-                process = id == 0 ? IntPtr.Zero : NativeMethods.OpenProcess(queryLimited, false, id);
-                if (process == IntPtr.Zero || !NativeMethods.OpenProcessToken(process, duplicate, out token)
-                    || !NativeMethods.DuplicateTokenEx(token, access, IntPtr.Zero, impersonation, primary, out copy))
-                    throw new UserException(Lang.T("Kaldırıcı kullanıcı izniyle açılamadı. Programı Windows Ayarları'ndan kaldırabilirsiniz."));
-
-                NativeMethods.StartupInfo start = new NativeMethods.StartupInfo { Size = Marshal.SizeOf(typeof(NativeMethods.StartupInfo)) };
-                NativeMethods.ProcessInformation created;
-                if (!NativeMethods.CreateProcessWithTokenW(copy, 0, file, new StringBuilder("\"" + file + "\" " + arguments), 0, IntPtr.Zero, folder, ref start, out created))
+                using (Process process = UserProcess.Start(file, arguments, folder, false))
                 {
-                    int error = Marshal.GetLastWin32Error();
-                    throw new UserException(error == needsElevation ? Lang.T("Bu kaldırıcı yönetici izni istiyor. Programı Windows Ayarları'ndan kaldırın.")
-                        : Lang.T("Kaldırıcı açılamadı.") + " " + new Win32Exception(error).Message);
+                    if (process == null) throw new UserException(Lang.T("Kaldırıcı kullanıcı izniyle açılamadı. Programı Windows Ayarları'ndan kaldırabilirsiniz."));
+                    process.WaitForExit();
                 }
-                NativeMethods.CloseHandle(created.Thread);
-                NativeMethods.WaitForSingleObject(created.Process, uint.MaxValue);
-                NativeMethods.CloseHandle(created.Process);
             }
-            finally
+            catch (Win32Exception e)
             {
-                foreach (IntPtr handle in new[] { process, token, copy }.Where(h => h != IntPtr.Zero)) NativeMethods.CloseHandle(handle);
+                throw new UserException(e.NativeErrorCode == needsElevation ? Lang.T("Bu kaldırıcı yönetici izni istiyor. Programı Windows Ayarları'ndan kaldırın.") : Lang.T("Kaldırıcı açılamadı.") + " " + e.Message);
             }
         }
     }

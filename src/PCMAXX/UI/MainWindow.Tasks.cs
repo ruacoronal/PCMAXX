@@ -111,7 +111,12 @@ namespace PCMAXX
                 if (working) return;    // Süren işin kendi koruması var
                 settings.EndWork();
                 Guard();
-                if (!busy) ShowNotice("check", Lang.T("Süren kurulum bitti"), Lang.T("Tamamlanması için bilgisayarı yeniden başlatın."));
+                LateResult late = tools.LateResult;
+                if (ShowLateUpdate(late) || busy) return;
+                const int restartNeeded = 3010;
+                if (late == null) ShowNotice("warning", Lang.T("Süren kurulum bitti"), Lang.T("Sonucu bilinmiyor. Bilgisayarı yeniden başlatıp denetleyin."));
+                else if (late.Code == 0 || late.Code == restartNeeded) ShowNotice("check", Lang.T("Süren kurulum bitti"), Lang.T("Tamamlanması için bilgisayarı yeniden başlatın."));
+                else ShowNotice("error", Lang.T("Süren kurulum hata verdi"), Lang.T("Windows'un yanıtı: kod {0}.", late.Code) + " " + Lang.T("Bilgisayarı yeniden başlatıp yeniden deneyin."));
             }
             else if (commandGuarded && commandTime.Elapsed > CommandWait)
             {
@@ -172,7 +177,7 @@ namespace PCMAXX
             catch (Exception e)
             {
                 if (!(e is UserException)) Journal.Write(title, e);
-                result = Tuple.Create(failure, e.Message, e is CommandStillRunningException);
+                result = Tuple.Create(failure, e.Message, e is CommandStillRunningException && ((CommandStillRunningException)e).SuggestRestart);
                 succeeded = false;
             }
 

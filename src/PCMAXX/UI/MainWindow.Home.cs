@@ -99,7 +99,7 @@ namespace PCMAXX
                 {
                     Id = "Apps", Title = Lang.T("Program güncellemeleri"), Open = OpenAppUpdates, Clip = "updates",
                     Known = appUpdates != null && !readingAppUpdates, Attention = !readingAppUpdates && newApps > 0,
-                    Text = readingAppUpdates ? Lang.T("Aranıyor") : appUpdateFailure != null ? Lang.T("Denetlenemedi") : appUpdates == null ? unknown : newApps == 0 ? Lang.T("Programlar güncel") : Lang.T("{0} yeni sürüm", newApps),
+                    Text = readingAppUpdates ? Lang.T("Aranıyor") : appUpdateFailure != null ? Lang.T("Denetlenemedi") : appUpdates == null ? unknown : newApps == 0 ? (appUpdates.Incomplete ? Lang.T("Liste eksik") : Lang.T("Yeni sürüm yok")) : Lang.T("{0} yeni sürüm", newApps),
                     Headline = Lang.T("{0} programın yeni sürümü var", newApps), Advice = Lang.T("Hangilerinin güncelleneceğini Uygulamalar sayfasında seçersiniz."), First = Lang.T("Önce programlarınızı güncelleyin.")
                 },
                 new Step
@@ -209,7 +209,7 @@ namespace PCMAXX
                 dial.SetMood(Mood.Good);
                 SetDial("good", 1, "");
                 if (celebrate) dial.Celebrate();
-                if (fullScan) Show(Lang.T("Bilgisayarınız iyi durumda"), Lang.T("Sürücüler, cihazlar, programlar, gereksiz dosyalar ve performans denetlendi."));
+                if (fullScan) Show(Lang.T("Bilgisayarınız iyi durumda"), appUpdates != null && !appUpdates.Incomplete ? Lang.T("Sürücüler, cihazlar, programlar, gereksiz dosyalar ve performans denetlendi.") : Lang.T("Sürücüler, cihazlar, gereksiz dosyalar ve performans denetlendi. Programların yeni sürümlerine bakılamadı."));
                 else Show(Lang.T("Sürücüleriniz güncel"), Lang.T("{0} sürücü tarandı ve bütün cihazlar düzgün çalışıyor.", inventory.Drivers.Count));
             }
             else

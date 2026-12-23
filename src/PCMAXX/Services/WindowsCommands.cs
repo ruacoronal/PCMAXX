@@ -13,6 +13,16 @@ namespace PCMAXX
         private readonly string memory;                 // Süren değişikliğin yazıldığı dosya; null: yazılmaz
         private readonly Lazy<Func<bool>> earlier;      // Program kapanmadan önce başlatılmış bir değişiklik sürüyor mu
         private volatile Process unfinished;            // Süresinde bitmeyen ve arkada bırakılan komut
+        private string unfinishedProgram;
+
+        public LateResult Late
+        {
+            get
+            {
+                Process process = unfinished;
+                return process != null && process.HasExited ? new LateResult { Program = unfinishedProgram, Code = process.ExitCode } : null;
+            }
+        }
 
         public WindowsCommands(string memory = null)
         {
@@ -90,18 +100,19 @@ namespace PCMAXX
 
         public int Run(string program, string arguments, TimeSpan limit, out string output)
         {
-            return Run(program, arguments, limit, false, out output);
+            return Run(program, arguments, limit, false, false, out output);
         }
 
-        public int Change(string program, string arguments, TimeSpan limit, out string output)
+        public int Change(string program, string arguments, TimeSpan limit, out string output, bool asUser = false)
         {
-            if (StillRunning) throw Unfinished(program);    // İki sürücü işi üst üste binmesin
-            int code = Run(program, arguments, limit, true, out output);
+            if (StillRunning) throw Unfinished(program);    // İki kurulum üst üste binmesin
+            unfinished = null;    // Öncekinin sonucu artık sorulmaz
+            int code = Run(program, arguments, limit, true, asUser, out output);
             Forget();
             return code;
         }
 
-        private int Run(string program, string arguments, TimeSpan limit, bool changes, out string output)
+        private int Run(string program, string arguments, TimeSpan limit, bool changes, bool asUser, out string output)
         {
             ProcessStartInfo start = new ProcessStartInfo
             {
@@ -115,17 +126,23 @@ namespace PCMAXX
             program = Path.GetFileName(program);
             string command = program + " " + arguments;
             Stopwatch time = Stopwatch.StartNew();
-            Process process = Process.Start(start);
+            Process process = asUser ? UserProcess.Start(start.FileName, arguments, Environment.SystemDirectory, true) : Process.Start(start);
+            if (process == null) throw new UserException(Lang.T("Kurulum kullanıcı izniyle başlatılamadı. Programı kendi içinden güncelleyin."));
             if (changes) Remember(process, program);
             // Çıktı ayrı okunur: tampon dolunca araç, araç bitmeyince de bu yöntem beklerdi.
-            Task<string> reading = process.StandardOutput.ReadToEndAsync();
+            Task<string> reading = asUser ? Task.FromResult("") : process.StandardOutput.ReadToEndAsync();
             if (!process.WaitForExit((int)limit.TotalMilliseconds))
             {
                 Journal.Write(command + " -> " + (int)limit.TotalSeconds + " saniyede bitmedi, " + (changes ? "arkada sürüyor" : "durduruldu"));
                 if (changes)    // Yarıda kesilen bir sürücü kurulumu cihazı çalışmaz bırakabilir
                 {
+                    unfinishedProgram = program;
                     unfinished = process;
-                    process.Exited += delegate { Forget(); Journal.Write(command + " -> arkada bitti"); };
+                    process.Exited += delegate
+                    {
+                        Forget();
+                        Journal.Write(command + " -> arkada bitti: " + process.ExitCode);
+                    };
                     process.EnableRaisingEvents = true;
                     throw Unfinished(program);
                 }
@@ -147,6 +164,8 @@ namespace PCMAXX
 
         private static CommandStillRunningException Unfinished(string program)
         {
+            if (Path.GetFileName(program).Equals("winget.exe", StringComparison.OrdinalIgnoreCase))
+                return new CommandStillRunningException(Lang.T("Kurulum hâlâ sürüyor ve yarıda kesilmedi. Bilgisayarı kapatmayın; bitince sonucu burada yazacak."), false);
             return new CommandStillRunningException(Lang.T("Windows komutu ({0}) hâlâ sürüyor ve yarıda kesilmedi. Birkaç dakika bekleyin, sonra bilgisayarı yeniden başlatın.", program));
         }
     }

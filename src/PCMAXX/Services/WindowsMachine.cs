@@ -29,28 +29,51 @@ namespace PCMAXX
         {
             get
             {
-                string name = NewestPackage("Microsoft.DesktopAppInstaller_8wekyb3d8bbwe");
-                if (name == null) return null;
-                uint length = 0;
-                NativeMethods.GetPackagePathByFullName(name, ref length, null);
-                StringBuilder folder = new StringBuilder((int)length + 1);
-                if (length == 0 || NativeMethods.GetPackagePathByFullName(name, ref length, folder) != 0) return null;
-                string path = Path.Combine(folder.ToString(), "winget.exe");
-                return File.Exists(path) ? path : null;
+                string store = Path.Combine(Environment.GetEnvironmentVariable("ProgramW6432") ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WindowsApps");
+                return Packages("Microsoft.DesktopAppInstaller_8wekyb3d8bbwe").Select(p => Path.Combine(PackageFolder(p), "winget.exe")).FirstOrDefault(p => IsTrustedWinget(p, store, Signature.IsMicrosoft));
             }
         }
 
-        private static string NewestPackage(string family)
+        // Geliştirici Modu açıkken herhangi bir program, aynı aileden daha yüksek sürümlü bir paketi kendi klasöründen kaydedebilir.
+        // Yalnızca yöneticinin bile yazamadığı WindowsApps klasöründeki, Microsoft'un imzaladığı dosya kabul edilir.
+        internal static bool IsTrustedWinget(string path, string store, Func<string, bool> signed)
+        {
+            try
+            {
+                string full = Path.GetFullPath(path);
+                if (!full.StartsWith(store.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase) || !File.Exists(full)) return false;
+                for (DirectoryInfo part = new FileInfo(full).Directory; part != null && part.FullName.Length > store.TrimEnd('\\').Length; part = part.Parent)
+                    if ((part.Attributes & FileAttributes.ReparsePoint) != 0) return false;
+                return signed(full);
+            }
+            catch (ArgumentException) { return false; }
+            catch (NotSupportedException) { return false; }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+        }
+
+        public bool Elevated { get { return Program.IsElevated(); } }
+
+        private static string PackageFolder(string name)
+        {
+            uint length = 0;
+            NativeMethods.GetPackagePathByFullName(name, ref length, null);
+            StringBuilder folder = new StringBuilder((int)length + 1);
+            return length == 0 || NativeMethods.GetPackagePathByFullName(name, ref length, folder) != 0 ? "" : folder.ToString();
+        }
+
+        // Yeniden eskiye
+        private static List<string> Packages(string family)
         {
             uint count = 0, length = 0;
             NativeMethods.GetPackagesByPackageFamily(family, ref count, null, ref length, IntPtr.Zero);
-            if (count == 0) return null;
+            if (count == 0) return new List<string>();
             IntPtr[] names = new IntPtr[count];
             IntPtr buffer = System.Runtime.InteropServices.Marshal.AllocHGlobal((int)length * 2);
             try
             {
-                if (NativeMethods.GetPackagesByPackageFamily(family, ref count, names, ref length, buffer) != 0) return null;    // Bu arada değişmiş
-                return names.Take((int)count).Select(n => System.Runtime.InteropServices.Marshal.PtrToStringUni(n)).OrderByDescending(PackageVersion).FirstOrDefault();
+                if (NativeMethods.GetPackagesByPackageFamily(family, ref count, names, ref length, buffer) != 0) return new List<string>();    // Bu arada değişmiş
+                return names.Take((int)count).Select(n => System.Runtime.InteropServices.Marshal.PtrToStringUni(n)).OrderByDescending(PackageVersion).ToList();
             }
             finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(buffer); }
         }
@@ -61,6 +84,16 @@ namespace PCMAXX
             Version version;
             string[] parts = name.Split('_');
             return parts.Length > 1 && Version.TryParse(parts[1], out version) ? version : new Version(0, 0);
+        }
+
+        public bool CanNotify
+        {
+            get
+            {
+                const int accepts = 5, storeApp = 7;
+                int state;
+                return NativeMethods.SHQueryUserNotificationState(out state) != 0 || state == accepts || state == storeApp;
+            }
         }
 
         public bool FullScreen

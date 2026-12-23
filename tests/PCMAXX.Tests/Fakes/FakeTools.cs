@@ -344,9 +344,9 @@ namespace PCMAXX.Tests
 
         // -------------------------------------------- Program güncellemeleri
 
-        public readonly List<AppUpdate> AppUpdates = new List<AppUpdate>();
+        public readonly AppUpdateList AppUpdates = new AppUpdateList();
         public string AppUpdatesFail;
-        public Func<AppUpdate, bool> OnUpdateApp = update => false;    // Yeniden başlatma gerekiyor mu
+        public Func<AppUpdate, AppUpdateResult> OnUpdateApp = update => AppUpdateResult.Done;
 
         public static List<AppUpdate> SampleUpdates()
         {
@@ -357,15 +357,17 @@ namespace PCMAXX.Tests
             };
         }
 
-        public override List<AppUpdate> FindAppUpdates()
+        public override AppUpdateList FindAppUpdates()
         {
             Log("program ara");
             Work(3);
             if (AppUpdatesFail != null) throw new UserException(AppUpdatesFail);
-            return AppUpdates.ToList();
+            AppUpdateList copy = new AppUpdateList { Incomplete = AppUpdates.Incomplete };
+            copy.AddRange(AppUpdates);
+            return copy;
         }
 
-        public override bool UpdateApp(AppUpdate update)
+        public override AppUpdateResult UpdateApp(AppUpdate update)
         {
             Work(8);
             Log("güncelle " + update.Id);
@@ -431,11 +433,25 @@ namespace PCMAXX.Tests
         public string NewVersion;
         public bool VersionFails;
 
-        public override string FindNewVersion()
+        public bool NoFile;                       // Sürümde indirilebilir dosya yok
+        public string UpdateFails;
+
+        public override void InstallNewVersion(Release release, Action<double> progress)
+        {
+            Log("pcmaxx güncelle " + release.Version);
+            progress(0.5);
+            Work(5);
+            if (UpdateFails != null) throw new UserException(UpdateFails);
+        }
+
+        public override void FinishUpdate() { Log("güncelleme bitti"); }
+        public override void CleanAfterUpdate(int attempts) { if (attempts > 1) Log("eskiyi sil"); }
+
+        public override Release FindNewVersion()
         {
             Log("sürüm");
             if (VersionFails) throw new UserException("Yeni sürüme bakılamadı.");
-            return NewVersion;
+            return NewVersion == null ? null : new Release { Version = NewVersion, Url = NoFile ? null : "https://github.com/x", Size = 8000000 };
         }
 
         // ---------------------------------------------- PCMAXX kurulumu
@@ -497,10 +513,34 @@ namespace PCMAXX.Tests
             return parent + "\\" + name;
         }
 
-        public override void SetSchedule(ScanSchedule schedule, string program)
+        public ScanTime[] Times;    // Son kurulan taramanın saatleri
+
+        public override Outcome FixConnection(Action<string> onStep)
+        {
+            Log("bağlantı çöz");
+            onStep("DNS önbelleği boşaltılıyor.");
+            if (RepairFails) throw new UserException("Yönlendirici çalışıyor, internet yok.");
+            return new Outcome(Lang.T("DNS önbelleği boşaltılınca düzeldi."));
+        }
+
+        public override Outcome ResetNetwork()
+        {
+            Log("ağ sıfırla");
+            return new Outcome(Lang.T("Ağ ayarları sıfırlandı."), true);
+        }
+
+        public override InternetSpeed MeasureInternet(Action<InternetSpeed, double> onChange, CancellationToken cancel)
+        {
+            Log("internet hızı");
+            NetworkGate.Wait(cancel);
+            return base.MeasureInternet(onChange, cancel);
+        }
+
+        public override void SetSchedule(ScanSchedule schedule, string program, params ScanTime[] times)
         {
             if (ScheduleFails) throw new UserException("Windows zamanlanmış görevi oluşturmadı.");
             Log("zamanla " + schedule);
+            Times = times;
         }
 
         public override void SetMaintenance(bool on, string program)

@@ -36,8 +36,16 @@ namespace PCMAXX
         // Run yalnızca okuyan komutlar içindir: süre aşılırsa komut durdurulur, UserException verilir.
         int Run(string program, string arguments, TimeSpan limit, out string output);
         // Change sistemi değiştirenler içindir: süre aşılırsa komut yarıda kesilmez, CommandStillRunningException verilir.
-        int Change(string program, string arguments, TimeSpan limit, out string output);
+        // asUser: yönetici olarak çalışırken komutu masaüstünün kullanıcısı olarak çalıştırır; çıktısı okunmaz.
+        int Change(string program, string arguments, TimeSpan limit, out string output, bool asUser = false);
         bool StillRunning { get; }                  // Süresini aşan ya da program kapanınca geride kalan bir Change sürüyor
+        LateResult Late { get; }                    // Süresini aşan son Change'in sonucu; henüz bitmediyse ya da öyle bir şey yoksa null
+    }
+
+    public sealed class LateResult
+    {
+        public string Program;    // "winget.exe"
+        public int Code;
     }
 
     // Hizmet bu bilgisayarda yoksa InvalidOperationException, süre aşılırsa ServiceProcess.TimeoutException verirler.
@@ -99,7 +107,9 @@ namespace PCMAXX
         void AllowSleep(IntPtr window);
         bool FirmwarePending { get; }               // PCMAXX'in eklediği aygıt yazılımı yeniden başlatırken yazılacak
         void SetFirmwarePending();                  // Yeniden başlatınca kendiliğinden silinir
-        string WingetPath { get; }                  // Microsoft'un program yükleyicisi; kurulu değilse null
+        bool Elevated { get; }
+        string WingetPath { get; }                  // Microsoft'un program yükleyicisi; kurulu ya da güvenilir değilse null
+        bool CanNotify { get; }                     // Oturum açık, ekran kilitli değil ve tam ekranda bir şey yok
         bool FullScreen { get; }                    // Oyun, sunu ya da film ekranın tamamını kaplıyor
     }
 

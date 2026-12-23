@@ -33,6 +33,7 @@ namespace PCMAXX
             Choices("Swatch", Theme.Accents.Select(a => a.Id).ToArray(), () => settings.Accent, v => { settings.Accent = v; ApplyTheme(true); });
             Choices("TempDays", Settings.TempDayChoices, () => settings.TempDays, v => { settings.TempDays = v; junk = null; });
             Choices("Schedule", new[] { ScanSchedule.Off, ScanSchedule.Daily, ScanSchedule.Weekly }, () => settings.Schedule, SetSchedule);
+            InitializeNotices();
             Toggle("MaintenanceSwitch", () => settings.Maintenance, SetMaintenance);
             foreach (string id in Settings.SafeJunk)
             {
@@ -46,7 +47,7 @@ namespace PCMAXX
             Toggle("RestorePointSwitch", () => settings.RestorePoint, v => { settings.RestorePoint = v; ApplyRestorePoint(); });
             Toggle("BackupSwitch", () => settings.BackupBeforeUpdate, v => { settings.BackupBeforeUpdate = v; ApplyRestorePoint(); });
             Toggle("VersionSwitch", () => settings.CheckVersion, v => settings.CheckVersion = v);
-            VersionButton.Click += delegate { if (newVersion != null) OpenReleases(); else CheckVersion(true); };
+            InitializeSelfUpdate();
             JournalButton.Click += delegate { Start("..\\explorer.exe", "/select,\"" + Journal.Path + "\""); };
             settingViews.Add(() => JournalButton.IsEnabled = Journal.Path != null && File.Exists(Journal.Path));
             settingViews.Add(() => BackupFolderText.Text = settings.BackupFolder);
@@ -90,25 +91,6 @@ namespace PCMAXX
             Closed += delegate { SystemEvents.UserPreferenceChanged -= OnWindowsPreference; monitorTimer.Stop(); };
             ApplyRestorePoint();
             ShowSettings();
-        }
-
-        private string newVersion;    // null: bakılmadı ya da yenisi yok
-
-        // Yeni sürüm kendiliğinden kurulmaz; yalnızca indirme sayfası açılır.
-        private async void CheckVersion(bool asked)
-        {
-            VersionButton.IsEnabled = false;
-            string error = null;
-            try { newVersion = await Task.Run(() => tools.FindNewVersion()); }
-            catch (Exception e) { error = e.Message; }
-            VersionButton.IsEnabled = true;
-            if (newVersion != null)
-            {
-                VersionText.Text = Lang.T("Sürüm {0}. Yenisi çıktı: {1}", Program.Version, newVersion);
-                VersionButton.Content = Lang.T("İndirme sayfasını aç");
-                if (!asked && !busy) ShowNotice("install", Lang.T("PCMAXX {0} çıktı", newVersion), Lang.T("Ayarlar sayfasından indirebilirsiniz."));
-            }
-            else if (asked) VersionText.Text = Lang.T("Sürüm {0}", Program.Version) + ". " + (error ?? Lang.T("En yeni sürüm bu."));
         }
 
         private void OpenReleases() { Start("..\\explorer.exe", "\"" + SystemTools.ReleasesPage + "\""); }
@@ -165,6 +147,7 @@ namespace PCMAXX
                 WindowState = WindowState, ShowInTaskbar = ShowInTaskbar, ShowActivated = ShowActivated
             };
             Replacement = next;
+            next.HandOver = HandOver;
             if (rebootNeeded) next.ShowRestart();
             if (commandTimer != null)    // Süren komutun koruması yeni pencereye geçer
             {
@@ -184,18 +167,12 @@ namespace PCMAXX
         // Dil değişince bu pencerenin yerini alan pencere
         internal MainWindow Replacement { get; private set; }
 
-        private async void SetSchedule(ScanSchedule value)
+        private void SetSchedule(ScanSchedule value)
         {
             ScanSchedule before = settings.Schedule;
             settings.Schedule = value;
-            string error = null;
-            try { await Task.Run(() => tools.SetSchedule(value, installed == null ? Program.Location : installed.Path)); }
-            catch (Exception e) { error = e.Message; }
-            if (error == null) return;
-            settings.Schedule = before;
-            SaveSettings();
-            ShowSettings();
-            await Ask("warn", Lang.T("Otomatik tarama ayarlanamadı"), error, Lang.T("Tamam"), false);
+            UpdateNoticeControls();
+            ApplySchedule(() => settings.Schedule = before);
         }
 
         private async void SetMaintenance(bool value)

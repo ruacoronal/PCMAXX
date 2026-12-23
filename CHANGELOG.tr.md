@@ -4,10 +4,30 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [6.6.0] - 2026-12-23
+
+### Eklendi
+- Seçtiğiniz saatlerde otomatik tarama: sabah, öğlen ve akşam. Nelere bakılacağını siz seçersiniz: yeni sürücüler, program güncellemeleri, çalışmayan cihazlar, disk sağlığı ve boş yer, çökmeler. Bildirim her taramada, yalnızca yenilik varsa ya da hiç gelmez; hangisini istediğinizi seçersiniz.
+- PCMAXX'in kendi bildirim penceresi: bulunanlar, her biri için açılacak sayfa, "1 saat sonra" ve "Bugün sustur". Odağı almaz; oyun, film ya da sunu tam ekrandayken bekler.
+- Bu seçenekler kurulumda sorulur, sonradan Ayarlar'dan değiştirilebilir. Ayarlar'da örnek bildirim de gösterilebilir.
+- PCMAXX kendini güncelleyebiliyor: yeni sürümü GitHub'da bulur, indirir, GitHub'ın bildirdiği SHA-256 değeriyle denetler ve yeni sürümüyle yeniden açılır. Yeni sürüm açılamazsa eskisine döner. Sormadan kurmaz. Bu sürümden itibaren çalışır.
+- Ağ sayfasında internet hız testi: indirme, yükleme ve gecikme.
+- İnternet bağlantısı için "Sorunu çöz": DNS önbelleğini boşaltır, yeni adres ister, ağ kartlarını yeniden başlatır; her adımdan sonra bakar ve düzelince durur. "Ağı sıfırla" ayrı bir son çaredir.
+
+### Düzeltildi
+- Program güncellemeleri: okunamayan tek satır, ondan sonraki programları gizliyordu. Artık yalnızca o satır atlanıyor ve listenin eksik olduğu yazıyor.
+- Program güncellemeleri: bir kurulum bilgisayarı yeniden başlatırken sıradaki başlatılmıyor. Uzun süren kurulumda yeniden başlatma önerilmiyor, bitince gerçek sonucu gösteriliyor.
+- Program güncellemeleri: yalnızca size kurulu programlar yönetici olarak değil, sizin hesabınızla güncelleniyor. winget'in ayrıca seçilmesini istediği programlar seçili gelmiyor.
+- winget yalnızca Windows'un korunan klasöründen ve geçerli Microsoft imzası varsa çalıştırılıyor.
+- Programlara bakılamadığında genel bakış artık bakılmış gibi yazmıyor.
+
+### Değişti
+- Önceden açılmış otomatik tarama, siz Ayarlar'dan değiştirene kadar yine yalnızca öğlen sürücülere bakar ve yalnızca yenilik varsa bildirir.
+
 ## [6.5.0] - 2026-12-23
 
 ### Eklendi
-- Uygulamalar sayfasında program güncellemeleri: kurulu programların yeni sürümlerini Microsoft'un winget aracıyla bulur ve seçtiklerinizi sırayla günceller. Güncellenemeyenlerin nedenini gösterir, süren kurulum bitince durdurulabilir. Kurulum dosyaları yapımcılarından iner ve winget kurmadan önce onları denetler.
+- Uygulamalar sayfasında program güncellemeleri: kurulu programların yeni sürümlerini Microsoft'un winget aracıyla bulur ve seçtiklerinizi sırayla günceller. Güncellenemeyenlerin nedenini gösterir, süren kurulum bitince durdurulabilir. Kurulum dosyaları yapımcılarından iner ve winget kurmadan önce onları denetler. Kurulum adımı yalnızca sahte kurulumlarla denendi.
 - Detaylı tarama programların yeni sürümlerine de bakar; genel bakışta kartı vardır.
 
 ## [6.4.1] - 2026-12-23

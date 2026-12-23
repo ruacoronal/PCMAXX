@@ -13,6 +13,8 @@ namespace PCMAXX
         private readonly Platform platform;
         private readonly string path;
 
+        public string Result;    // Bildirimde yazacak sonuç; temizlenen bir şey yoksa null
+
         public Maintenance(SystemTools tools, Platform platform, string path)
         {
             this.tools = tools;
@@ -52,6 +54,7 @@ namespace PCMAXX
             }
             if (freed == 0 && failures.Count == 0) return;
             string text = (freed > 0 ? Lang.T("{0} yer açıldı.", Format.Bytes(freed)) : "") + (failures.Count > 0 ? " " + Lang.T("Temizlenemeyen: {0}", string.Join(", ", failures)) : "");
+            Result = text.Trim();
             Settings.Change(path, s => s.Log("broom", Lang.T("Haftalık bakım"), text.Trim(), failures.Count > 0 && freed == 0));
         }
     }

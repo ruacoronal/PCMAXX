@@ -41,6 +41,9 @@ namespace PCMAXX
             Add(Lang.T("Yinelenen dosyaları göster"), Lang.T("Temizleyici"), "duplicate", Lang.T("kopya aynı çift"), () => !tools.OtherAccount, () => OpenCleaner(TabDuplicates));
             Add(Lang.T("Varsayılan uygulamaları göster"), Lang.T("Uygulamalar"), "apps", Lang.T("tarayıcı pdf aç dosya türü"), () => !tools.OtherAccount, () => { NavApps.IsChecked = true; TabDefaults.IsChecked = true; });
             Add(Lang.T("Disk sağlığını göster"), Lang.T("Sistem bilgisi"), "storage", Lang.T("smart sıcaklık ömür hız testi ssd"), null, () => { NavSystem.IsChecked = true; TabDisks.IsChecked = true; });
+            Add(Lang.T("İnternet hızını ölç"), Lang.T("Ağ"), "quick", Lang.T("speedtest indirme yükleme ping"), null, () => { NavNetwork.IsChecked = true; TabInternet.IsChecked = true; });
+            Add(Lang.T("Bağlantı sorununu çöz"), Lang.T("Ağ"), "repair", Lang.T("internet yok onar wifi kopuyor"), null, () => { NavNetwork.IsChecked = true; TabTest.IsChecked = true; });
+            Add(Lang.T("Bildirim ayarlarını aç"), Lang.T("Ayarlar"), "schedule", Lang.T("otomatik tarama saat zamanla"), null, () => { NavSettings.IsChecked = true; NoticeChoices.BringIntoView(); });
             Add(Lang.T("DNS sunucularını karşılaştır"), Lang.T("Ağ"), "globe", Lang.T("hız gecikme"), null, () => { NavNetwork.IsChecked = true; TabDns.IsChecked = true; });
             Add(Lang.T("Açık bağlantıları göster"), Lang.T("Ağ"), "network", Lang.T("program adres port"), null, () => { NavNetwork.IsChecked = true; TabConnections.IsChecked = true; });
             Add(Lang.T("Çökme geçmişini göster"), Lang.T("Geçmiş"), "bug", Lang.T("mavi ekran kapanma hata minidump"), null, () => { NavHistory.IsChecked = true; TabCrashes.IsChecked = true; });

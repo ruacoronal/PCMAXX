@@ -1,8 +1,10 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
 
 namespace PCMAXX
@@ -59,6 +61,7 @@ namespace PCMAXX
                 MainButton.Content = before == null ? Lang.T("Kur") : MainWindow.InstallLabel(before);
                 SecondButton.Content = Lang.T("Kurmadan aç");
                 if (before != null) DesktopCheck.IsChecked = before.DesktopShortcut;
+                if (!tools.OtherAccount) ShowAutomatic(before == null);    // Başka hesabın görevleri ve ayarları bu kullanıcının işine yaramaz
             }
 
             MainButton.Click += async delegate { await OnMain(); };
@@ -66,6 +69,50 @@ namespace PCMAXX
             CloseButton.Click += delegate { Close(); };
             Closing += (sender, e) => e.Cancel = working;    // Yarım kurulum kalmasın
             Closed += delegate { clip.Stop(); };
+        }
+
+        private bool automatic, scheduled, maintained;    // Seçenekler gösterildi; açılırken tarama ve bakım açıktı
+
+        private void ShowAutomatic(bool first)
+        {
+            automatic = true;
+            scheduled = settings.Schedule != ScanSchedule.Off;
+            maintained = settings.Maintenance;
+            AutoPanel.Visibility = MaintenanceCheck.Visibility = VersionCheck.Visibility = Visibility.Visible;
+            VersionCheck.IsChecked = settings.CheckVersion || first;
+            Height = Math.Min(810, SystemParameters.WorkArea.Height);
+            AutoCheck.IsChecked = scheduled || first;    // İlk kurulumda önerilir, tek tıkla kapatılır
+            MaintenanceCheck.IsChecked = maintained;     // Dosya sildiği için kendiliğinden seçilmez
+            foreach (ScanTime value in Enum.GetValues(typeof(ScanTime)))
+            {
+                CheckBox box = (CheckBox)FindName("Time_" + value);
+                box.IsChecked = settings.ScanTimes.Contains(value);
+                box.Click += delegate { if (Times().Length == 0) box.IsChecked = true; };    // En az bir saat kalmalı
+            }
+            NotifyCheck.IsChecked = settings.NoticeWhen != NoticeMode.Never;
+            foreach (string topic in Settings.NoticeTopics) ((CheckBox)FindName("Notice_" + topic)).IsChecked = settings.Notices.Contains(topic);
+            AutoCheck.Click += delegate { AutoChoices.IsEnabled = AutoCheck.IsChecked == true; };
+            AutoChoices.IsEnabled = AutoCheck.IsChecked == true;
+        }
+
+        private ScanTime[] Times()
+        {
+            return ((ScanTime[])Enum.GetValues(typeof(ScanTime))).Where(t => ((CheckBox)FindName("Time_" + t)).IsChecked == true).ToArray();
+        }
+
+        // Haftalık seçilmiş tarama haftalık kalır.
+        private void ReadAutomatic()
+        {
+            if (!automatic) return;
+            settings.Schedule = AutoCheck.IsChecked != true ? ScanSchedule.Off : settings.Schedule == ScanSchedule.Weekly ? ScanSchedule.Weekly : ScanSchedule.Daily;
+            settings.ScanTimes = Times();
+            if (NotifyCheck.IsChecked != true) settings.NoticeWhen = NoticeMode.Never;
+            else if (settings.NoticeWhen == NoticeMode.Never) settings.NoticeWhen = NoticeMode.Always;    // "Yalnızca yenilik" seçimi korunur
+            settings.Notices.Clear();
+            settings.Notices.UnionWith(Settings.NoticeTopics.Where(t => ((CheckBox)FindName("Notice_" + t)).IsChecked == true));
+            settings.CheckVersion = VersionCheck.IsChecked == true;
+            settings.Maintenance = MaintenanceCheck.IsChecked == true;
+            if (settings.Maintenance && settings.MaintenanceJunk.Count == 0) settings.MaintenanceJunk.Add(Settings.SafeJunk[0]);
         }
 
         private async Task OnMain()
@@ -92,6 +139,7 @@ namespace PCMAXX
 
             bool desktop = DesktopCheck.IsChecked == true, deleteSettings = DeleteSettingsCheck.IsChecked == true;
             string note = null, error = null;
+            if (!removing) ReadAutomatic();
             SetWorking(true);
             try { note = await Task.Run(() => Work(desktop, deleteSettings)); }
             catch (Exception e) { error = e.Message; }
@@ -100,9 +148,9 @@ namespace PCMAXX
 
             done = true;
             clip.Play("good", 1);
-            DesktopCheck.Visibility = DeleteSettingsCheck.Visibility = Visibility.Collapsed;
+            DesktopCheck.Visibility = DeleteSettingsCheck.Visibility = AutoPanel.Visibility = MaintenanceCheck.Visibility = VersionCheck.Visibility = Visibility.Collapsed;
             TitleText.Text = removing ? Lang.T("PCMAXX kaldırıldı") : Lang.T("PCMAXX kuruldu");
-            BodyText.Text = deleteSettings ? Lang.T("Ayarlarınız ve geçmişiniz de silindi.") : removing ? Lang.T("Yeniden kurarsanız ayarlarınız yerinde olur.") : note ?? Lang.T("Başlat menüsünden açabilirsiniz.");
+            BodyText.Text = deleteSettings ? Lang.T("Ayarlarınız ve geçmişiniz de silindi.") : removing ? Lang.T("Yeniden kurarsanız ayarlarınız yerinde olur.") : note ?? (settings.Schedule == ScanSchedule.Off ? Lang.T("Başlat menüsünden açabilirsiniz.") : Lang.T("Başlat menüsünden açabilirsiniz. Tarama saatlerini Ayarlar'dan değiştirebilirsiniz."));
             MainButton.Content = removing ? Lang.T("Kapat") : Lang.T("PCMAXX'i aç");
             SecondButton.Content = Lang.T("Kapat");
             SecondButton.Visibility = removing ? Visibility.Collapsed : Visibility.Visible;
@@ -110,7 +158,14 @@ namespace PCMAXX
 
         private string Work(bool desktop, bool deleteSettings)
         {
-            if (!removing) return tools.InstallProgram(settings, desktop);
+            if (!removing)
+            {
+                string note = tools.InstallProgram(settings, desktop);
+                if (!automatic) return note;
+                if (scheduled && settings.Schedule == ScanSchedule.Off) tools.SetSchedule(ScanSchedule.Off, Program.Location);
+                if (maintained && !settings.Maintenance) tools.SetMaintenance(false, Program.Location);
+                return settings.Save() ? note : Lang.T("Program kuruldu ama tarama seçenekleri kaydedilemedi. Ayarlar'dan yeniden seçin.");
+            }
             tools.RemoveProgram(settings, deleteSettings);
             return null;
         }
@@ -122,7 +177,7 @@ namespace PCMAXX
             if (value) tools.KeepAwake(handle, removing ? Lang.T("PCMAXX kaldırılıyor") : Lang.T("PCMAXX kuruluyor"));
             else tools.AllowSleep(handle);
             Bar.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
-            MainButton.IsEnabled = SecondButton.IsEnabled = CloseButton.IsEnabled = DesktopCheck.IsEnabled = !value;
+            MainButton.IsEnabled = SecondButton.IsEnabled = CloseButton.IsEnabled = DesktopCheck.IsEnabled = AutoPanel.IsEnabled = MaintenanceCheck.IsEnabled = VersionCheck.IsEnabled = !value;
             DeleteSettingsCheck.IsEnabled = !value && !tools.OtherAccount;
         }
 

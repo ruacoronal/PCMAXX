@@ -59,7 +59,7 @@ namespace PCMAXX.Tests
             protected override void CloseBackground() { }
             protected override void Install(bool desktop) { }
             public override InstallState ReadInstall() { return new InstallState { Path = "yeni.exe", Version = "1" }; }
-            public override void SetSchedule(ScanSchedule schedule, string program) { Move("tarama"); }
+            public override void SetSchedule(ScanSchedule schedule, string program, params ScanTime[] times) { Move("tarama"); }
             public override void SetMaintenance(bool on, string program) { Move("bakım"); }
             private void Move(string task) { if (task == Fails) throw new UserException("olmadı"); Moved.Add(task); }
         }

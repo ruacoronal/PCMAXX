@@ -2,6 +2,14 @@
 
 namespace PCMAXX
 {
+    // Bir güncellemenin sonucu. RestartStarted: kurulum bilgisayarı yeniden başlatıyor
+    public enum AppUpdateResult { Done, RestartNeeded, RestartStarted }
+
+    public sealed class AppUpdateList : System.Collections.Generic.List<AppUpdate>
+    {
+        public bool Incomplete;                    // winget'in yazdığı satırların bir kısmı okunamadı
+    }
+
     // Yeni sürümü olan kurulu bir program
     public sealed class AppUpdate : SelectableItem
     {
@@ -11,6 +19,8 @@ namespace PCMAXX
         private ImageSource icon;
 
         public string Id;                          // winget'teki kimliği, "Mozilla.Firefox" gibi
+        public bool Explicit;                      // winget bunu ancak ayrıca istenirse günceller; kendiliğinden seçilmez
+        public bool PerUser;                       // Yalnızca bu kullanıcıya kurulu; yönetici olarak güncellenmez
         public string Name { get; set; }
         public string Version { get; set; }
         public string NewVersion { get; set; }

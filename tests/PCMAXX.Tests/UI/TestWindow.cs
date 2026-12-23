@@ -36,6 +36,7 @@ namespace PCMAXX.Tests
                     Asked.Add(title + "|" + text);
                     return Task.FromResult(Answer(title + "|" + text));
                 };
+            NoticeWindow.TestArea = new Rect(-5600, 0, 500, 700);
             Window.Show();
         }
 

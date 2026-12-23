@@ -29,6 +29,13 @@ namespace PCMAXX.Tests
         [STAThread]
         public static int Main(string[] arguments)
         {
+            string signal = arguments.Where(a => a.StartsWith("--signal=", StringComparison.Ordinal)).Select(a => a.Substring(9)).FirstOrDefault();
+            if (signal != null)    // Güncellenmiş programın yerine geçer: açıldığını bildirir ve biraz çalışır
+            {
+                SelfUpdate.SignalOpened(signal);
+                System.Threading.Thread.Sleep(300);
+                return 0;
+            }
             Console.OutputEncoding = new UTF8Encoding(false);
             // Türkçedeki I/ı ayrımı dile duyarlı karşılaştırma hatalarını ortaya çıkarır.
             string culture = arguments.Where(a => a.StartsWith("--culture=", StringComparison.Ordinal)).Select(a => a.Substring(10)).FirstOrDefault() ?? "tr-TR";

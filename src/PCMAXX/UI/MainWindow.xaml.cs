@@ -25,6 +25,7 @@ namespace PCMAXX
         internal bool Working { get { return working || commandGuarded; } }    // Bilgisayar kapatılmamalı
 
         internal Action Reboot;
+        internal string StartPage;    // Bildirimden açıldıysa istenen sayfa
 
         private readonly Engine engine;
         private readonly SystemTools tools;
@@ -99,7 +100,13 @@ namespace PCMAXX
                 ShowInterrupted();
                 if (tools.FirmwarePending && !rebootNeeded) ShowRestart();    // Program kapanıp açılmış, bilgisayar yeniden başlatılmamış
                 if (settings.CheckVersion) CheckVersion(false);
-                if (settings.ScanAtStart) await Scan(false);
+                // Bildirimden gelindiyse taramayla genel bakışa dönülmez; güncelleme listesi ise ancak taramayla dolar.
+                if (StartPage != null && StartPage != "Home" && StartPage != "Updates") { ShowIdle(); OpenPage(StartPage); }
+                else if (settings.ScanAtStart || StartPage != null)
+                {
+                    await Scan(false);
+                    if (StartPage == "Updates") OpenPage(StartPage);
+                }
                 else ShowIdle();
                 await hardware;
             };
@@ -323,6 +330,8 @@ namespace PCMAXX
             UpdateDiskControls();
             UpdatePerformanceControls();
             UpdateSystemControls();
+            UpdateNetworkControls();
+            UpdateSelfControls();
             UpdateMaintenanceControls();
             UpdateHome();
         }
@@ -333,7 +342,7 @@ namespace PCMAXX
         {
             if (!tools.OtherAccount) return;
             string hint = tools.AccountUnknown ? Lang.T("Oturumu açan hesap anlaşılamadığı için kapalı.") : Lang.T("Yönetici izni başka bir hesapla verildiği için kapalı.");
-            foreach (FrameworkElement part in new FrameworkElement[] { TabLarge, TabDuplicates, TabDefaults, ScheduleChoices, MaintenanceSwitch, MaintenanceChoices, CardLarge })
+            foreach (FrameworkElement part in new FrameworkElement[] { TabLarge, TabDuplicates, TabDefaults, ScheduleChoices, NoticeChoices, MaintenanceSwitch, MaintenanceChoices, CardLarge })
             {
                 part.IsEnabled = false;
                 part.ToolTip = hint;
