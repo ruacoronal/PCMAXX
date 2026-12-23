@@ -513,7 +513,7 @@
                 <Button x:Name="LeftoverButton" Content="{l:T 'Seçilenleri kutuya taşı'}"/>
               </StackPanel>
               <StackPanel VerticalAlignment="Center"><TextBlock x:Name="LeftoverTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-                <TextBlock Text="{l:T 'Adı bu programla aynı olan klasörler. İçinde ayarlarınız ya da kayıtlarınız olabilir; seçtikleriniz Geri Dönüşüm Kutusu\'na taşınır.'}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel>
+                <TextBlock Text="{l:T 'Adı bu programınkiyle eşleşen klasörler. İçinde kendi dosyalarınız, ayarlarınız ya da kayıtlarınız olabilir; seçmeden önce bakın. Seçtikleriniz Geri Dönüşüm Kutusu\'na taşınır.'}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel>
             </DockPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="160" Focusable="False"><ItemsControl x:Name="LeftoverList" ItemTemplate="{StaticResource LeftoverRow}" Focusable="False"/></ScrollViewer>
           </StackPanel></Border>

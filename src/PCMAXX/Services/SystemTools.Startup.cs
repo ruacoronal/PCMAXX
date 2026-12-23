@@ -22,12 +22,14 @@ namespace PCMAXX
         private List<StartupItem> ReadStartup()
         {
             List<StartupItem> items = new List<StartupItem>();
+            SecurityProducts products = ReadSecurityProducts();
             bool personal = !OtherAccount;    // Başka hesabın başlangıç programları bu kullanıcıyı ilgilendirmez
             if (personal) AddRunKey(items, RegistryHive.CurrentUser, RunKey, "Run");
             AddRunKey(items, RegistryHive.LocalMachine, RunKey, "Run");
             AddRunKey(items, RegistryHive.LocalMachine, @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", "Run32");
             if (personal) AddFolder(items, RegistryHive.CurrentUser, Environment.SpecialFolder.Startup);
             AddFolder(items, RegistryHive.LocalMachine, Environment.SpecialFolder.CommonStartup);
+            foreach (StartupItem item in items.Where(i => products.Owns(i.Name + " " + i.Publisher, i.File, i.Publisher))) Lock(item);
             return items.OrderBy(i => i.Name, StringComparer.Create(Lang.Culture, true)).ToList();
         }
 
@@ -57,7 +59,7 @@ namespace PCMAXX
 
         private static StartupItem Describe(RegistryHive hive, string approved, string valueName, string file, string fallback)
         {
-            StartupItem item = new StartupItem { Hive = hive, ApprovedKey = ApprovedKey + approved, ValueName = valueName, Name = fallback, Publisher = "", Enabled = true };
+            StartupItem item = new StartupItem { Hive = hive, ApprovedKey = ApprovedKey + approved, ValueName = valueName, Name = fallback, Publisher = "", Enabled = true, File = file };
             using (RegistryKey root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64))
             using (RegistryKey key = root.OpenSubKey(item.ApprovedKey))
             {
@@ -114,6 +116,8 @@ namespace PCMAXX
         {
             "kaspersky", "eset", "bitdefender", "avast", "avg", "avira", "mcafee", "trellix", "norton", "symantec", "gen digital", "trend micro", "sophos", "malwarebytes", "f-secure", "withsecure",
             "panda security", "watchguard", "crowdstrike", "sentinelone", "webroot", "comodo", "g data", "doctor web", "dr.web", "check point", "zonealarm", "fortinet", "cylance", "carbon black",
+            "quick heal", "seqrite", "totalav", "total av", "ahnlab", "huorong", "cisco secure endpoint", "cisco amp", "immunet", "bullguard", "intego", "trustport", "nano security", "microworld", "escan",
+            "clamwin", "clamav", "spybot", "superantispyware", "hitmanpro", "surfright", "ikarus", "arcabit", "zillya", "max secure", "heimdal", "deep instinct", "elastic endpoint", "trend micro apex",
             "palo alto", "cybereason", "360 total security", "qihoo", "k7 computing", "vipre", "emsisoft", "adaware", "defender", "securityhealth", "firewall", "antivirus", "anti-virus", "antimalware"
         };
 

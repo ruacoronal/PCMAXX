@@ -54,6 +54,7 @@ Kaldırırken `/ayarlarisil` eklenirse ayarlar da silinir. Bu yalnızca oturumu 
 - Ağ sayfası yalnızca siz bir test başlatınca istek gönderir: yönlendiricinize, DNS sunucularınıza, 1.1.1.1 ya da 8.8.8.8 adresine, Microsoft'un bağlantı denetimi sayfasına; karşılaştırmada ayrıca Cloudflare, Google, Quad9 ve OpenDNS sunucularına.
 - Çökmelerin nedenleri kesin değildir, Windows'un yazdıklarına dayanan olasılıklardır.
 - Silmeden önce onay ister; açtıysanız haftalık bakım bunun dışındadır. Büyük ve yinelenen dosyalar Geri Dönüşüm Kutusu'na gider, her yinelenen dosyadan en az bir kopya bırakılır.
+- Kaldırılan programdan kalan klasörler adlarından bulunur, başka bir programın kayıt defteri girdisinin gösterdiği klasörler listelenmez. İki tür program böyle tanınamaz: klasörünü bildirmeyen MSI programları ve kayıt bırakmayan taşınabilir programlar. **Taşımadan önce klasörün içine bakın.** Hiçbiri seçili gelmez, seçtikleriniz Geri Dönüşüm Kutusu'na gider.
 - **Temizleyicinin öbür bölümleri kalıcı olarak siler.** Çerezler, geçmiş ve Geri Dönüşüm Kutusu bu yüzden seçili gelmez.
 - Kayıtlı parolalara dokunmaz, klasör bağlantılarını izlemez, açık tarayıcının dosyalarını silmez.
 - Kayıt defteri temizliği ve "RAM hızlandırma" yoktur. İkisinin de ölçülebilir bir yararı olmaz.
@@ -87,7 +88,7 @@ tests/PCMAXX.Tests/
   UI/          Gerçek pencereyi sahte hizmetlerle kullanan testler
 ```
 
-Katkı kuralları [CONTRIBUTING.md](CONTRIBUTING.md), değişiklikler [CHANGELOG.md](CHANGELOG.md) dosyasında.
+Katkı kuralları [CONTRIBUTING.tr.md](CONTRIBUTING.tr.md), değişiklikler [CHANGELOG.tr.md](CHANGELOG.tr.md) dosyasında.
 
 ## Lisans
 

@@ -345,14 +345,18 @@ namespace PCMAXX.Tests
         public List<Leftover> Leftovers = new List<Leftover>();
         public string LeftoverStays;    // Kutuya taşınamayan klasör
 
-        public override List<Leftover> FindLeftovers(InstalledApp app, List<InstalledApp> installed)
+        public override List<Leftover> FindLeftovers(InstalledApp app, params string[] keep)
         {
             Log("kalan " + app.Name);
+            KeptFolders = keep;
             return Leftovers;
         }
 
-        public override void RecycleLeftover(Leftover folder)
+        public string[] KeptFolders;
+
+        public override void RecycleLeftover(InstalledApp app, Leftover folder, params string[] keep)
         {
+            Check.That(app != null && keep.SequenceEqual(KeptFolders), "taşırken de aynı programa ve klasörlere bakılır");
             if (folder.Path == LeftoverStays) throw new UserException("Klasör kullanımda.");
             Recycle(folder.Path);
         }

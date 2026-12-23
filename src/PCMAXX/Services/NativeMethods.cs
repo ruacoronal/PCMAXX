@@ -122,6 +122,8 @@ namespace PCMAXX
         [DllImport("iphlpapi.dll")]
         public static extern int GetExtendedTcpTable(IntPtr table, ref int size, bool sort, int family, int what, int reserved);
         [DllImport("shell32.dll")]
+        public static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint flags, IntPtr token, out IntPtr path);
+        [DllImport("shell32.dll")]
         public static extern int SHQueryUserNotificationState(out int state);
 
         [DllImport("shlwapi.dll", CharSet = CharSet.Unicode, EntryPoint = "AssocQueryStringW")]

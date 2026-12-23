@@ -58,7 +58,7 @@ namespace PCMAXX
                 Publisher = (key.GetValue("Publisher") as string ?? "").Trim(),
                 Version = (key.GetValue("DisplayVersion") as string ?? "").Trim(),
                 Command = command,
-                Folder = Environment.ExpandEnvironmentVariables(key.GetValue("InstallLocation") as string ?? "").Trim().Trim('"').TrimEnd('\\'),
+                Folder = InstallFolder(key),
                 Installed = ParseInstallDate(key.GetValue("InstallDate") as string)
             };
             object size = key.GetValue("EstimatedSize");
@@ -73,6 +73,45 @@ namespace PCMAXX
             catch (Win32Exception) { }
             if (app.Icon == null) app.Icon = Icons.Get("component");
             return app;
+        }
+
+        private static string InstallFolder(RegistryKey key)
+        {
+            return Environment.ExpandEnvironmentVariables(key.GetValue("InstallLocation") as string ?? "").Trim().Trim('"').TrimEnd('\\');
+        }
+
+        // Listede gösterilmeyenler (gizli bileşenler, güncellemeler, öbür hesapların programları) dahil bütün kayıtlar.
+        // Bir klasörü kullanan başka program var mı diye bakmak içindir; simgeler yüklenmez.
+        public virtual List<InstalledApp> ReadRegisteredApps()
+        {
+            List<InstalledApp> apps = new List<InstalledApp>();
+            AddRegistered(apps, RegistryHive.LocalMachine, RegistryView.Registry64, UninstallKey);
+            AddRegistered(apps, RegistryHive.LocalMachine, RegistryView.Registry32, UninstallKey);
+            using (RegistryKey users = RegistryKey.OpenBaseKey(RegistryHive.Users, RegistryView.Registry64))
+                foreach (string user in users.GetSubKeyNames().Where(u => !u.EndsWith("_Classes", StringComparison.OrdinalIgnoreCase)))
+                {
+                    try { AddRegistered(apps, RegistryHive.Users, RegistryView.Registry64, user + "\\" + UninstallKey); }
+                    catch (System.Security.SecurityException) { }    // Yönetici değilken öbür hesaplar okunamaz
+                    catch (UnauthorizedAccessException) { }
+                }
+            return apps;
+        }
+
+        private static void AddRegistered(List<InstalledApp> apps, RegistryHive hive, RegistryView view, string path)
+        {
+            using (RegistryKey root = RegistryKey.OpenBaseKey(hive, view))
+            using (RegistryKey list = root.OpenSubKey(path))
+            {
+                if (list == null) return;
+                foreach (string id in list.GetSubKeyNames())
+                    using (RegistryKey key = list.OpenSubKey(id))
+                        if (key != null)
+                            apps.Add(new InstalledApp
+                            {
+                                Name = (key.GetValue("DisplayName") as string ?? "").Trim(), Publisher = (key.GetValue("Publisher") as string ?? "").Trim(), Folder = InstallFolder(key),
+                                IconPath = key.GetValue("DisplayIcon") as string ?? "", Command = key.GetValue("UninstallString") as string ?? "", Hive = hive, View = view, Key = path + "\\" + id
+                            });
+            }
         }
 
         public static DateTime? ParseInstallDate(string text)

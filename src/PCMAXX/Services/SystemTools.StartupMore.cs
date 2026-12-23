@@ -11,14 +11,17 @@ namespace PCMAXX
         public virtual List<StartupItem> ReadStartupTasks()
         {
             List<StartupItem> items = new List<StartupItem>();
+            SecurityProducts products = ReadSecurityProducts();
             foreach (TaskEntry task in platform.Tasks.All())
             {
                 if (WindowsTasks.IsWindows(task.Path) || new[] { TaskName, MaintenanceName }.Concat(oldTaskNames).Contains(task.Name)) continue;
                 StartupItem item = new StartupItem { Kind = StartupKind.Task, Name = CleanTaskName(task.Name), Target = task.Path, Enabled = task.Enabled, Publisher = "", Note = Moment(task.Moment) };
-                string company = Dress(item, task.Command == "" ? null : ProgramPath("\"" + task.Command.Trim('"') + "\""), false);
+                item.File = task.Command == "" ? null : ProgramPath("\"" + task.Command.Trim('"') + "\"");
+                string company = Dress(item, item.File, false);
                 if (task.Command == "") item.Publisher = "";    // Program değil, bir Windows bileşeni çağırıyor
                 if (IsMicrosoft(company) && !IsScriptHost(task.Command)) continue;
-                if (IsSecurity(task.Path + " " + task.Author + " " + company)) Lock(item);
+                string text = task.Path + " " + task.Author + " " + company;
+                if (IsSecurity(text) || products.Owns(text, item.File, company)) Lock(item);
                 items.Add(item);
             }
             return Sort(items);
@@ -28,6 +31,7 @@ namespace PCMAXX
         public virtual List<StartupItem> ReadStartupServices()
         {
             List<StartupItem> items = new List<StartupItem>();
+            SecurityProducts products = ReadSecurityProducts();
             foreach (ServiceEntry service in platform.Services.All())
             {
                 bool automatic = service.Start == ServiceStart.Automatic || service.Start == ServiceStart.Delayed;
@@ -37,9 +41,11 @@ namespace PCMAXX
                     Kind = StartupKind.Service, Name = service.Title == "" ? service.Name : service.Title, Target = service.Name, Enabled = automatic, Publisher = "",
                     Note = !automatic ? Lang.T("Yalnızca gerekince başlar") : service.Start == ServiceStart.Delayed ? Lang.T("Windows açıldıktan biraz sonra") : Lang.T("Windows ile birlikte")
                 };
-                string company = Dress(item, ProgramPath(ServicePath(service.Command)), false);
+                item.File = ProgramPath(ServicePath(service.Command));
+                string company = Dress(item, item.File, false);
                 if (IsMicrosoft(company)) continue;
-                if (IsSecurity(service.Name + " " + service.Title + " " + company)) Lock(item);
+                string text = service.Name + " " + service.Title + " " + company;
+                if (IsSecurity(text) || products.Owns(text, item.File, company)) Lock(item);
                 else if (string.IsNullOrEmpty(company)) Lock(item, Lang.T("Yayıncısı bilinmiyor, korunuyor"));
                 items.Add(item);
             }

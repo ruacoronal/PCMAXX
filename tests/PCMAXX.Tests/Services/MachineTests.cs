@@ -166,6 +166,23 @@ namespace PCMAXX.Tests
             Print(programs.Count + " program, " + programs.Sum(p => p.Connections.Count) + " bağlantı, " + time.ElapsedMilliseconds + " ms, tam ekran " + new WindowsMachine().FullScreen);
         }
 
+        // Kurulu programların hiçbirinin klasörü "kalan" sayılmamalı. Yalnızca okunur.
+        [Test(Machine = true)]
+        public static async Task Installed_programs_have_no_leftovers()
+        {
+            SystemTools tools = new SystemTools();
+            List<InstalledApp> all = await Task.Run(() => tools.ReadRegisteredApps());
+            Print(all.Count + " kayıt, kişisel klasör " + new Folders().Personal.Length);
+            Stopwatch time = Stopwatch.StartNew();
+            foreach (InstalledApp app in all.Where(a => a.Name != "").Take(60))
+            {
+                InstalledApp copy = new InstalledApp { Name = app.Name, Publisher = app.Publisher, Folder = app.Folder };    // Kaydı silinmiş gibi, anahtarsız
+                List<Leftover> found = await Task.Run(() => tools.FindLeftovers(copy));
+                Check.Sequence(found.Select(f => app.Name + ": " + f.Path));
+            }
+            Print(time.ElapsedMilliseconds + " ms");
+        }
+
         [Test(Machine = true)]
         public static async Task Junk_and_large_files_can_be_found()
         {

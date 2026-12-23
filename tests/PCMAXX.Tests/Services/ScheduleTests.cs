@@ -51,6 +51,37 @@ namespace PCMAXX.Tests
             }
         }
 
+        private sealed class InstallTools : SystemTools
+        {
+            public string Fails;
+            public readonly List<string> Moved = new List<string>();
+            public InstallTools(Platform platform) : base(platform) { }
+            protected override void CloseBackground() { }
+            protected override void Install(bool desktop) { }
+            public override InstallState ReadInstall() { return new InstallState { Path = "yeni.exe", Version = "1" }; }
+            public override void SetSchedule(ScanSchedule schedule, string program) { Move("tarama"); }
+            public override void SetMaintenance(bool on, string program) { Move("bakım"); }
+            private void Move(string task) { if (task == Fails) throw new UserException("olmadı"); Moved.Add(task); }
+        }
+
+        [Test]
+        public static void Each_task_moves_to_the_installed_program_on_its_own()
+        {
+            using (FakePlatform fake = new FakePlatform())
+            {
+                Settings settings = new Settings(null) { Schedule = ScanSchedule.Daily, Maintenance = true };
+                InstallTools tools = new InstallTools(fake.Platform) { Fails = "tarama" };
+                Check.Contains("Otomatik tarama", tools.InstallProgram(settings, false));
+                Check.Sequence(tools.Moved, "bakım");
+                tools = new InstallTools(fake.Platform) { Fails = "bakım" };
+                Check.Contains("Haftalık bakım", tools.InstallProgram(settings, false));
+                Check.Sequence(tools.Moved, "tarama");
+                tools = new InstallTools(fake.Platform);
+                Check.Equal(null, tools.InstallProgram(settings, false));
+                Check.Sequence(tools.Moved, "tarama", "bakım");
+            }
+        }
+
         // Gerçek kayıt kodu denenir: tanım Windows'a metin olarak verilmeli, diske yazılan bir dosyadan okutulmamalı.
         [Test]
         public static void The_task_is_registered_from_memory()

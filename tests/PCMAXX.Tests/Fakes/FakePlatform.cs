@@ -26,7 +26,8 @@ namespace PCMAXX.Tests
                 Folders = new Folders
                 {
                     Profile = Disk.At("Kullanıcı"), Local = Disk.At(@"Kullanıcı\Local"), Roaming = Disk.At(@"Kullanıcı\Roaming"), Temp = Disk.At(@"Kullanıcı\Temp"),
-                    Windows = Disk.At("Windows"), Common = Disk.At("ProgramData"), Programs = Disk.At("Programs"), Programs64 = Disk.At("Programs64"), Drive = Disk.Path + "\\"
+                    Windows = Disk.At("Windows"), Common = Disk.At("ProgramData"), Programs = Disk.At("Programs"), Programs64 = Disk.At("Programs64"), Drive = Disk.Path + "\\",
+                    Users = Disk.At("Kullanıcı"), Personal = new[] { Disk.At(@"Kullanıcı\Documents"), Disk.At(@"Kullanıcı\Desktop"), Disk.At(@"Veri\Belgelerim") }
                 }
             };
         }

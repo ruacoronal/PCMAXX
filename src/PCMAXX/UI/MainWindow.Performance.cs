@@ -165,11 +165,12 @@ namespace PCMAXX
             if (item == null) return;
             if (changingStartup) { box.IsChecked = item.Enabled; return; }    // Önceki değişiklik sürüyor
             bool wanted = box.IsChecked == true;
-            if (item.Kind == StartupKind.Service && !wanted)
+            if (item.Kind != StartupKind.Program && !wanted)
             {
                 box.IsChecked = true;    // Onaylanana kadar eski halinde görünür
                 dialogClip = "warn";
-                if (!await Confirm(Lang.T("{0} kendiliğinden başlamasın mı?", item.Name), Lang.T("Donanım ve güncelleme hizmetleri kapanınca bazı özellikler çalışmayabilir. Buradan yeniden açabilirsiniz."), Lang.T("Kapat")) || busy) return;
+                if (!await Confirm(Lang.T("{0} kendiliğinden başlamasın mı?", item.Name), item.Kind == StartupKind.Service ? Lang.T("Donanım ve güncelleme hizmetleri kapanınca bazı özellikler çalışmayabilir. Buradan yeniden açabilirsiniz.")
+                    : Lang.T("Güncelleme görevleri kapanınca program eski kalabilir. Güvenlik yazılımınızın göreviyse kapatmayın. Buradan yeniden açabilirsiniz."), Lang.T("Kapat")) || busy) return;
             }
             string error = null;
             changingStartup = true;

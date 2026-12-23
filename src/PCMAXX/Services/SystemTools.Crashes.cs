@@ -22,10 +22,12 @@ namespace PCMAXX
         public virtual List<CrashItem> ReadCrashes(out bool dumps)
         {
             List<CrashItem> items = ReadCrashes(platform.Records.Events("System", CrashFilter, 400));
-            foreach (CrashItem dump in ReadDumps(Path.Combine(platform.Folders.Windows, "Minidump"), out dumps))
+            List<CrashItem> found = ReadDumps(Path.Combine(platform.Folders.Windows, "Minidump"), out dumps);
+            Dictionary<CrashItem, CrashItem> matches = Match(found, d => d.Date, items.Where(i => i.Kind != CrashKind.Driver && i.Kind != CrashKind.Hardware));
+            foreach (CrashItem dump in found)
             {
-                CrashItem known = items.FirstOrDefault(i => i.Kind != CrashKind.Driver && i.Kind != CrashKind.Hardware && Near(i.Date, dump.Date));
-                if (known == null) items.Add(dump);    // Günlük silinmiş, dökümü kalmış
+                CrashItem known;
+                if (!matches.TryGetValue(dump, out known)) items.Add(dump);    // Günlük silinmiş, dökümü kalmış
                 else if (known.Code == 0)
                 {
                     known.Kind = CrashKind.BlueScreen;
@@ -38,16 +40,33 @@ namespace PCMAXX
 
         private static bool Near(DateTime a, DateTime b) { return (a - b).Duration() <= sameCrash; }
 
+        // Bir kaynağın kayıtlarını aynı çökmenin bilinen satırlarıyla eşler. En yakınlar önce eşlenir ve her satır bir kez kullanılır:
+        // bir kaynak aynı çökmeyi iki kez yazmaz, yoksa art arda gelen çökmeler tek satırda kaybolurdu.
+        private static Dictionary<T, CrashItem> Match<T>(IEnumerable<T> records, Func<T, DateTime> date, IEnumerable<CrashItem> items)
+        {
+            Dictionary<T, CrashItem> matches = new Dictionary<T, CrashItem>();
+            HashSet<CrashItem> used = new HashSet<CrashItem>();
+            List<CrashItem> known = items.ToList();
+            foreach (var pair in records.SelectMany(r => known.Where(i => Near(i.Date, date(r))).Select(i => new { Record = r, Item = i, Distance = (i.Date - date(r)).Duration() })).OrderBy(p => p.Distance))
+            {
+                if (matches.ContainsKey(pair.Record) || !used.Add(pair.Item)) continue;
+                matches[pair.Record] = pair.Item;
+            }
+            return matches;
+        }
+
         internal static List<CrashItem> ReadCrashes(List<LoggedEvent> events)
         {
             List<CrashItem> items = new List<CrashItem>();
             foreach (LoggedEvent e in events.Where(e => e.Provider == CrashReport && e.Id == 1001))
                 items.Add(new CrashItem { Kind = CrashKind.BlueScreen, Date = e.Time, Code = LoggedEvent.ParseNumber(Regex.Match(e.Text("param1"), "^0x[0-9a-fA-F]+").Value) });
-            foreach (LoggedEvent e in events.Where(e => e.Provider == Power))
+            List<LoggedEvent> records = events.Where(e => e.Provider == Power).ToList();
+            Dictionary<LoggedEvent, CrashItem> matches = Match(records, e => e.Time, items);
+            foreach (LoggedEvent e in records)
             {
                 long code = e.Number("BugcheckCode");
-                CrashItem same = items.FirstOrDefault(i => Near(i.Date, e.Time));
-                if (same != null) { if (same.Code == 0) same.Code = code; continue; }
+                CrashItem same;
+                if (matches.TryGetValue(e, out same)) { if (same.Code == 0) same.Code = code; continue; }
                 bool button = e.Number("PowerButtonTimestamp") != 0 || string.Equals(e.Text("LongPowerButtonPressDetected"), "true", StringComparison.OrdinalIgnoreCase);
                 items.Add(new CrashItem
                 {
@@ -55,7 +74,9 @@ namespace PCMAXX
                     Detail = code != 0 ? "" : button ? Lang.T("Güç düğmesine uzun basılarak kapatılmış olabilir.") : Lang.T("Windows düzgün kapanmadı. Olası nedenler elektrik kesintisi, biten pil, aşırı ısınma ya da donma.")
                 });
             }
-            foreach (LoggedEvent e in events.Where(e => e.Provider == "EventLog" && !items.Any(i => Near(i.Date, e.Time))).ToList())
+            records = events.Where(e => e.Provider == "EventLog").ToList();
+            matches = Match(records, e => e.Time, items);
+            foreach (LoggedEvent e in records.Where(e => !matches.ContainsKey(e)))
                 items.Add(new CrashItem { Kind = CrashKind.SuddenOff, Date = e.Time, Detail = Lang.T("Windows düzgün kapanmadı. Olası nedenler elektrik kesintisi, biten pil, aşırı ısınma ya da donma.") });
             // Windows'un kendi incelemesinde şüphelendiği sürücü
             foreach (LoggedEvent e in events.Where(e => e.Provider == CrashReport && e.Id == 1019))

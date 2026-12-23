@@ -2722,9 +2722,6 @@ msgstr "made in {0}"
 msgid "Çözünürlük"
 msgstr "Resolution"
 
-msgid "Klasör artık yok ya da bir bağlantı."
-msgstr "The folder no longer exists or is a link."
-
 msgid "Yönlendirici"
 msgstr "Router"
 
@@ -3061,9 +3058,6 @@ msgstr "Leave them"
 msgid "Seçilenleri kutuya taşı"
 msgstr "Move selected to bin"
 
-msgid "Adı bu programla aynı olan klasörler. İçinde ayarlarınız ya da kayıtlarınız olabilir; seçtikleriniz Geri Dönüşüm Kutusu'na taşınır."
-msgstr "Folders with the same name as this program. They may contain your settings or saves; the ones you select are moved to the Recycle Bin."
-
 msgid "Başlangıç"
 msgstr "Startup"
 
@@ -3153,3 +3147,15 @@ msgstr "Show device"
 
 msgid "{0} sürücüsünün yerine geldi, sürüm {1}"
 msgstr "Replaced the {0} driver, version {1}"
+
+msgid "Adı bu programınkiyle eşleşen klasörler. İçinde kendi dosyalarınız, ayarlarınız ya da kayıtlarınız olabilir; seçmeden önce bakın. Seçtikleriniz Geri Dönüşüm Kutusu'na taşınır."
+msgstr "Folders whose name matches this program. They may contain your own files, settings or saves, so look inside before you select one. The ones you select are moved to the Recycle Bin."
+
+msgid "Klasör artık yok ya da bir program kullanıyor, taşınmadı."
+msgstr "The folder no longer exists or a program is using it, so it was not moved."
+
+msgid "Güncelleme görevleri kapanınca program eski kalabilir. Güvenlik yazılımınızın göreviyse kapatmayın. Buradan yeniden açabilirsiniz."
+msgstr "Without its update task a program may stay out of date. Do not turn off a task that belongs to your security software. You can turn it back on here."
+
+msgid "Haftalık bakım yeni yere taşınamadı, Ayarlar'dan yeniden açın."
+msgstr "Weekly maintenance could not be moved to the new location; turn it on again in Settings."

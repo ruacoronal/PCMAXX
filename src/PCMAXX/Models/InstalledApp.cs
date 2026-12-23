@@ -16,6 +16,7 @@ namespace PCMAXX
         public DateTime? Installed;
         public string Command;            // Programın kendi kaldırma komutu
         public string Folder = "";        // Programın bildirdiği kurulum klasörü
+        public string IconPath = "";      // Kayıttaki simge yolu
 
         // Kayıt defterindeki yeri. Kullanıcıya kurulan programların kaydını yönetici olmayan
         // yazılımlar da değiştirebildiği için kaldırma komutları yönetici izniyle çalıştırılmaz.

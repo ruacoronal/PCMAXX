@@ -1,9 +1,9 @@
-# Üçüncü taraf bileşenler
+# Third-party components
 
 ## Fluent UI System Icons
 
-`src/PCMAXX/Assets/Icons` içindeki simgeler (`logo.png` dışında) Microsoft'un
-[Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) paketinden PNG'ye çevrildi. Lisansı:
+The icons in `src/PCMAXX/Assets/Icons` (except `logo.png`) were converted to PNG from Microsoft's
+[Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) package. Its license:
 
 ```
 MIT License
@@ -31,12 +31,12 @@ SOFTWARE.
 
 ## Puffy 3D Icons
 
-`src/PCMAXX/Assets/Clips` içindeki animasyonlar Pablo Stanley'nin
-[Puffy 3D Icons](https://3d-icons.pablostanley.com/) setindeki modellerden hazırlandı. Set CC0 ile kamuya
-bırakılmıştır, atıf zorunlu değildir.
+The animations in `src/PCMAXX/Assets/Clips` were made from the models in the
+[Puffy 3D Icons](https://3d-icons.pablostanley.com/) set by Pablo Stanley. The set is in the public domain
+under CC0; attribution is not required.
 
 ## Zen Dots
 
-PCMAXX yazısında kullanılan `src/PCMAXX/Assets/Fonts/ZenDots-Regular.ttf`,
-[Zen Dots](https://github.com/googlefonts/zen-dots) yazı tipidir. Copyright 2021 The Dots Project Authors.
-SIL Open Font License 1.1 ile dağıtılır: [OFL.txt](src/PCMAXX/Assets/Fonts/OFL.txt).
+The PCMAXX lettering uses `src/PCMAXX/Assets/Fonts/ZenDots-Regular.ttf`, the
+[Zen Dots](https://github.com/googlefonts/zen-dots) font. Copyright 2021 The Dots Project Authors.
+Distributed under the SIL Open Font License 1.1: [OFL.txt](src/PCMAXX/Assets/Fonts/OFL.txt).

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Microsoft.Win32;
 
 namespace PCMAXX
@@ -30,13 +31,12 @@ namespace PCMAXX
             Install(desktop);
             InstallState state = ReadInstall();
             if (state == null) return null;
-            try
-            {
-                if (settings.Schedule != ScanSchedule.Off) SetSchedule(settings.Schedule, state.Path);
-                if (settings.Maintenance) SetMaintenance(true, state.Path);
-            }
-            catch (UserException) { return Lang.T("Otomatik tarama yeni yere taşınamadı, Ayarlar'dan yeniden seçin."); }
-            return null;
+            List<string> failures = new List<string>();    // Birinin taşınamaması öbürünü engellemez
+            try { if (settings.Schedule != ScanSchedule.Off) SetSchedule(settings.Schedule, state.Path); }
+            catch (UserException) { failures.Add(Lang.T("Otomatik tarama yeni yere taşınamadı, Ayarlar'dan yeniden seçin.")); }
+            try { if (settings.Maintenance) SetMaintenance(true, state.Path); }
+            catch (UserException) { failures.Add(Lang.T("Haftalık bakım yeni yere taşınamadı, Ayarlar'dan yeniden açın.")); }
+            return failures.Count == 0 ? null : string.Join(" ", failures);
         }
 
         // Sürücü yedekleri her durumda yerinde kalır. Engel varsa hiçbir şeye dokunulmadan hata verilir.

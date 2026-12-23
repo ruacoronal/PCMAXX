@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Linq;
 
 namespace PCMAXX
 {
@@ -124,5 +126,29 @@ namespace PCMAXX
         public string Programs64 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         public string Drive = Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows));
         public string Temp = Path.GetTempPath().TrimEnd('\\');
+        public string Users = Path.GetDirectoryName(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));    // Bütün hesapların klasörleri
+        // Belgeler, Masaüstü gibi klasörlerin gerçek yerleri; kullanıcı onları başka bir diske taşımış olabilir.
+        public string[] Personal = PersonalFolders();
+
+        private static string[] PersonalFolders()
+        {
+            Environment.SpecialFolder[] known =
+            {
+                Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyVideos, Environment.SpecialFolder.MyMusic,
+                Environment.SpecialFolder.Favorites, Environment.SpecialFolder.CommonDesktopDirectory, Environment.SpecialFolder.CommonDocuments, Environment.SpecialFolder.CommonPictures,
+                Environment.SpecialFolder.CommonVideos, Environment.SpecialFolder.CommonMusic
+            };
+            string[] others = { "374DE290-123F-4565-9164-39C4925E467B", "4C5C32FF-BB9D-43B0-B5B4-2D72E54EAAA4", "A52BBA46-E9E1-435F-B3D9-28DAA648C0F6" };    // İndirilenler, Kayıtlı Oyunlar, OneDrive
+            return known.Select(Environment.GetFolderPath).Concat(others.Select(KnownFolder)).Where(f => !string.IsNullOrEmpty(f)).ToArray();
+        }
+
+        private static string KnownFolder(string id)
+        {
+            const uint doNotVerify = 0x4000;
+            IntPtr path;
+            int error = NativeMethods.SHGetKnownFolderPath(new Guid(id), doNotVerify, IntPtr.Zero, out path);
+            try { return error == 0 ? Marshal.PtrToStringUni(path) : ""; }
+            finally { Marshal.FreeCoTaskMem(path); }
+        }
     }
 }

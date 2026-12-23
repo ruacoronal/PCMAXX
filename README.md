@@ -55,6 +55,7 @@ Add `/ayarlarisil` when removing to delete the settings too. This only works wit
 - The Network page sends requests only when you start a test: to your router, your DNS servers, 1.1.1.1 or 8.8.8.8, Microsoft's connection check page, and for the comparison also to the Cloudflare, Google, Quad9 and OpenDNS servers.
 - Causes of crashes are likelihoods based on what Windows recorded, not certainties.
 - It asks before deleting, except for weekly maintenance if you turn it on. Large and duplicate files go to the Recycle Bin, and at least one copy of every duplicate stays.
+- Folders left behind by an uninstalled program are found by name, and folders that the registry entry of another program points to are left out. Two kinds of programs cannot be recognized this way: MSI programs that do not report a folder, and portable programs that leave no entry. **Look inside a folder before you move it.** None are preselected, and the ones you choose go to the Recycle Bin.
 - **The other sections of the cleaner delete permanently.** That is why cookies, history and the Recycle Bin are not preselected.
 - It does not touch saved passwords, follow folder links or delete files of a running browser.
 - There is no registry cleaner or "RAM booster". Neither has a measurable benefit.

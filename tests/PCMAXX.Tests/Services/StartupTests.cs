@@ -60,8 +60,31 @@ namespace PCMAXX.Tests
         [Test]
         public static void Security_software_is_recognized_by_whole_words()
         {
-            foreach (string name in new[] { "Avast Software", "AVG Technologies", "ESET, spol. s r.o.", "Bitdefender", "Windows Defender", "NortonLifeLock Inc." }) Check.That(SystemTools.IsSecurity(name), name);
+            foreach (string name in new[] { "Avast Software", "AVG Technologies", "ESET, spol. s r.o.", "Bitdefender", "Windows Defender", "NortonLifeLock Inc.", "Quick Heal Technologies Ltd.", "TotalAV", "AhnLab, Inc.", "Beijing Huorong Network", "Cisco Secure Endpoint" }) Check.That(SystemTools.IsSecurity(name), name);
             foreach (string name in new[] { "Avgun Games", "Esetelle Ltd", "Adobe Inc.", "NVIDIA Corporation", "Realtek" }) Check.That(!SystemTools.IsSecurity(name), name);
+        }
+
+        // Ad listesinde olmayan bir ürün, Windows Güvenlik Merkezi'ndeki kaydından tanınır.
+        [Test]
+        public static void Registered_security_products_are_locked()
+        {
+            using (FakePlatform fake = new FakePlatform())
+            {
+                Func<string> tasks = () => string.Join(" ", new SystemTools(fake.Platform).ReadStartupTasks().OrderBy(i => i.Name, StringComparer.Ordinal).Select(i => i.Name + (i.Locked ? "*" : "")));
+                Task(fake, @"\A", @"C:\Kalkan\guncelle.exe");
+                Task(fake, @"\B", @"C:\Kalkanlar\x.exe");
+                Task(fake, @"\C", own);
+                Task(fake, @"\Süper Kalkan Denetimi", @"C:\yok\x.exe");
+                Service(fake, "D", ServiceStart.Automatic, own);
+                Check.Equal("A B C Süper Kalkan Denetimi", tasks());
+                fake.Records.Add("AntiVirusProduct", "displayName", "Windows Defender", "pathToSignedProductExe", "windowsdefender://", "pathToSignedReportingExe", @"%ProgramFiles%\Windows Defender\MsMpeng.exe");
+                Check.Equal("A B C Süper Kalkan Denetimi", tasks(), "Defender başkalarını kilitlemez");
+                fake.Records.Add("AntiVirusProduct", "displayName", "Süper Kalkan", "pathToSignedProductExe", @"C:\Kalkan\kalkan.exe");
+                Check.Equal("A* B C Süper Kalkan Denetimi*", tasks());
+                fake.Records.Add("FirewallProduct", "displayName", "Duvar", "pathToSignedProductExe", own);    // Aynı yayıncının başka dosyası da korunur
+                Check.Equal("A* B C* Süper Kalkan Denetimi*", tasks());
+                Check.That(new SystemTools(fake.Platform).ReadStartupServices().Single().Locked, "hizmetler de korunur");
+            }
         }
 
         private static void Service(FakePlatform fake, string name, ServiceStart start, string command)
@@ -158,7 +181,10 @@ namespace PCMAXX.Tests
             {
                 WindowsServices services = new WindowsServices(RegistryHive.CurrentUser, key);
                 Check.Equal((ServiceStart?)null, services.Remembered("S"));
+                object written = null;
+                services.Flush = store => { written = store.GetValue("S"); store.Flush(); };
                 services.Remember("S", ServiceStart.Delayed);
+                Check.Equal("Delayed", written as string, "hizmet değişmeden önce diske yazdırılır");
                 Check.Equal((ServiceStart?)ServiceStart.Delayed, new WindowsServices(RegistryHive.CurrentUser, key).Remembered("S"));
                 using (RegistryKey store = Registry.CurrentUser.OpenSubKey(key, true)) store.SetValue("Bozuk", "17");
                 Check.Equal((ServiceStart?)null, services.Remembered("Bozuk"));

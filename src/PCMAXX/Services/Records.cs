@@ -125,7 +125,14 @@ namespace PCMAXX
                 Time = ((DateTime)system.Element(n + "TimeCreated").Attribute("SystemTime")).ToLocalTime()
             };
             XElement data = root.Element(n + "EventData");
-            if (data == null) return item;
+            if (data == null)
+            {
+                // Kimi sağlayıcılar alanlarını UserData altında, kendi adlarıyla yazar.
+                XElement user = root.Element(n + "UserData");
+                if (user != null)
+                    foreach (XElement field in user.Descendants().Where(f => !f.HasElements)) item.Data[field.Name.LocalName] = field.Value;
+                return item;
+            }
             int index = 0;
             foreach (XElement field in data.Elements(n + "Data"))
             {

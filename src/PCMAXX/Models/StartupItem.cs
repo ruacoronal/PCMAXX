@@ -12,6 +12,7 @@ namespace PCMAXX
         public string Note { get; set; }           // Ne zaman başladığı ya da neden kapatılamadığı
         public bool Locked;                        // Windows ve güvenlik yazılımı parçaları kapatılamaz
         public bool CanChange { get { return !Locked; } }
+        public string File;                        // Çalıştırılan dosya; bilinmiyorsa null ya da boş
         public string Target;                      // Görevin yolu ya da hizmetin adı
         public string Detail { get { return string.Join("  ·  ", new[] { Publisher, Note }.Where(t => !string.IsNullOrEmpty(t))); } }
 

@@ -55,12 +55,40 @@ namespace PCMAXX.Tests
         {
             using (FakePlatform fake = new FakePlatform())
             {
-                for (int i = 0; i < 5; i++) fake.Records.Log("System", "Display", 4101, day.AddMinutes(i), "0", "nvlddmkm", "1", "");
-                fake.Records.Log("System", "Display", 4101, day.AddDays(-1), "0", "nvlddmkm");
-                fake.Records.Log("System", "Microsoft-Windows-DriverFrameworks-UserMode", 10111, day, "FriendlyName", "Parmak izi", "InstanceId", @"USB\VID_1\2");
+                // Windows'un yazdığı biçimde, gerçek okuyucudan geçer.
+                const string umdf = "Microsoft-Windows-DriverFrameworks-UserMode", device = "<LifetimeId>{0}</LifetimeId><FriendlyName>Parmak izi</FriendlyName><InstanceId>USB\\VID_1\\2</InstanceId>";
+                for (int i = 0; i < 5; i++) Xml(fake, "Display", 4101, day.AddMinutes(i), "<EventData><Data>nvlddmkm</Data><Data></Data></EventData>");
+                Xml(fake, "Display", 4101, day.AddDays(-1), "<EventData><Data>nvlddmkm</Data></EventData>");
+                Xml(fake, umdf, 10111, day, "<EventData>" + System.Text.RegularExpressions.Regex.Replace(device, "<(\\w+)>(.*?)</\\w+>", "<Data Name='$1'>$2</Data>") + "</EventData>");
+                Xml(fake, umdf, 10111, day.AddMinutes(-1), "<UserData><UMDFDeviceProblem xmlns='http://www.microsoft.com/DriverFrameworks/UserMode/Event'>" + device + "</UMDFDeviceProblem></UserData>");
                 List<CrashItem> crashes = Read(fake);
-                Check.Sequence(crashes.Select(c => c.Kind + " " + c.Count), "Driver 5", "Driver 1", "Driver 1");
+                Check.Sequence(crashes.Select(c => c.Kind + " " + c.Count + " " + c.Suspect + c.DeviceName), "Driver 5 nvlddmkm", "Driver 2 Parmak izi", "Driver 1 nvlddmkm");
                 Check.Equal("5 kez", crashes[0].Time);
+                Check.Equal(@"USB\VID_1\2", crashes[1].DeviceId);
+            }
+        }
+
+        private static void Xml(FakePlatform fake, string provider, int id, DateTime time, string data)
+        {
+            if (!fake.Records.Logs.ContainsKey("System")) fake.Records.Logs["System"] = new List<LoggedEvent>();
+            fake.Records.Logs["System"].Add(WindowsRecords.Parse("<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='" + provider + "'/><EventID>" + id
+                + "</EventID><TimeCreated SystemTime='" + time.ToUniversalTime().ToString("o") + "'/></System>" + data + "</Event>"));
+        }
+
+        // Art arda çöken bilgisayar birkaç dakika içinde birkaç kez kapanabilir.
+        [Test]
+        public static void Crashes_in_a_row_are_counted_separately()
+        {
+            using (FakePlatform fake = new FakePlatform())
+            {
+                foreach (int minute in new[] { 0, 4, 8 })
+                {
+                    fake.Records.Log("System", Power, 41, day.AddMinutes(minute), "BugcheckCode", "0");
+                    fake.Records.Log("System", "EventLog", 6008, day.AddMinutes(minute + 0.1));
+                }
+                Check.Sequence(Read(fake).Select(c => c.Kind), CrashKind.SuddenOff, CrashKind.SuddenOff, CrashKind.SuddenOff);
+                fake.Records.Log("System", Report, 1001, day.AddMinutes(4.2), "param1", "0x00000050 (0x0)");    // Ortadakinin nedeni
+                Check.Sequence(Read(fake).Select(c => c.Title), "Beklenmedik kapanma", "Mavi ekran 0x50", "Beklenmedik kapanma");
             }
         }
 

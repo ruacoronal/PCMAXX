@@ -55,8 +55,19 @@ namespace PCMAXX.Tests
         {
             using (FakePlatform fake = new FakePlatform())
             {
-                List<JunkItem> all = new SystemTools(fake.Platform).FindSafeJunk(3, new[] { "", "Cerez", "GeriDonusum", "Gecici", "Internet", "HataRaporu", "Tarayici" });
-                Check.That(all.All(i => i.Kind == JunkKind.Files && Settings.SafeJunk.Contains(i.Id)), "yalnızca izinli bölümler");
+                const string browser = @"Kullanıcı\Local\Vivaldi\User Data\Default\";
+                foreach (string file in new[]
+                {
+                    browser + @"Cache\a", browser + "History", browser + @"Network\Cookies", @"Kullanıcı\Temp\a.tmp", @"Kullanıcı\Local\CrashDumps\a.dmp", @"Kullanıcı\Local\Microsoft\Windows\INetCache\IE\a.htm",
+                    @"Windows\Minidump\a.dmp", @"Windows\SoftwareDistribution\Download\a.cab", @"Kullanıcı\Roaming\Microsoft\Windows\Recent\a.lnk"
+                }) fake.Disk.Write(file, "12345", 40);
+                SystemTools tools = new SystemTools(fake.Platform);
+                string[] found = tools.FindJunk(3).Select(i => i.Name).ToArray(), harmful = { "Vivaldi çerezleri", "Vivaldi geçmişi", "Mavi ekran kayıtları", "Son kullanılan dosyalar listesi", "Güncelleme indirme artıkları" };
+                Check.Sequence(harmful.Except(found));    // Elle temizlikte hepsi listelenir
+                string[] every = tools.FindJunk(3).Select(i => i.Id).Concat(new[] { "", "Cerez", "GeriDonusum" }).Concat(Settings.SafeJunk).ToArray();
+                List<JunkItem> all = tools.FindSafeJunk(3, every);
+                Check.Sequence(all.Select(i => i.Name).OrderBy(n => n, StringComparer.Ordinal), "Geçici dosyalar", "Hata raporları", "Vivaldi önbelleği", "Windows internet önbelleği");
+                Check.Equal(0, tools.FindSafeJunk(3, harmful.Concat(new[] { "" }).ToArray()).Count, "adıyla da seçilemez");
                 string path = Save(fake, true, "Gecici");
                 File.WriteAllText(path, File.ReadAllText(path).Replace("<BakimTemizligi>Gecici", "<BakimTemizligi>Gecici Cerez GeriDonusum"));
                 Check.Sequence(Settings.Load(path).MaintenanceJunk, "Gecici");

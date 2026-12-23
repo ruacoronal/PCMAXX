@@ -161,15 +161,8 @@ namespace PCMAXX
         {
             if (busy) return;
             Inventory fresh;
-            try
-            {
-                fresh = await Task.Run(() =>
-                {
-                    Inventory found = engine.ReadInventory(delegate { });
-                    engine.RecordDrivers(found);
-                    return found;
-                });
-            }
+            // Zaman çizelgesine yazılmaz: bu bir tarama değildir, son iki taramanın farkını silerdi. Değişikliği bir sonraki tarama yazar.
+            try { fresh = await Task.Run(() => engine.ReadInventory(delegate { })); }
             catch (Exception) { return; }    // Eldeki liste kalır; bir sonraki tarama hatayı gösterir
             if (busy) return;
             inventory = fresh;

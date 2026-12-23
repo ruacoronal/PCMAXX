@@ -11,6 +11,7 @@ namespace PCMAXX
         private const string ServiceKey = @"SYSTEM\CurrentControlSet\Services\", DefaultMemory = @"SOFTWARE\PCMAXX.KapatilanHizmetler";
         private readonly RegistryHive hive;
         private readonly string memory;
+        internal Action<RegistryKey> Flush = key => key.Flush();
 
         public WindowsServices() : this(RegistryHive.LocalMachine, DefaultMemory) { }
         internal WindowsServices(RegistryHive hive, string memory) { this.hive = hive; this.memory = memory; }
@@ -79,7 +80,12 @@ namespace PCMAXX
                     bool empty;
                     using (RegistryKey key = root.CreateSubKey(memory))
                     {
-                        if (start == null) key.DeleteValue(name, false); else key.SetValue(name, start.Value.ToString());
+                        if (start == null) key.DeleteValue(name, false);
+                        else
+                        {
+                            key.SetValue(name, start.Value.ToString());
+                            Flush(key);    // Windows kaydı saniyeler sonra diske yazar; hizmet değişip elektrik kesilirse eski türü kaybolurdu
+                        }
                         empty = key.ValueCount == 0;
                     }
                     if (empty) root.DeleteSubKey(memory, false);

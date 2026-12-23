@@ -119,14 +119,15 @@ namespace PCMAXX
         }
 
         private List<Leftover> leftovers = new List<Leftover>();
+        private InstalledApp leftoverApp;    // Klasörleri bırakan program
 
         private async Task ShowLeftovers(InstalledApp app)
         {
             List<Leftover> found;
-            List<InstalledApp> installed = apps.ToList();
-            if (installed.Count == 0) return;    // Liste okunamadıysa klasörü başka bir programın kullanıp kullanmadığı bilinemez
-            try { found = await Task.Run(() => tools.FindLeftovers(app, installed)); }
+            string backups = settings.BackupFolder;
+            try { found = await Task.Run(() => tools.FindLeftovers(app, backups)); }
             catch (Exception e) { Journal.Write("Kalan klasörler", e); return; }
+            leftoverApp = app;
             ShowLeftoverList(found, Lang.T("{0} geride klasör bırakmış olabilir", app.Name));
         }
 
@@ -148,12 +149,14 @@ namespace PCMAXX
             dialogClip = "clean";
             if (!await Confirm(Lang.T("{0} klasör Geri Dönüşüm Kutusu'na taşınsın mı?", chosen.Count), string.Join("\n", chosen.Take(6).Select(f => f.Path)) + (chosen.Count > 6 ? "\n" + Lang.T("ve {0} klasör daha", chosen.Count - 6) : ""), Lang.T("Taşı"))) return;
             List<Leftover> moved = new List<Leftover>();
+            InstalledApp app = leftoverApp;
+            string backups = settings.BackupFolder;
             await RunTask(Lang.T("Klasörler taşınıyor"), Lang.T("Geri Dönüşüm Kutusu'ndan geri alabilirsiniz."), Lang.T("Klasörler taşınamadı"), () =>
             {
                 string error = null;
                 foreach (Leftover folder in chosen)
                 {
-                    try { tools.RecycleLeftover(folder); moved.Add(folder); }
+                    try { tools.RecycleLeftover(app, folder, backups); moved.Add(folder); }
                     catch (Exception e) { error = folder.Path + ": " + e.Message; }    // Taşınanlar yine de sayılır
                 }
                 if (moved.Count == 0) throw new UserException(error);

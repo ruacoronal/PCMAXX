@@ -147,6 +147,13 @@ namespace PCMAXX.Tests
             using (TestWindow window = await TestWindow.Ready())
             {
                 Check.Equal(1, window.Engine.Recorded, "ilk tarama yazıldı");
+                window.Select("NavDrivers");
+                window.Find<ListBox>("DriverList").SelectedIndex = 0;
+                window.Click("DriverSwitch");
+                await window.Idle();
+                await window.Until(() => window.Tools.Calls.Any(c => c.StartsWith("kapat ")), "cihaz kapanmadı");
+                await window.Idle();
+                Check.Equal(1, window.Engine.Recorded, "işlemden sonraki sessiz yenileme tarama sayılmaz");
                 window.Select("NavHistory");
                 window.Select("TabTimeline");
                 await window.Until(() => window.Count("TimelineList") == 3, "değişiklikler gelmedi");
@@ -217,7 +224,8 @@ namespace PCMAXX.Tests
                 TestWindow.Press(box);
                 await window.Until(() => window.Tools.Calls.Contains("başlangıç Adobe Acrobat Update Task False"), "görev kapanmadı");
                 await window.Until(() => window.Settings.History.Count > 0, "geçmişe yazılmadı");
-                Check.Equal(0, window.Asked.Count, "görev geri açılabildiği için sorulmaz");
+                Check.Contains("Adobe Acrobat Update Task", window.Asked.Single());
+                window.Asked.Clear();
                 Check.Contains("kapatıldı", window.Settings.History[0].Title);
 
                 window.Select("TabStartServices");
@@ -297,6 +305,7 @@ namespace PCMAXX.Tests
                 TestWindow.Press(window.Row("AppList", Index(window, "Blender")));
                 await window.Until(() => window.Shows("LeftoverPanel"), "kalanlar gösterilmedi");
                 await window.Idle();
+                Check.Sequence(tools.KeptFolders, window.Settings.BackupFolder);
                 Check.That(!window.Enabled("LeftoverButton") && tools.Leftovers.All(f => !f.Selected), "hiçbiri seçili gelmez");
                 Check.That(!tools.Calls.Any(c => c.StartsWith("kutu")), "kendiliğinden taşınmaz");
                 tools.Leftovers[0].Selected = tools.Leftovers[2].Selected = true;
